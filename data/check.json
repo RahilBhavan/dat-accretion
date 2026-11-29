@@ -1,15 +1,15 @@
 {
  "status": "fail",
- "run_at": "2026-11-28T03:23:15Z",
+ "run_at": "2026-11-29T02:22:00Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
-   "compared": "rebuilt 140,399.1698 vs API 140,957.2771: -0.396% (tolerance 0.5%); state from 8-K for week 2026-10-25 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526431146/mstr-20261026.htm; the API may reflect a newer 8-K), BTC $59,891.00 (API latestPrice), MSTR $81.62 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-470961 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm): unknown USD Reserve flow: \"USD Reserve\" at char 133 is not part of a balance, capacity, inflow or outflow phrase in 'On November 23, 2026, Strategy announced that its board of directors authorized management to reallocate up to $1.0 billion from the USD Reserve to USD Cash.'",
+   "compared": "rebuilt 139,771.5100 vs API 140,366.4432: -0.424% (tolerance 0.5%); state from 8-K for week 2026-10-25 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526431146/mstr-20261026.htm; the API may reflect a newer 8-K), BTC $59,259.00 (API latestPrice), MSTR $81.62 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-470961 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm): unknown USD Reserve flow: \"USD Reserve\" at char 133 is not part of a balance, capacity, inflow or outflow phrase in 'On November 23, 2026, Strategy announced that its board of directors authorized management to reallocate up to $1.0 billion from the USD Reserve to USD Cash.'",
    "ok": true
   },
   {
    "name": "amplification vs API",
-   "compared": "rebuilt 1.4192 vs API 1.3929: +1.886% (tolerance 0.5%); state from 8-K for week 2026-10-25 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526431146/mstr-20261026.htm; the API may reflect a newer 8-K), BTC $59,891.00 (API latestPrice), MSTR $81.62 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-470961 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm): unknown USD Reserve flow: \"USD Reserve\" at char 133 is not part of a balance, capacity, inflow or outflow phrase in 'On November 23, 2026, Strategy announced that its board of directors authorized management to reallocate up to $1.0 billion from the USD Reserve to USD Cash.'",
+   "compared": "rebuilt 1.4255 vs API 1.3988: +1.912% (tolerance 0.5%); state from 8-K for week 2026-10-25 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526431146/mstr-20261026.htm; the API may reflect a newer 8-K), BTC $59,259.00 (API latestPrice), MSTR $81.62 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-470961 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm): unknown USD Reserve flow: \"USD Reserve\" at char 133 is not part of a balance, capacity, inflow or outflow phrase in 'On November 23, 2026, Strategy announced that its board of directors authorized management to reallocate up to $1.0 billion from the USD Reserve to USD Cash.'",
    "ok": false
   },
   {
