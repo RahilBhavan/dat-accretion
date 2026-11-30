@@ -333,8 +333,16 @@ def build_bmnr(stated, actions, prices):
 # ---- SharpLink (SBET), method.md "SharpLink mapping": rows per filed holdings date, no preferred ----
 SBET_10Q = 'https://www.sec.gov/Archives/edgar/data/1981535/000149315226036620/form10-q.htm'
 # Common outstanding: 6/30 balance sheet (221,054,539 issued - 4,071,231 treasury) and 8/03 cover.
-SBET_BASIC = [('2026-06-30', 216_983_308, '10-Q 6/30 balance sheet'), ('2026-08-03', 217_223_604, '10-Q cover 8/03')]
+SBET_BASIC = [('2026-06-30', 216_983_308, '10-Q 6/30 balance sheet'), ('2026-08-03', 217_223_604, '10-Q cover 8/03'),
+              # Q3 10-Q (filed 2026-11-06; reanchored 2026-11-30): 221,338,297 issued - 4,071,231 treasury, and the 11/03 cover
+              ('2026-09-30', 217_267_066, 'Q3 10-Q 9/30 balance sheet'), ('2026-11-03', 217_346_200, 'Q3 10-Q cover 11/03')]
+SBET_10Q_Q3 = 'https://www.sec.gov/Archives/edgar/data/1981535/000149315226050483/form10-q.htm'
+SBET_PERIOD = '2026-09-30'  # period of the latest 10-Q the SBET anchors come from (dat.refresh checks for newer ones)
 SBET_RSU = 1_315_859  # unvested time-based RSUs at 6/30 (10-Q); no strike, always in S
+# From 9/30 the Q3 10-Q's counts replace the 6/30 RSUs and the SBET_AWARDS_FROM grants: 2,479,506 unvested time-based RSUs
+# (Note 9 table) + 328,756 performance RSUs with no grant date yet. Warrants and options itemize as at 6/30 (16,312,635
+# warrants, 252 not itemized; 3,146 options at $122.88), so SBET_DILUTIVE is unchanged.
+SBET_AWARDS_Q3 = ('2026-09-30', 2_479_506 + 328_756)
 # (from, shares) added to S from that date. PSUs are in S per Strategy's definition (method.md).
 SBET_AWARDS_FROM = [('2026-06-30', 49_265),  # performance RSUs without a grant date, outstanding at 6/30 (10-Q)
                     ('2026-07-31', 1_456_375),  # time-based RSUs granted in July 2026 (10-Q Note 14); 7/31 assumed
@@ -357,6 +365,8 @@ def sbet_basic(actions, week):
 
 
 def sbet_awards(week):
+    if week >= SBET_AWARDS_Q3[0]:
+        return SBET_AWARDS_Q3[1]
     return SBET_RSU + sum(n for d, n in SBET_AWARDS_FROM if week >= d)
 
 

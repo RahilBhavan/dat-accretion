@@ -29,8 +29,9 @@ BRINGING = rf'(?:bringing total ETH holdings\d? to|Total ETH holdings\d? increas
 BUY = (rf'During the period from ({DATE}) through ({DATE}), the Company acquired {N} ETH for an aggregate purchase price '
        rf'of approximately \$[\d.]+ million \(inclusive of fees and expenses\) at a weighted average purchase price per '
        rf'ETH of \$([\d,]+\.\d+)')
-REPO = (rf'During the period from ({DATE}) through ({DATE}), the Company repurchased {N} shares of Common Stock at an '
-        rf'average purchase price of \$(\d+\.\d+) per share')
+# 11/23 8-K: "repurchased an aggregate of {N} shares ... at a cumulative weighted average price of $X per share".
+REPO = (rf'During the period from ({DATE}) through ({DATE}), the Company repurchased (?:an aggregate of )?{N} shares of '
+        rf'Common Stock at (?:an average purchase price|a cumulative weighted average price) of \$(\d+\.\d+) per share')
 DIRECT = rf'to sell in a registered direct offering \(the “Offering”\) an aggregate of {N} shares'
 DIRECT_PRICE = r'The price per Share was \$(\d+\.\d+)'
 DIRECT_CLOSED = rf'The Offering closed on ({DATE})'
@@ -38,7 +39,8 @@ DIRECT_CLOSED = rf'The Offering closed on ({DATE})'
 BUY_SUM = [rf'announced the purchase of {N} ETH at an average price of \$[\d,]+ per ETH',
            rf'Bought {N} ETH at an average price of approximately \$[\d,]+ per ETH']
 REPO_SUM = [rf'repurchase of {N} shares of its common stock in the open market at an average purchase price of \$[\d.]+ per share',
-            rf'Repurchased {N} shares of common stock, bringing total to [\d,]+ shares repurchased since']
+            rf'Repurchased {N} shares of common stock, bringing total to [\d,]+ shares repurchased since',
+            rf'has repurchased {N} shares of its common stock at a cumulative weighted average price of \$[\d.]+ per share']
 DIRECT_SUM = [rf'purchase and sale of {N} shares of its common stock\b.*?at a combined purchase price of \$[\d.]+ per Share and Warrant']
 # Numbers that are not flows of the period: program sizes, terms, cumulative totals, quarter recaps of the flows above.
 KNOWN = [PARTS, AGG, TOTALED, NAV, BRINGING, BUY, REPO, DIRECT, DIRECT_PRICE, *BUY_SUM, *REPO_SUM, *DIRECT_SUM,
@@ -62,7 +64,13 @@ KNOWN = [PARTS, AGG, TOTALED, NAV, BRINGING, BUY, REPO, DIRECT, DIRECT_PRICE, *B
          r'has repurchased [\d,]+ shares of its common stock at an aggregate cost of approximately \$[\d.]+ million',
          r'Crypto assets totaled approximately \$[\d.]+ billion',
          r'\$[\d.]+ million in committed capital, including \$[\d.]+ million from Sharplink and \$[\d.]+ million from Galaxy',
-         r'purchases were made using the proceeds']
+         r'purchases were made using the proceeds',
+         # 11/23 8-K and its release: the dollar size of the 2,060,801-share repurchase (shares × $4.8525 ≈ $10.0M)
+         # and the program it ran under; the shares and price are read by REPO and REPO_SUM.
+         r'announcing the repurchase of shares of its common stock, par value \$0\.0001 per share \(the “Common Stock”\), '
+         r'for an aggregate purchase price of approximately \$[\d.]+ million pursuant to',
+         r'Repurchases \$\d+ Million of Common Stock Under Share Repurchase Program',
+         r'\$[\d.]+ billion share repurchase program authorized by its Board of Directors']
 NEAR = (r'repurchas|buyback|\boffering\b|\bacquired?\b|at-the-market|registered direct|\bsold\b|\bATM\b|\bbought\b|purchas|'
         r'\bissu|redeem|\braised\b|\bproceeds\b|ETH holdings|ETH Holdings|Total ETH')
 CASH_ROW = 'Cash'  # balance sheet row label (in thousands)
@@ -257,9 +265,11 @@ def build(docs, eqs, prices):
     notes, acts = [], []
 
     def week_of(d, what):
+        """First filed holdings date on or after d; None (and a PENDING note) when d is after the last one (L11)."""
         w = min((x for x in weeks if x >= d), default=None)
         if w is None:
-            raise ValueError(f'{what} dated {d} is after the last stated holdings date {weeks[-1]}: no row to hold it')
+            notes.append(f'PENDING: {what} dated {d} is after the last stated holdings date {weeks[-1]}; no row until '
+                         f'SharpLink files a later holdings date (L11)')
         return w
 
     def base(w, f, url):
@@ -272,6 +282,8 @@ def build(docs, eqs, prices):
             if closed < START:
                 continue
             w = week_of(closed, 'registered direct offering')
+            if w is None:
+                continue
             eq_url, eq = quarter(closed)
             got = [x for x in (eq['issue'] if eq else []) if x[0] == closed]
             if got and got[0][1] != shares:
@@ -283,7 +295,10 @@ def build(docs, eqs, prices):
         for a, b, shares, avg in r['repos']:
             if b < START:
                 continue
-            row = dict(base(week_of(b, 'repurchase'), f, url), action='buyback_common', ticker='SBET',
+            w = week_of(b, f'repurchase of {shares} shares')
+            if w is None:
+                continue
+            row = dict(base(w, f, url), action='buyback_common', ticker='SBET',
                        usd=fmt(shares * avg), units=fmt(shares), avg_price=fmt(avg), note='usd: shares × stated average price')
             acts.append(row)
             if quarter(b)[1]:
@@ -291,7 +306,10 @@ def build(docs, eqs, prices):
         for a, b, units, avg in r['buys']:
             if b < START:
                 continue
-            acts.append(dict(base(week_of(b, 'ETH purchase'), f, url), action='buy_coin', ticker='ETH', usd=fmt(units * avg),
+            w = week_of(b, f'purchase of {units} ETH')
+            if w is None:
+                continue
+            acts.append(dict(base(w, f, url), action='buy_coin', ticker='ETH', usd=fmt(units * avg),
                              units=fmt(units), avg_price=fmt(avg), note=''))
     for u, (_, _), eq in eqs:  # one repurchase row in the quarter: take that 10-Q's treasury cost
         rows = q_repos.get(u, [])

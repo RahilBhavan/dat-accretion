@@ -139,8 +139,9 @@ def test_eth_per_share_weekly_line(site):
         assert r['filing_url'].startswith('https://www.sec.gov/Archives/edgar/data/1829311/')
     first = e['weeks'][0]
     assert (first['week_end'], first['basic'], first['estimated']) == ('2026-05-31', 579_652_432, False)
-    last = e['weeks'][-1]  # the week holding the 11/04 10-K cover count is anchored, not estimated
-    assert (last['week_end'], last['estimated']) == ('2026-11-08', False)
+    by = {r['week_end']: r for r in e['weeks']}  # the week holding the 11/04 10-K cover count is anchored, not estimated
+    assert (by['2026-11-08']['basic'], by['2026-11-08']['estimated']) == (626_451_021, False)
+    assert all(r['estimated'] for r in e['weeks'] if r['week_end'] > '2026-11-08')  # later weeks: estimated from the cover
 
 
 def test_eth_per_share_filed_checks(site):
