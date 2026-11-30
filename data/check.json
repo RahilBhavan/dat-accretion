@@ -1,16 +1,16 @@
 {
- "status": "fail",
- "run_at": "2026-11-30T02:47:12Z",
+ "status": "pass",
+ "run_at": "2026-11-30T14:57:18Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
-   "compared": "rebuilt 140,859.3550 vs API 141,390.1583: -0.375% (tolerance 0.5%); state from 8-K for week 2026-10-25 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526431146/mstr-20261026.htm; the API may reflect a newer 8-K), BTC $60,363.00 (API latestPrice), MSTR $81.62 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-470961 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm): unknown USD Reserve flow: \"USD Reserve\" at char 133 is not part of a balance, capacity, inflow or outflow phrase in 'On November 23, 2026, Strategy announced that its board of directors authorized management to reallocate up to $1.0 billion from the USD Reserve to USD Cash.'",
+   "compared": "rebuilt 139,948.2303 vs API 140,093.2888: -0.104% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $59,002.00 (API latestPrice), MSTR $81.41 (Yahoo)",
    "ok": true
   },
   {
    "name": "amplification vs API",
-   "compared": "rebuilt 1.4145 vs API 1.3887: +1.861% (tolerance 0.5%); state from 8-K for week 2026-10-25 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526431146/mstr-20261026.htm; the API may reflect a newer 8-K), BTC $60,363.00 (API latestPrice), MSTR $81.62 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-470961 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm): unknown USD Reserve flow: \"USD Reserve\" at char 133 is not part of a balance, capacity, inflow or outflow phrase in 'On November 23, 2026, Strategy announced that its board of directors authorized management to reallocate up to $1.0 billion from the USD Reserve to USD Cash.'",
-   "ok": false
+   "compared": "rebuilt 1.4045 vs API 1.4027: +0.127% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $59,002.00 (API latestPrice), MSTR $81.41 (Yahoo)",
+   "ok": true
   },
   {
    "name": "BitMine ETH vs strategicethreserve.xyz",
@@ -24,27 +24,27 @@
   },
   {
    "name": "residual MSTR 2026-08-02",
-   "compared": "|residual| $11.7M vs 5% of |observed| $398.3M = $19.9M or R rounding \u00b1$55.0M: <5%",
+   "compared": "|residual| $11.7M vs 5% of |observed| $398.0M = $19.9M or R rounding \u00b1$55.0M: <5%",
    "ok": true
   },
   {
    "name": "residual MSTR 2026-08-09",
-   "compared": "|residual| $3.2M vs 5% of |observed| $641.8M = $32.1M or R rounding \u00b1$55.0M: <5%",
+   "compared": "|residual| $3.2M vs 5% of |observed| $642.4M = $32.1M or R rounding \u00b1$55.0M: <5%",
    "ok": true
   },
   {
    "name": "residual MSTR 2026-08-16",
-   "compared": "|residual| $0.9M vs 5% of |observed| $530.7M = $26.5M or R rounding \u00b1$10.0M: <5%",
+   "compared": "|residual| $0.9M vs 5% of |observed| $530.4M = $26.5M or R rounding \u00b1$10.0M: <5%",
    "ok": true
   },
   {
    "name": "residual MSTR 2026-08-23",
-   "compared": "|residual| $19.9M vs 5% of |observed| $4,140.0M = $207.0M or R rounding \u00b1$10.0M: <5%",
+   "compared": "|residual| $19.9M vs 5% of |observed| $4,141.9M = $207.1M or R rounding \u00b1$10.0M: <5%",
    "ok": true
   },
   {
    "name": "residual MSTR 2026-08-30",
-   "compared": "|residual| $10.6M vs 5% of |observed| $106.9M = $5.3M or R rounding \u00b1$20.0M: rounding",
+   "compared": "|residual| $10.6M vs 5% of |observed| $106.4M = $5.3M or R rounding \u00b1$20.0M: rounding",
    "ok": true
   },
   {
@@ -59,12 +59,12 @@
   },
   {
    "name": "residual MSTR 2026-09-20",
-   "compared": "|residual| $2.9M vs 5% of |observed| $780.9M = $39.0M or R rounding \u00b1$20.0M: <5%",
+   "compared": "|residual| $2.9M vs 5% of |observed| $781.5M = $39.1M or R rounding \u00b1$20.0M: <5%",
    "ok": true
   },
   {
    "name": "residual MSTR 2026-09-27",
-   "compared": "|residual| $0.4M vs 5% of |observed| $589.3M = $29.5M or R rounding \u00b1$20.0M: <5%",
+   "compared": "|residual| $0.4M vs 5% of |observed| $589.5M = $29.5M or R rounding \u00b1$20.0M: <5%",
    "ok": true
   },
   {
@@ -79,12 +79,37 @@
   },
   {
    "name": "residual MSTR 2026-10-18",
-   "compared": "|residual| $4.5M vs 5% of |observed| $340.5M = $17.0M or R rounding \u00b1$10.1M: <5%",
+   "compared": "|residual| $4.5M vs 5% of |observed| $341.0M = $17.1M or R rounding \u00b1$10.1M: <5%",
    "ok": true
   },
   {
    "name": "residual MSTR 2026-10-25",
    "compared": "|residual| $0.0M vs 5% of |observed| $75.6M = $3.8M or R rounding \u00b1$10.1M: <5%",
+   "ok": true
+  },
+  {
+   "name": "residual MSTR 2026-11-01",
+   "compared": "|residual| $3.3M vs 5% of |observed| $728.0M = $36.4M or R rounding \u00b1$10.1M: <5%",
+   "ok": true
+  },
+  {
+   "name": "residual MSTR 2026-11-08",
+   "compared": "|residual| $1.1M vs 5% of |observed| $267.9M = $13.4M or R rounding \u00b1$10.1M: <5%",
+   "ok": true
+  },
+  {
+   "name": "residual MSTR 2026-11-15",
+   "compared": "|residual| $1.1M vs 5% of |observed| $1,425.5M = $71.3M or R rounding \u00b1$10.1M: <5%",
+   "ok": true
+  },
+  {
+   "name": "residual MSTR 2026-11-22",
+   "compared": "|residual| $1.0M vs 5% of |observed| $2,026.6M = $101.3M or R rounding \u00b1$15.1M: <5%",
+   "ok": true
+  },
+  {
+   "name": "residual MSTR 2026-11-29",
+   "compared": "|residual| $6.5M vs 5% of |observed| $240.8M = $12.0M or R rounding \u00b1$15.1M: <5%",
    "ok": true
   },
   {
@@ -103,8 +128,18 @@
    "ok": true
   },
   {
+   "name": "residual SBET 2026-09-30 (report only)",
+   "compared": "residual $-1.1M on observed $-180.3M since 2026-08-03; not tested",
+   "ok": true
+  },
+  {
+   "name": "residual SBET 2026-11-02 (report only)",
+   "compared": "residual $+0.0M on observed $+141.9M since 2026-09-30; not tested",
+   "ok": true
+  },
+  {
    "name": "actions.csv filing_url fetch",
-   "compared": "50 of 50 unique URLs returned 200",
+   "compared": "61 of 61 unique URLs returned 200",
    "ok": true
   }
  ]
