@@ -73,7 +73,7 @@ table's formulas; exact values use the cash actually received, so issue fees sho
 | Strategy R is taken as each 8-K states it, not rolled forward. From 2026-08-02 the roll is a check within each filing's rounding (half the last disclosed digit of each figure). | Filings round R to the nearest $1M, $10M or $100M and, before August, do not itemize flows into it. Before 2026-08-02 the unexplained change lands in the residual, labeled. |
 | Before 2026-08-23 Strategy R is the USD Reserve alone. | USD Cash was first disclosed that week, funded by that week's MSTR sale proceeds (8-K filed 2026-08-24). |
 | Quarter-end holdings rows state no balance. 2026-09-30 rolls R from the 9/27 8-K by the filed cash flows dated after it; 2026-06-30 carries R from the prior 8-K. | At 9/30 both neighbouring balances include USD Cash, so the flows that move R are filed per sub-period. At 6/30 R is the USD Reserve alone, whose flows are filed per 8-K period only. |
-| Strategy's preferred and class A share counts start from the Q2 10-Q and roll by each 8-K's sales and repurchases. | The weekly 8-Ks give flows, not levels. |
+| Strategy's class A count starts from the Q3 10-Q cover (2026-10-25) and each preferred's notional from the Q2 10-Q (the Q3 10-Q agrees, apart from STRC repurchases not yet settled at 9/30); both roll by each 8-K's sales and repurchases. | The weekly 8-Ks give flows, not levels. |
 | Two Strategy 8-Ks (filed 6/15 and 8/03) disagree with the next week's holdings by 1 BTC; both are listed as known filing gaps. | The next filing balances only from the corrected figure. Any other 1 BTC miss fails the parser. |
 | BitMine R is its stated "total cash & marketable securities", labeled as including securities. BitMine's BTC and equity stakes are excluded. | Strategy's definition counts only the coin reserve and USD assets. |
 | BitMine S is estimated between filings: anchored to the 10-Q counts for 2026-05-31 (579,652,432) and 2026-07-09 (603,226,394) and, from the FY-end 10-K, the 2026-08-31 balance sheet (613,267,022) and the 2026-11-04 cover (626,451,021), rolled by disclosed buybacks, with unreported issuance estimated as the week's unexplained change in R divided by the BMNR close. Between the anchors the estimates are scaled to land on the next anchor's count; after the latest anchor they accumulate until the next filed count. | BitMine does not state its share count weekly, and about $1.08B of cash arrived 8/16 to 9/20 with no stated source. Known bias: ETH counted as bought includes staking, which raises S by about 0.43% by 2026-09-20; the latest filed count (the 10-K cover count of 2026-11-04, week ending 2026-11-08) resets it, and it builds again after that. |
@@ -86,7 +86,7 @@ table's formulas; exact values use the cash actually received, so issue fees sho
 | SharpLink rows exist only on the dates its filings state ETH holdings (2026-06-16, 06-28, 06-30, 08-03); nothing is carried forward between them. | SharpLink files no weekly holdings update; its last 8-K was filed 2026-08-10. |
 | SharpLink C is its stated Total ETH Holdings: native ETH plus LsETH and weETH at the stated as-if-redeemed equivalence. | The filings state the total and its three parts; the parser checks that the parts sum to the total. |
 | SharpLink carry rows: the stated ETH change less stated purchases, labeled inferred staking and LST accrual. | SharpLink states its purchases separately (unlike BitMine, whose "acquired" figure includes staking). |
-| SharpLink R is 2026-06-30 balance-sheet cash, rolled to other dates by filed cash flows. S uses the 10-Q counts for 2026-06-30 and 2026-08-03, rolled by filed issuance and buybacks, plus RSUs, performance RSUs and in-the-money warrants (July grants taken as of 7/31, an assumption). Issue and buyback USD come from the 10-Q equity statement. | Cash is stated only for 2026-06-30; the 10-Q gives net proceeds and treasury cost. Operating costs and staking revenue are not in R. |
+| SharpLink R is 2026-06-30 balance-sheet cash, rolled to other dates by filed cash flows. S uses the 10-Q counts for 2026-06-30, 2026-08-03, 2026-09-30 and 2026-11-03 (Q2 and Q3 10-Qs), rolled by filed issuance and buybacks, plus RSUs, performance RSUs and in-the-money warrants (July grants taken as of 7/31, an assumption; from 9/30 the Q3 10-Q's award counts). A buyback after SharpLink's last filed holdings date waits, listed as pending, for the next one. Issue and buyback USD come from the 10-Q equity statement. | Cash is stated only for 2026-06-30; the 10-Q gives net proceeds and treasury cost. Operating costs and staking revenue are not in R. |
 | SharpLink has no preferred, so no q and no rotation line: issuing common adds while m > 1, buying back common while m < 1. Its map marks sit at q = 1. Its residuals are reported, not tested. | 10-Q 6/30: no preferred, debt or converts outstanding. |
 
 ## Data sources
@@ -94,12 +94,12 @@ table's formulas; exact values use the cash actually received, so issue fees sho
 | source | use |
 |---|---|
 | Strategy 8-Ks, EDGAR CIK 1050446 | weekly ATM sales, STRC repurchases, BTC trades, USD Reserve and Cash |
-| Strategy Q2 10-Q | shares, each preferred's notional, converts |
+| Strategy Q2 and Q3 10-Qs | shares, each preferred's notional, converts |
 | https://api.strategy.com/btc/bitcoinKpis | netSatsPerShare, amplification, mNAV (current value only; saved daily) |
 | BitMine 8-K releases (ex99-1), EDGAR CIK 1829311 | ETH held, buybacks, BMNP offering and dividends, cash |
 | BitMine 10-Q (5/31) and Certificate of Designations | shares, balance sheet anchor, BMNP terms |
 | SharpLink 8-Ks and ex99-1 releases, EDGAR CIK 1981535 | ETH held on stated dates, registered direct offering, buybacks, ETH purchases |
-| SharpLink Q2 10-Q | shares, cash, warrants and awards, net proceeds, treasury cost |
+| SharpLink Q2 and Q3 10-Qs | shares, cash, warrants and awards, net proceeds, treasury cost |
 | Yahoo Finance daily closes | MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP, SBET |
 | CoinGecko | BTC and ETH daily closes |
 | strategicethreserve.xyz | independent check of BitMine and SharpLink ETH holdings |

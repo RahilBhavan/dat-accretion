@@ -51,6 +51,12 @@ BMNR,2026-11-01,2026-11-02,https://www.sec.gov/Archives/edgar/data/1829311/00014
 BMNR,2026-11-01,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
 BMNR,2026-11-08,2026-11-09,https://www.sec.gov/Archives/edgar/data/1829311/000149315226050647/ex99-1.htm,buy_coin,ETH,21439231.048901,9587,2236.281532,usd estimated: units × ETH close
 BMNR,2026-11-08,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-554050,0,,
+BMNR,2026-11-15,2026-11-16,https://www.sec.gov/Archives/edgar/data/1829311/000149315226052063/ex99-1.htm,buy_coin,ETH,14787769.301809,7653,1932.28398,usd estimated: units × ETH close
+BMNR,2026-11-15,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
+BMNR,2026-11-22,2026-11-23,https://www.sec.gov/Archives/edgar/data/1829311/000149315226053668/ex99-1.htm,buy_coin,ETH,12662945.022143,7819,1619.509531,usd estimated: units × ETH close
+BMNR,2026-11-22,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
+BMNR,2026-11-29,2026-11-30,https://www.sec.gov/Archives/edgar/data/1829311/000149315226054588/ex99-1.htm,buy_coin,ETH,12690873.062454,7640,1661.10904,usd estimated: units × ETH close
+BMNR,2026-11-29,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
 MSTR,2026-05-31,2026-06-01,https://www.sec.gov/Archives/edgar/data/1050446/000119312526249768/mstr-20260530.htm,issue_common,MSTR,128300000,801994,159.976259,
 MSTR,2026-05-31,2026-06-01,https://www.sec.gov/Archives/edgar/data/1050446/000119312526249768/mstr-20260530.htm,sell_coin,BTC,2500000,32,77135,
 MSTR,2026-06-07,2026-06-08,https://www.sec.gov/Archives/edgar/data/1050446/000119312526260709/mstr-20260504.htm,buy_coin,BTC,101300000,1550,65332,
@@ -113,6 +119,19 @@ MSTR,2026-11-08,2026-11-09,https://www.sec.gov/Archives/edgar/data/1050446/00011
 MSTR,2026-11-08,2026-11-09,https://www.sec.gov/Archives/edgar/data/1050446/000119312526452693/mstr-20261109.htm,carry,DIV_INT,-21100000,0,,
 MSTR,2026-11-08,2026-11-09,https://www.sec.gov/Archives/edgar/data/1050446/000119312526452693/mstr-20261109.htm,issue_common,MSTR,283800000,2051348,138.348052,
 MSTR,2026-11-08,2026-11-09,https://www.sec.gov/Archives/edgar/data/1050446/000119312526452693/mstr-20261109.htm,retire_pref,STRC,188300000,188746400,99.763492,
+MSTR,2026-11-15,2026-11-16,https://www.sec.gov/Archives/edgar/data/1050446/000119312526462151/mstr-20261116.htm,buy_coin,BTC,33400000,485,68887,
+MSTR,2026-11-15,2026-11-16,https://www.sec.gov/Archives/edgar/data/1050446/000119312526462151/mstr-20261116.htm,carry,DIV_INT,-18900000,0,,
+MSTR,2026-11-15,2026-11-16,https://www.sec.gov/Archives/edgar/data/1050446/000119312526462151/mstr-20261116.htm,carry,INT_INC,21800000,0,,
+MSTR,2026-11-15,2026-11-16,https://www.sec.gov/Archives/edgar/data/1050446/000119312526462151/mstr-20261116.htm,issue_common,MSTR,244700000,2087040,117.247393,
+MSTR,2026-11-15,2026-11-16,https://www.sec.gov/Archives/edgar/data/1050446/000119312526462151/mstr-20261116.htm,retire_pref,STRC,228100000,228251000,99.933845,
+MSTR,2026-11-22,2026-11-23,https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm,buy_coin,BTC,29600000,457,64898,
+MSTR,2026-11-22,2026-11-23,https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm,carry,DIV_INT,-17600000,0,,
+MSTR,2026-11-22,2026-11-23,https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm,issue_common,MSTR,176700000,1925676,91.759985,
+MSTR,2026-11-22,2026-11-23,https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm,retire_pref,STRC,211800000,218374700,96.989257,
+MSTR,2026-11-29,2026-11-30,https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm,buy_coin,BTC,71500000,1195,59842,
+MSTR,2026-11-29,2026-11-30,https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm,carry,DIV_INT,-17100000,0,,
+MSTR,2026-11-29,2026-11-30,https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm,issue_common,MSTR,22800000,254144,89.712919,
+MSTR,2026-11-29,2026-11-30,https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm,retire_pref,STRC,227100000,231624300,98.046708,
 SBET,2026-06-28,2026-06-30,https://www.sec.gov/Archives/edgar/data/1981535/000149315226031202/form8-k.htm,buy_coin,ETH,16110400,10000,1611.04,
 SBET,2026-06-28,2026-06-30,https://www.sec.gov/Archives/edgar/data/1981535/000149315226031202/form8-k.htm,buyback_common,SBET,10022000,2132773,4.69,"usd: treasury stock cost, 10-Q equity statement (https://www.sec.gov/Archives/edgar/data/1981535/000149315226036620/form10-q.htm)"
 SBET,2026-06-28,2026-06-30,https://www.sec.gov/Archives/edgar/data/1981535/000149315226031202/form8-k.htm,carry,STAKE,0,949,,inferred staking/LST accrual: stated ETH change less stated purchases
