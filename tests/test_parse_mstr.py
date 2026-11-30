@@ -214,6 +214,25 @@ def test_dividend_footnote_repeated_in_reserve_paragraph_counts_once():
     assert [a['usd'] for a in actions if a['action'] == 'carry'] == ['-57400000']
 
 
+def test_reallocation_authorization_is_not_a_flow():
+    """11/23 8-K: a Reserve-to-Cash reallocation stays inside R; the balances are read with the "after giving effect"
+    clause and no reserve flow is booked."""
+    auth = p('On November 23, 2026, Strategy announced that its board of directors authorized management to reallocate '
+             'up to $1.0 billion from the USD Reserve to USD Cash.')
+    bal = p('As of August 2, 2026, after giving effect to the reallocation, the balances of the USD Reserve and USD Cash '
+            'were $3.73 billion and $1.09 billion, respectively.')
+    _, stated = parse(BTC_SELL + p('USD Reserve and USD Cash Updates') + auth + bal, F)
+    s = stated[0]
+    assert (s['reserve_in'], s['reserve_out'], s['usd_reserve'], s['usd_cash']) == ('', '', '3730000000', '1090000000')
+
+
+@pytest.mark.parametrize('t', ['Strategy reallocated $1.0 billion from the USD Reserve to USD Cash.',
+                               'The board authorized management to reallocate up to $1.0 billion from USD Cash to the '
+                               'USD Reserve.'])
+def test_other_reallocation_wording_raises(t):
+    with pytest.raises(ValueError, match='unknown USD Reserve flow'):
+        parse(BTC_SELL + p(t), F)
+
 @pytest.mark.parametrize('t', [
     'During the period, Strategy withdrew $40.0 million from the USD Reserve to purchase bitcoin.',
     'The USD Reserve was used to pay $40.0 million of dividends.',

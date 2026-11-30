@@ -281,7 +281,10 @@ def ulp(amount, unit):
 
 
 BAL_ONE = rf'As of ({DATE}), the balance of the USD Reserve (?:is|was) {MONEY}'
-BAL_TWO = rf'As of ({DATE}), the balances of the USD Reserve and USD Cash were {MONEY} and {MONEY}'
+# 11/23 8-K: "As of November 22, 2026, after giving effect to the reallocation, the balances ..." (R is unchanged by
+# a reallocation between the two, so the clause needs no flow of its own).
+BAL_TWO = (rf'As of ({DATE}),(?: after giving effect to the reallocation,)? the balances of the USD Reserve and USD Cash '
+           rf'were {MONEY} and {MONEY}')
 BAL_ITEM = rf'USD (Reserve|Cash): {MONEY}'
 
 
@@ -315,6 +318,11 @@ RESERVE_IN = (rf'{MONEY}(?:(?!,\s*and\b|\bremaining\b|\bused to\b|\band the (?:r
 RESERVE_REMAINING = r'\b(?:remaining|rest|remainder)\b[^$;.]{0,120}?\bUSD Reserve\b'  # inflow with no amount: raises
 RESERVE_OUT = rf'{MONEY} of the USD Reserve to\b'
 RESERVE_CAPACITY = r'up to \$1\.25 billion of additional proceeds to fund the USD Reserve'  # BTC Monetization Program size, not a flow
+# A board authorization to move money from the USD Reserve to USD Cash (11/23 8-K). Both sit inside R, so it is
+# not a flow; the stated balances already include any amount moved. Only the authorization wording is accepted:
+# a reallocation stated any other way still raises.
+RESERVE_REALLOCATION = (rf'board of directors authorized management to reallocate up to {MONEY} from the USD Reserve '
+                        r'to USD Cash\b')
 DIVIDEND_FUNDING = rf'{MONEY}[^$]{{0,160}}?\bto fund (?:the )?(?:payment of )?(?:dividends|distributions|interest)'
 # Interest earned on Strategy's cash that funded a use (10/05 8-K footnote): an inflow to R, booked as positive carry.
 INTEREST_FUNDING = rf"{MONEY} were funded using interest earned on Strategy[’']s cash\b"
@@ -323,11 +331,12 @@ OTHER_FUNDING = (rf"{MONEY} in (?:net )?proceeds from [^$;]{{0,60}}? were (?:use
                  rf"bitcoin purchases)|added to Strategy[’']s cash balance|used to increase the USD Cash liquidity account)",
                  rf'{MONEY} of USD Cash to (?:fund repurchases|purchase bitcoin)\b')
 # In a sentence with a $, every "USD Reserve" mention must fall inside one of these matches.
-COVER = (BAL_ONE, BAL_TWO, BAL_ITEM, RESERVE_CAPACITY, RESERVE_IN, RESERVE_OUT)
+COVER = (BAL_ONE, BAL_TWO, BAL_ITEM, RESERVE_CAPACITY, RESERVE_REALLOCATION, RESERVE_IN, RESERVE_OUT)
 # Words in the 40 chars before a RESERVE_IN/RESERVE_OUT amount that make the flow hypothetical or negated.
 HEDGE = r'\b(?:up to|may|will|would|plans? to|not|no)\b'
 # Every $ amount in a sentence that mentions the USD Reserve must fall inside one of these matches.
-CONSUMERS = (BAL_ONE, BAL_TWO, BAL_ITEM, RESERVE_CAPACITY, RESERVE_IN, RESERVE_OUT, DIVIDEND_FUNDING) + OTHER_FUNDING
+CONSUMERS = (BAL_ONE, BAL_TWO, BAL_ITEM, RESERVE_CAPACITY, RESERVE_REALLOCATION, RESERVE_IN, RESERVE_OUT,
+             DIVIDEND_FUNDING) + OTHER_FUNDING
 # Sentence split: whitespace after "." (or ";" not) followed by a capital, "(" or a bullet; not after "U.S."-style
 # abbreviations. Periods inside numbers ("$5.04") are never followed by whitespace.
 SENTENCE = r'(?<![A-Z]\.[A-Z]\.)(?<!\b[A-Z]\.)(?<=\.)\s+(?=[A-Z(•●])'
@@ -465,6 +474,8 @@ KNOWN_FILING_GAPS = {
 KNOWN_FILING_REBASES = {
     '2026-09-27': '846,000 + 1,665 = 847,665 but 8-K 0001193125-26-403417 (filed 9/28) states 847,666; '
                   '8-K 0001193125-26-413164 (filed 10/05) balances from 847,666 (+334 = 848,000)',
+    '2026-11-22': '850,849 + 457 = 851,306 but 8-K 0001193125-26-470961 (filed 11/23) states 851,305; '
+                  '8-K 0001193125-26-480940 (filed 11/30) balances from 851,305 (+1,195 = 852,500)',
 }
 
 

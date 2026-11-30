@@ -13,10 +13,10 @@ This project measures every capital action by Strategy (BTC), BitMine (ETH) and 
 Figures are for the data in the repository at this commit: filings dated 2026-06-01 to 2026-10-19 and weeks ending through 2026-10-18.
 
 - **104 filing-linked actions** (issuance, retirements, buybacks, coin purchases and carry), each with an sec.gov `filing_url`: Strategy 53, BitMine 45, SharpLink 6. By type: 39 share issuances, preferred retirements and buybacks; 36 coin purchases and sales; 29 carry rows (preferred dividends, convertible interest and inferred SharpLink staking). Source: `data/actions.csv`.
-- **Break-even, week ending 2026-10-18.** At net mNAV 1.076, Strategy's STRC rotation adds net sats per share while STRC trades below $107.58; STRC closed at $97.72. At net mNAV 0.923, BitMine's BMNP rotation adds net ETH per share while BMNP trades above $92.33; BMNP closed at $96.66. Source: `docs/memo.md`.
-- **Weekly counts.** STRC closed below its break-even in 22 of 22 filed weeks, and BMNP closed below its break-even in 18 of 18. SharpLink's m was below 1 on 4 of 4 filed dates. Source: `docs/memo.md`.
+- **Break-even, week ending 2026-11-29.** At net mNAV 0.968, Strategy's STRC rotation adds net sats per share while STRC trades below $96.84; STRC closed at $98.90. At net mNAV 0.863, BitMine's BMNP rotation adds net ETH per share while BMNP trades above $86.28; BMNP closed at $94.25. Source: `docs/memo.md`.
+- **Weekly counts.** STRC closed below its break-even in 28 of 29 filed weeks, and BMNP closed below its break-even in 18 of 25. SharpLink's m was below 1 on 6 of 6 filed dates. Source: `docs/memo.md`.
 - **SharpLink coverage.** SharpLink is measured only on the four dates its filings state ETH holdings (2026-06-16, 2026-06-28, 2026-06-30, 2026-08-03). Nothing is carried forward between them.
-- **Checks.** 199 pytest cases pass offline. On 2026-10-28 the live done check, `check.py`, passed 21 of 21 checks. One of them fetched the 50 unique filing URLs in `data/actions.csv`, and all 50 returned HTTP 200.
+- **Checks.** 209 pytest cases pass offline. On 2026-11-30 the live done check, `check.py`, passed 28 of 28 checks. One of them fetched the 61 unique filing URLs in `data/actions.csv`, and all 61 returned HTTP 200.
 
 ## How it works
 
@@ -86,7 +86,7 @@ GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `mai
 
 ## Sources
 
-- SEC EDGAR: Strategy 8-Ks and Q2 10-Q (CIK 1050446), BitMine 8-K releases and 10-Q (CIK 1829311), SharpLink 8-Ks and Q2 10-Q (CIK 1981535). Filings dated 2026-06-01 to 2026-10-19. Requests send an identifying User-Agent and stay under EDGAR's rate limit.
+- SEC EDGAR: Strategy 8-Ks and Q2 and Q3 10-Qs (CIK 1050446), BitMine 8-K releases, 10-Q and FY-end 10-K (CIK 1829311), SharpLink 8-Ks and Q2 and Q3 10-Qs (CIK 1981535). Filings dated 2026-06-01 to 2026-11-30. Requests send an identifying User-Agent and stay under EDGAR's rate limit.
 - Strategy's KPI API (`api.strategy.com/btc/bitcoinKpis`): current value only, saved daily to the `data` branch.
 - Yahoo Finance daily closes for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET, 2026-05-25 to 2026-10-13. CoinGecko BTC and ETH daily closes.
 - strategicethreserve.xyz: was the independent check of BitMine's and SharpLink's ETH holdings. Its page said on 2026-10-25 that it is winding down and no longer lists holdings, so `check.py` labels the check RETIRED and passes; the 8-Ks are the only source for ETH holdings after its last snapshot (2026-08-23).

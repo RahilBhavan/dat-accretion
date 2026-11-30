@@ -179,7 +179,8 @@ ETH held on 2026-06-16 (875,776, in passing in the -029804 pricing release), 202
 8-K -031202), 2026-06-30 (886,881) and 2026-08-03 (888,938), both in the -036741 release. No
 weekly carry-forward between them. The 6/16 row is the anchor, so the June actions are attributed.
 dat/parse_sbet.py assigns each action to the first filed date on or after it; an action after the
-last filed date raises.
+last filed date gets no row and prints as PENDING until a later holdings date is filed (decisions L11,
+2026-11-30; it used to raise).
 
 C = "Total ETH Holdings": native ETH plus LsETH and weETH as-if redeemed at the protocol rate on
 the measurement date (10-Q glossary), taken as stated, labeled as including LsETH and weETH at

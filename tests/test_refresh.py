@@ -10,8 +10,8 @@ def test_steps_order():
                              'dat.engine', 'dat.memo', 'dat.filings', 'dat.build_site']
 
 
-def test_reanchor_watches_sharplink_after_its_q2_anchor():
-    assert ('SBET', 1981535, '2026-06-30') in refresh.ANCHORS
+def test_reanchor_watches_sharplink_after_its_q3_anchor():
+    assert ('SBET', 1981535, '2026-09-30') in refresh.ANCHORS
 
 
 def test_reanchor_filter_keeps_only_periods_after_the_anchor():
