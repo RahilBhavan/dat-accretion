@@ -1,15 +1,15 @@
 {
  "status": "pass",
- "run_at": "2026-11-30T14:57:18Z",
+ "run_at": "2026-12-01T10:00:10Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
-   "compared": "rebuilt 139,948.2303 vs API 140,093.2888: -0.104% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $59,002.00 (API latestPrice), MSTR $81.41 (Yahoo)",
+   "compared": "rebuilt 141,729.4935 vs API 141,868.3744: -0.098% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $60,919.00 (API latestPrice), MSTR $79.55 (Yahoo)",
    "ok": true
   },
   {
    "name": "amplification vs API",
-   "compared": "rebuilt 1.4045 vs API 1.4027: +0.127% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $59,002.00 (API latestPrice), MSTR $81.41 (Yahoo)",
+   "compared": "rebuilt 1.3868 vs API 1.3851: +0.124% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $60,919.00 (API latestPrice), MSTR $79.55 (Yahoo)",
    "ok": true
   },
   {
