@@ -1,15 +1,15 @@
 {
  "status": "fail",
- "run_at": "2026-12-19T00:44:30Z",
+ "run_at": "2026-12-19T23:56:26Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
-   "compared": "rebuilt 124,297.2740 vs API 125,124.0992: -0.661% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $46,222.00 (API latestPrice), MSTR $59.15 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-488929 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm): unknown label 'During Period November 30, 2026 to December 6, 2026 (1)'",
+   "compared": "rebuilt 125,585.4570 vs API 126,322.0195: -0.583% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $47,061.00 (API latestPrice), MSTR $59.15 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-488929 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm): unknown label 'During Period November 30, 2026 to December 6, 2026 (1)'",
    "ok": false
   },
   {
    "name": "amplification vs API",
-   "compared": "rebuilt 1.5813 vs API 1.5372: +2.870% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $46,222.00 (API latestPrice), MSTR $59.15 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-488929 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm): unknown label 'During Period November 30, 2026 to December 6, 2026 (1)'",
+   "compared": "rebuilt 1.5651 vs API 1.5226: +2.791% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $47,061.00 (API latestPrice), MSTR $59.15 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-488929 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm): unknown label 'During Period November 30, 2026 to December 6, 2026 (1)'",
    "ok": false
   },
   {
