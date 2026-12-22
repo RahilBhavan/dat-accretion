@@ -181,6 +181,7 @@ def parse(html, filing, url, prev_week=None):
     text = ' '.join(paras)
     staked = one([(iso(m.group(1)), num(m.group(2))) for m in re.finditer(STAKED, text)], 'staked ETH', where)
     buy = one([num(m.group(1)) * 10 ** 6 for m in re.finditer(BUYBACK, text)], 'weekly repurchase', where)
+    buy_ulp = max((ulp(m.group(1), 'million') for m in re.finditer(BUYBACK, text)), default=0)
     pref_buy = one([(num(a), num(b), num(c or d)) for a, b, c, d in re.findall(PREF_BUYBACK, text)],
                    'weekly BMNP repurchase', where)
     if pref_buy and abs(pref_buy[0] * pref_buy[1] - pref_buy[2]) > pref_buy[0] * Decimal('0.005') + 1:  # price to the cent
@@ -196,7 +197,9 @@ def parse(html, filing, url, prev_week=None):
                if not any(a <= m.start() < b for a, b in other)], 'buyback avg', where)
     total = one([(num(m.group(1)), ulp(m.group(1), 'million')) for m in re.finditer(BUYBACK_TOTAL, text)],
                 'weekly repurchase total', where)
-    if total and (buy is None or abs(buy * avg - total[0] * 10 ** 6) > total[1]):
+    # All three figures are rounded, so allow half a unit of each (the price is to the cent).
+    if total and (buy is None or abs(buy * avg - total[0] * 10 ** 6)
+                  > total[1] / 2 + buy * Decimal('0.005') + avg * buy_ulp / 2):
         raise ValueError(f'{where}: weekly repurchase total ${total[0]}M does not match {buy} shares x ${avg}')
     totals = [(m.group(2), num(m.group(1)) * 10 ** 6) for m in re.finditer(BUYBACK_YTD_HEAD, text)] + \
              [(m.group(1), num(m.group(2)) * 10 ** 6) for m in re.finditer(BUYBACK_YTD, text)]
