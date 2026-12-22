@@ -1,16 +1,16 @@
 {
- "status": "fail",
- "run_at": "2026-12-22T02:46:10Z",
+ "status": "pass",
+ "run_at": "2026-12-22T22:53:59Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
-   "compared": "rebuilt 123,149.0855 vs API 124,154.1792: -0.810% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $45,499.00 (API latestPrice), MSTR $57.98 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-488929 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm): unknown label 'During Period November 30, 2026 to December 6, 2026 (1)'",
-   "ok": false
+   "compared": "rebuilt 127,959.2505 vs API 128,194.7641: -0.184% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $48,571.00 (API latestPrice), MSTR $61.51 (Yahoo)",
+   "ok": true
   },
   {
    "name": "amplification vs API",
-   "compared": "rebuilt 1.5961 vs API 1.5146: +5.379% (tolerance 0.5%); state from 8-K for week 2026-11-29 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm; the API may reflect a newer 8-K), BTC $45,499.00 (API latestPrice), MSTR $57.98 (Yahoo); EDGAR 8-K lookup failed: ValueError: 0001193125-26-488929 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm): unknown label 'During Period November 30, 2026 to December 6, 2026 (1)'",
-   "ok": false
+   "compared": "rebuilt 1.4699 vs API 1.4669: +0.204% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $48,571.00 (API latestPrice), MSTR $61.51 (Yahoo)",
+   "ok": true
   },
   {
    "name": "BitMine ETH vs strategicethreserve.xyz",
@@ -113,6 +113,21 @@
    "ok": true
   },
   {
+   "name": "residual MSTR 2026-12-06",
+   "compared": "|residual| $7.2M vs 5% of |observed| $3,470.1M = $173.5M or R rounding \u00b1$10.1M: <5%",
+   "ok": true
+  },
+  {
+   "name": "residual MSTR 2026-12-13",
+   "compared": "|residual| $4.3M vs 5% of |observed| $545.2M = $27.3M or R rounding \u00b1$10.1M: <5%",
+   "ok": true
+  },
+  {
+   "name": "residual MSTR 2026-12-20",
+   "compared": "|residual| $3.0M vs 5% of |observed| $358.4M = $17.9M or R rounding \u00b1$15.1M: <5%",
+   "ok": true
+  },
+  {
    "name": "residual SBET 2026-06-28 (report only)",
    "compared": "residual $+0.0M on observed $+13.5M since 2026-06-16; not tested",
    "ok": true
@@ -139,7 +154,7 @@
   },
   {
    "name": "actions.csv filing_url fetch",
-   "compared": "61 of 61 unique URLs returned 200",
+   "compared": "67 of 67 unique URLs returned 200",
    "ok": true
   }
  ]
