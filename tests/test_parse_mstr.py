@@ -296,3 +296,12 @@ def test_incorporated_exhibit_is_followed():
     with pytest.raises(Skip, match='Exhibit 99.1'):  # an exhibit without sections still skips, saying where it looked
         parse_filing(fetch, f)
     assert seen[-1].endswith('mstr-ex99_1.htm')
+
+
+def test_period_label_with_footnote_marker():
+    """The 2026-12-07 8-K labels its period '... (1)'; unknown text after the date must still fail."""
+    from dat.parse_mstr import period_end
+    label = 'During Period November 30, 2026 to December 6, 2026'
+    assert period_end(label) == period_end(label + ' (1)') == period_end(label + '(1)') == '2026-12-06'
+    assert period_end('As of December 6, 2026 (2)') == '2026-12-06'
+    assert period_end(label + ' (unaudited)') is None

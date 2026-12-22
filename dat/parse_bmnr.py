@@ -31,11 +31,15 @@ BUYBACK_YTD_HEAD = r'\bhas repurchased a cumulative ([\d.]+) million shares so f
 BUYBACK_YTD = (r'\bIn (\d{4}), Bitmine has repurchased ([\d.]+) million common shares, at an average price of '
                r'\$[\d,]+\.\d+ or an aggregate amount of \$[\d,.]+ million')
 BUYBACK_WEEK_QUOTE = r'\bin the past week, acquiring ([\d.]+) million shares, repurchased at an average price of'
+# 12/2026 wording: the week's count again with the past week named first, and a rounded dollar total for the week.
+BUYBACK_WEEK_OPEN = (r'\bIn the past week, Bitmine repurchased ([\d.]+) million shares of common stock in the open market\b')
+BUYBACK_TOTAL = r'\bat an average price of \$[\d,]+\.\d+, or (?:approximately )?\$([\d,.]+) million in total\b'
 PREF_CLOSED = (r'\bOn ([A-Z][a-z]+ \d{1,2}), Bitmine closed its offering\b.*? of ([\d,]+) shares of 9\.50% Series A '
                r'Perpetual Preferred Stock\b.*? at a public offering price of \$([\d.]+) per share')
 PREF_NET = r'\breceived net proceeds from the offering of approximately \$([\d.]+) million'
 # Phrases whose numbers are known and not flows of the week (cumulative totals, program size, pricing release).
-KNOWN = [ACQUIRED, BUYBACK, BUYBACK_AVG, BUYBACK_YTD_HEAD, BUYBACK_YTD, BUYBACK_WEEK_QUOTE, PREF_CLOSED, PREF_NET,
+KNOWN = [ACQUIRED, BUYBACK, BUYBACK_AVG, BUYBACK_YTD_HEAD, BUYBACK_YTD, BUYBACK_WEEK_QUOTE, BUYBACK_WEEK_OPEN,
+         BUYBACK_TOTAL, PREF_CLOSED, PREF_NET,
          r'\$[\d.]+ billion share repurchase program',
          r'\brepurchased (?:over )?[\d.]+ million shares (?:of common stock )?(?:cumulatively|under)',
          r'\bover [\d.]+ million shares of common stock repurchased',
@@ -174,9 +178,16 @@ def parse(html, filing, url, prev_week=None):
     buy = one([num(m.group(1)) * 10 ** 6 for m in re.finditer(BUYBACK, text)], 'weekly repurchase', where)
     ytd = [m.span() for m in re.finditer(BUYBACK_YTD, text)]  # its average price is the year's, not the week's
     # Restatements must agree with each other and with the headline; a disagreement is ambiguous, so it raises.
-    again = one([num(m.group(1)) * 10 ** 6 for m in re.finditer(BUYBACK_WEEK_QUOTE, text)], 'weekly repurchase restated', where)
+    again = one([num(m.group(1)) * 10 ** 6 for rx in (BUYBACK_WEEK_QUOTE, BUYBACK_WEEK_OPEN)
+                 for m in re.finditer(rx, text)], 'weekly repurchase restated', where)
     if again is not None and again != buy:
         raise ValueError(f'{where}: weekly repurchase {buy} in the headline but {again} in the quote')
+    avg = one([num(m.group(1)) for m in re.finditer(BUYBACK_AVG, text)
+               if not any(a <= m.start() < b for a, b in ytd)], 'buyback avg', where)
+    total = one([(num(m.group(1)), ulp(m.group(1), 'million')) for m in re.finditer(BUYBACK_TOTAL, text)],
+                'weekly repurchase total', where)
+    if total and (buy is None or abs(buy * avg - total[0] * 10 ** 6) > total[1]):
+        raise ValueError(f'{where}: weekly repurchase total ${total[0]}M does not match {buy} shares x ${avg}')
     totals = [(m.group(2), num(m.group(1)) * 10 ** 6) for m in re.finditer(BUYBACK_YTD_HEAD, text)] + \
              [(m.group(1), num(m.group(2)) * 10 ** 6) for m in re.finditer(BUYBACK_YTD, text)]
     if totals and (len(set(totals)) > 1 or totals[0][0] != as_of[:4]):
@@ -192,8 +203,7 @@ def parse(html, filing, url, prev_week=None):
             'acquired': one([num(m.group(1)) for m in re.finditer(ACQUIRED, text)], 'acquired ETH', where),
             'staked': staked and staked[1], 'staked_date': staked and staked[0],
             'yield': one([num(a or b or c) for a, b, c in re.findall(YIELD, text)], '7-day yield', where),
-            'buyback': buy and (buy, one([num(m.group(1)) for m in re.finditer(BUYBACK_AVG, text)
-                                          if not any(a <= m.start() < b for a, b in ytd)], 'buyback avg', where)),
+            'buyback': buy and (buy, avg),
             'pref': list(dict.fromkeys(pref))}
 
 

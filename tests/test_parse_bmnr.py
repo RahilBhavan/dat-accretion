@@ -197,3 +197,25 @@ def test_cumulative_buyback_figures_that_disagree_raise(old, new):
 def test_unrecognised_buyback_total_still_raises():
     with pytest.raises(ValueError, match='unknown number'):
         parse(p(HOLD, BB_HEAD, BB_QUOTE, BB_YTD, 'Bitmine has also repurchased 3.1 million shares this quarter.'), F, URL)
+
+
+# 12/2026 release (0001493152-26-056596): the week's buyback with a rounded dollar total, quoted from the filing.
+BB_TOTAL = 'Bitmine repurchased 10.266 million shares in the past week, at an average price of $11.81, or $121 million in total'
+BB_OPEN = ('“In the past week, Bitmine repurchased 10.266 million shares of common stock in the open market, at an average '
+           'price of $11.81, or approximately $121 million in total under the Company’s previously announced share '
+           'repurchase plan.')
+
+
+def test_weekly_buyback_with_dollar_total():
+    assert parse(p(HOLD, BB_TOTAL, BB_OPEN), F, URL)['buyback'] == (10_266_000, Decimal('11.81'))
+
+
+@pytest.mark.parametrize('old, new', [('$121 million', '$212 million'), ('$11.81', '$18.11'), ('10.266 million', '12.066 million')])
+def test_weekly_buyback_total_that_does_not_multiply_out_raises(old, new):
+    with pytest.raises(ValueError, match='does not match'):
+        parse(p(HOLD, BB_TOTAL.replace(old, new), BB_OPEN.replace(old, new)), F, URL)
+
+
+def test_weekly_buyback_quote_that_disagrees_with_headline_raises():
+    with pytest.raises(ValueError, match='in the quote'):
+        parse(p(HOLD, BB_TOTAL, BB_OPEN.replace('10.266', '10.662')), F, URL)

@@ -127,6 +127,8 @@ def sections(bs, where=''):
 
 
 def period_end(row0):
+    # A trailing footnote marker does not move the date: 12/07's "(1)" excludes trades at or after 9 p.m. ET Sunday.
+    row0 = re.sub(r' ?\(\d\)$', '', row0)
     m = re.fullmatch(rf'During Period ({DATE}) to ({DATE})\*?', row0) or re.fullmatch(rf'As of ({DATE})\*?', row0)
     return iso(m.groups()[-1]) if m else None
 
