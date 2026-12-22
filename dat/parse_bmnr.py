@@ -193,13 +193,14 @@ def parse(html, filing, url, prev_week=None):
                  for m in re.finditer(rx, text)], 'weekly repurchase restated', where)
     if again is not None and again != buy:
         raise ValueError(f'{where}: weekly repurchase {buy} in the headline but {again} in the quote')
-    avg = one([num(m.group(1)) for m in re.finditer(BUYBACK_AVG, text)
-               if not any(a <= m.start() < b for a, b in other)], 'buyback avg', where)
+    avgs = [num(m.group(1)) for m in re.finditer(BUYBACK_AVG, text) if not any(a <= m.start() < b for a, b in other)]
+    avg = one(avgs, 'buyback avg', where)
     total = one([(num(m.group(1)), ulp(m.group(1), 'million')) for m in re.finditer(BUYBACK_TOTAL, text)],
                 'weekly repurchase total', where)
     # All three figures are rounded: the total must be reachable from some shares and price that print as stated.
     if total:
-        half = Decimal(1).scaleb(avg.as_tuple().exponent) / 2 if avg is not None else 0  # half the last printed digit
+        # half the last digit of the most precise price printed
+        half = Decimal(1).scaleb(min(a.as_tuple().exponent for a in avgs)) / 2 if avgs else 0
         if buy is None or avg is None or not (
                 (buy - buy_ulp / 2) * (avg - half) - total[1] / 2 <= total[0] * 10 ** 6
                 <= (buy + buy_ulp / 2) * (avg + half) + total[1] / 2):
