@@ -216,6 +216,13 @@ def test_weekly_buyback_total_allows_rounding_in_every_figure():
     assert parse(p(HOLD, *text), F, URL)['buyback'] == (10_266_000, Decimal('11.81'))
 
 
+def test_weekly_buyback_tolerance_follows_the_printed_price_precision():
+    # Synthetic: at $11.8100 the most 10.266M shares can cost is $121.248M, so $121.28M cannot be right.
+    text = [s.replace('$121 million', '$121.28 million').replace('$11.81', '$11.8100') for s in (BB_TOTAL, BB_OPEN)]
+    with pytest.raises(ValueError, match='does not match'):
+        parse(p(HOLD, *text), F, URL)
+
+
 @pytest.mark.parametrize('old, new', [('$121 million', '$212 million'), ('$11.81', '$18.11'), ('10.266 million', '12.066 million')])
 def test_weekly_buyback_total_that_does_not_multiply_out_raises(old, new):
     with pytest.raises(ValueError, match='does not match'):

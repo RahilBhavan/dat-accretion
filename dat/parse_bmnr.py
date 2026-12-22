@@ -197,10 +197,13 @@ def parse(html, filing, url, prev_week=None):
                if not any(a <= m.start() < b for a, b in other)], 'buyback avg', where)
     total = one([(num(m.group(1)), ulp(m.group(1), 'million')) for m in re.finditer(BUYBACK_TOTAL, text)],
                 'weekly repurchase total', where)
-    # All three figures are rounded, so allow half a unit of each (the price is to the cent).
-    if total and (buy is None or abs(buy * avg - total[0] * 10 ** 6)
-                  > total[1] / 2 + buy * Decimal('0.005') + avg * buy_ulp / 2):
-        raise ValueError(f'{where}: weekly repurchase total ${total[0]}M does not match {buy} shares x ${avg}')
+    # All three figures are rounded: the total must be reachable from some shares and price that print as stated.
+    if total:
+        half = Decimal(1).scaleb(avg.as_tuple().exponent) / 2 if avg is not None else 0  # half the last printed digit
+        if buy is None or avg is None or not (
+                (buy - buy_ulp / 2) * (avg - half) - total[1] / 2 <= total[0] * 10 ** 6
+                <= (buy + buy_ulp / 2) * (avg + half) + total[1] / 2):
+            raise ValueError(f'{where}: weekly repurchase total ${total[0]}M does not match {buy} shares x ${avg}')
     totals = [(m.group(2), num(m.group(1)) * 10 ** 6) for m in re.finditer(BUYBACK_YTD_HEAD, text)] + \
              [(m.group(1), num(m.group(2)) * 10 ** 6) for m in re.finditer(BUYBACK_YTD, text)]
     if totals and (len(set(totals)) > 1 or totals[0][0] != as_of[:4]):
