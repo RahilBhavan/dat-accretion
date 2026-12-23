@@ -2,7 +2,8 @@
 
 1-2. Live Strategy KPI API netSatsPerShare and amplification vs the rebuild (latest MSTR state from
      dat.engine.states, revalued at the API's latestPrice and the live MSTR price), within 0.5%. The text
-     names any Strategy 8-K on EDGAR filed after the repo's latest stated week (the API moves with it).
+     names any Strategy 8-K on EDGAR filed after the repo's latest stated week (the API moves with it). Not compared
+     while dat.refresh holds Strategy back (data/behind.csv): the API has moved past the rows on purpose.
 3.   BitMine rolled ETH vs strategicethreserve.xyz at its snapshot week (dat.parse_bmnr.check); SharpLink stated
      ETH vs the same site at its snapshot date, staleness measured against SharpLink's last filed date (dat.parse_sbet.check).
 4.   Residual test for every in-scope week (dat.engine.residual_test; MSTR from 2026-08-02). SharpLink residuals
@@ -12,7 +13,7 @@ Network failures are failures. Writes <data_dir>/check.json {status, run_at, che
 """
 import contextlib, datetime as dt, io, json, os, signal, sys
 from decimal import Decimal
-from dat.balances import read
+from dat.balances import read, read_behind
 
 TOL = 0.005
 
@@ -54,6 +55,10 @@ def newer_8k(week, filed, filings=None, holdings=holdings_8k):
 
 def kpi(data_dir):
     """#1 netSatsPerShare and #2 amplification vs the live API."""
+    for r in read_behind(data_dir):
+        if r['firm'] == 'MSTR':
+            why = f"NOT COMPARED: Strategy is held at week {r['last_week']} since {r['since']} ({r['reason']})"
+            return [result(f'{k} vs API', why, True) for k in ('netSatsPerShare', 'amplification')]
     from dat.engine import states, state_net
     from dat.snapshot_kpi import get_json, positive, KPI_URL, CHART_URL
     api = get_json(KPI_URL)['results']

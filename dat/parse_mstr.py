@@ -481,10 +481,15 @@ KNOWN_FILING_REBASES = {
 }
 
 
+ROUNDING_MAX = 2  # BTC, net of sign, over every undocumented week
+
+
 def roll(actions, stated, gaps=KNOWN_FILING_GAPS, rebases=KNOWN_FILING_REBASES):
     """-> [(week_end, rolled, stated, status)], status OK, GAP (documented, off by <= 1 BTC), REBASE (documented,
-    off by <= 1 BTC; later weeks roll from the stated figure) or MISMATCH.
-    Start = first stated coins minus that week's net buys."""
+    off by <= 1 BTC; later weeks roll from the stated figure), ROUNDING (undocumented, off by <= 1 BTC; same roll as
+    REBASE) or MISMATCH. Start = first stated coins minus that week's net buys.
+    Filings round to whole BTC, so one week can miss by 1. Misses that keep the same sign are not rounding: once the
+    undocumented ones net to more than ROUNDING_MAX, the week is a MISMATCH."""
     net = {}
     for a in actions:
         if a['action'] in ('buy_coin', 'sell_coin'):
@@ -492,7 +497,7 @@ def roll(actions, stated, gaps=KNOWN_FILING_GAPS, rebases=KNOWN_FILING_REBASES):
     stated = sorted(stated, key=lambda s: s['week_end'])
     first = stated[0]['week_end']
     start = Decimal(stated[0]['coins']) - sum(v for w, v in net.items() if w <= first)
-    out = []
+    out, drift = [], 0
     for s in stated:
         rolled = start + sum(v for w, v in net.items() if w <= s['week_end'])
         diff = abs(rolled - Decimal(s['coins']))
@@ -501,6 +506,9 @@ def roll(actions, stated, gaps=KNOWN_FILING_GAPS, rebases=KNOWN_FILING_REBASES):
             out.append((s['week_end'], rolled, Decimal(s['coins']), 'REBASE'))
             continue
         status = 'OK' if diff == 0 else 'GAP' if s['week_end'] in gaps and diff <= 1 else 'MISMATCH'
+        off = Decimal(s['coins']) - rolled
+        if status == 'MISMATCH' and diff <= 1 and abs(drift + off) <= ROUNDING_MAX:
+            start, drift, status = start + off, drift + off, 'ROUNDING'
         out.append((s['week_end'], rolled, Decimal(s['coins']), status))
     return out
 
@@ -561,7 +569,8 @@ def main(data_dir='data'):
     for i, (week, rolled, st, status) in enumerate(roll(actions, stated)):
         note = (f'FILING GAP (documented): {KNOWN_FILING_GAPS[week]}' if status == 'GAP' else
                 f'FILING REBASE (documented; later weeks roll from stated): {KNOWN_FILING_REBASES[week]}'
-                if status == 'REBASE' else status)
+                if status == 'REBASE' else 'ROUNDING (1 BTC, undocumented; later weeks roll from stated)'
+                if status == 'ROUNDING' else status)
         if i == 0:
             note += ' (anchor: start derived from this week)'
         print(f'{week} rolled={rolled} stated={st} {note}')

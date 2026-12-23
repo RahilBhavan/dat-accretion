@@ -43,10 +43,10 @@
         "A pipeline step raised",
         "The tests failed",
         "The data is unchanged",
-        "The pipeline finished, and a 10-Q or 10-K for a period after the anchors needs a manual reanchor"
+        "The pipeline finished, with at least one firm held at its last good week"
       ],
       "correct": 3,
-      "explanation": "Exit codes: 0 done, 1 a step failed, 2 done with reanchor needed. refresh.yml leaves the PR open and opens an issue (decision O4)."
+      "explanation": "Exit codes: 0 done, 1 a step failed, 2 done with a firm held. refresh.yml still merges the other firms and opens an issue (decision O15)."
     },
     {
       "stage": "post",

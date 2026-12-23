@@ -8,7 +8,7 @@ resolves from docs/ both locally and in refresh.yml (file://$PWD/docs/memo.html)
 """
 import html, math, os, sys
 from dat.balances import read, bmnr_s_bias
-from dat.build_site import build, FIRMS, ADDS, counts, title, s_bias_text  # noqa: F401 (ADDS re-exported)
+from dat.build_site import build, behind_sentence, FIRMS, ADDS, counts, title, s_bias_text  # noqa: F401 (ADDS re-exported)
 
 PAGE = 'https://rahilbhavan.github.io/dat-accretion/'
 REPO = 'https://github.com/RahilBhavan/dat-accretion'
@@ -174,7 +174,8 @@ def table(d, flips=()):
     rows.append(['SharpLink', f"{x['week_end']} (last filed)", f"{x['m']:.3f}", 'no preferred', 'm = 1',
                  'issue if m > 1; buy back if m < 1'])
     header = ['Firm', 'Week ending', 'Net mNAV m', 'Preferred close', 'Break-even ($100 × m)', 'Rotation adds while']
-    caption = ' '.join([h[f]['close_sentence'] for f in ('MSTR', 'BMNR', 'SBET')] + extra)
+    caption = ' '.join([h[f]['close_sentence'] for f in ('MSTR', 'BMNR', 'SBET')]
+                       + [behind_sentence(b) for b in d.get('behind', [])] + extra)
     return header, rows, caption
 
 

@@ -5,7 +5,7 @@ Per firm-week: m, q, n, p, s, S, dollars moved, filing links, and each attributi
 Observed value to common is recomputed through the engine's states, so the bars can be checked against it.
 """
 import datetime as dt, json, math, os, sys
-from dat.balances import read, bmnr_s_bias, bmnr_flows, BMNR_10Q, BMNR_10K, BMNR_A0, BMNR_A1, BMNR_LATER, bmnr_rsu, BMNR_DILUTIVE
+from dat.balances import read, read_behind, bmnr_s_bias, bmnr_flows, BMNR_10Q, BMNR_10K, BMNR_A0, BMNR_A1, BMNR_LATER, bmnr_rsu, BMNR_DILUTIVE
 from dat.engine import states, state_net, CHECK_FROM
 from dat.parse_bmnr import excluded_holdings
 from dat.filings import page_name
@@ -122,6 +122,16 @@ def example(actions, attribution, balances):
     return {'week_end': week, 'filing_url': act['filing_url'], 'usd': usd, 'notional': notional,
             'q': round(usd / notional, 4), 'avg_price': round(float(act['avg_price']), 2),
             'adds_usd': round(notional - usd), 'sats_per_share': round(dn * 1e8, 2), 'shares': int(float(bal['shares_diluted']))}
+
+
+def behind(data_dir='data'):
+    """Firms held at their last good week by dat.refresh, for the page and the memo."""
+    return [{'firm': r['firm'], 'name': FIRMS[r['firm']]['name'], 'last_week': r['last_week'], 'since': r['since'],
+             'url': r['filing_url'] or None} for r in read_behind(data_dir)]
+
+
+def behind_sentence(b):
+    return f"{b['name']} is shown as of {b['last_week']}: a later filing is not yet included."
 
 
 def fnum(x):
@@ -365,7 +375,7 @@ def build(data_dir='data', online=False, site_dir='site'):
             'counts': counts_sentence(counts(all_w)), 'example': example(all_act, all_a, all_bal),
             'categories': CATEGORIES, 'headline': headline, 'weeks': weeks, 'totals': totals, 'notes': notes, 'check': check,
             'pages': filing_pages({u for w in weeks for u in w['filing_urls']} | {r['filing_url'] for r in all_act}, site_dir),
-            'eth_per_share': eth_per_share(data_dir)}
+            'eth_per_share': eth_per_share(data_dir), 'behind': behind(data_dir)}
 
 
 def main(data_dir='data', out='site/data.json'):

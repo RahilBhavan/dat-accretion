@@ -70,7 +70,7 @@ ValueError: mNav: expected a finite number > 0, got '1.19'
 | `{where}: {sections} section(s) but no BTC Update section` | an ATM or repurchase section without a BTC section | Trades need a holdings date; read the filing. |
 | `{where}: USD balance dated {dates} matches no BTC holdings date` | a reserve balance on a date with no holdings | Check the dates in the filing. |
 | `duplicate stated week_end: {weeks}` | two 8-Ks state the same week (for example an 8-K/A) | Decide which filing wins and document it. |
-| exit 1 | a week's rolled BTC differs from the 8-K's stated holdings (`MISMATCH`) and is not in `KNOWN_FILING_GAPS` | Find the missed trade; decision S3 allows only the two documented 1-BTC gaps. |
+| exit 1 | a week's rolled BTC differs from the 8-K's stated holdings (`MISMATCH`) by more than 1 BTC, or 1-BTC misses drift one way | Find the missed trade; single 1-BTC misses are logged as ROUNDING (decision S15). |
 
 ## dat.parse_bmnr
 
@@ -134,7 +134,7 @@ ValueError: mNav: expected a finite number > 0, got '1.19'
 | message | trigger | what to do |
 |---|---|---|
 | `{name} exited {code}: refresh stopped` (SystemExit) | a step returned non-zero | Read that step's output above the line. |
-| exit 2 | a 10-Q or 10-K for a period after the anchors (`reanchor needed: ...`) | Reanchor by hand (decision O4). |
+| exit 2 | a firm is held at its last good week (`held back: ...`): an unread filing, rows that fail a check, or a 10-Q or 10-K after its anchors | Read the reason in `data/behind.csv`; add the parser phrase, or reanchor by hand (decisions O4, O15). |
 
 ## check.py
 

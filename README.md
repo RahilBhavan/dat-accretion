@@ -57,7 +57,7 @@ These commands need the network:
 
 The memo PDF is printed from `docs/memo.html` with headless Chrome. `.github/workflows/refresh.yml` has the exact command.
 
-GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `main`. `snapshot` saves the KPI row to the `data` branch each day and runs `check.py`. `pages` deploys the site only when the latest done check passed. `refresh` is scheduled for Tuesdays and squash-merges its PR only when pytest, `check.py` and CI pass. As of 2026-10-21 none of its four scheduled runs has merged a refresh. Refreshes so far were started by hand or merged as ordinary PRs.
+GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `main`. `snapshot` saves the KPI row to the `data` branch each day and runs `check.py`. `pages` deploys the site only when the latest done check passed. `refresh` runs on weekdays, opens a PR when a filing changed the rows, and squash-merges it only when pytest, `check.py` and CI pass. A firm whose new filing can't be read is held at its last good week, listed in `data/behind.csv` and labeled on the page, while the others update.
 
 ## Repository layout
 
@@ -97,7 +97,7 @@ Every number traces to a filing through `filing_url`. The CSVs in `data/` are co
 
 - Independent research. Not affiliated with Strategy, BitMine or SharpLink.
 - The project states per-share effects and break-even prices. It makes no judgment on any decision and gives no forecast or investment view.
-- Figures change when a new refresh merges. PR #41 (weekly refresh, 2026-10-20) is open and not merged.
+- Figures change when a new refresh merges.
 - Some values are labeled estimates. BitMine's share count S is estimated between filings and carries an upward bias of up to 0.55% of S by 2026-10-11. BitMine `buy_coin` dollar values are coins × the week's ETH close.
 - BitMine's releases do not separate staking rewards from purchases. SharpLink's staking is inferred from its holdings changes.
 - Residuals are tested only for Strategy from 2026-08-02. Before that date, and for BitMine and SharpLink, they are reported and not tested.

@@ -189,9 +189,13 @@ function spark(firm) {
 function asof() {
   const weekly = DATA.headline.filter(h => h.break_even != null);
   const through = weekly.map(h => h.week_end).sort()[0], age = daysAgo(through);
+  const held = DATA.behind || [], rest = weekly.filter(h => !held.some(b => b.firm === h.firm)).map(h => h.week_end).sort()[0];
   let s = 'Data through <span class="num-m">' + nice_date(through) + '</span> (<span class="num-m">' + age + '</span> days ago) · '
     + 'Every figure links to its SEC filing (<a href="filings/index.html">all filings, restyled</a>) · <a href="#built">How this is built</a>';
-  if (age > 9) s += ' <strong class="stale">Behind: filings after <span class="num-m">' + esc(through) + '</span> are not yet included.</strong>';
+  // A firm the refresh held back (data/behind.csv) is named; the general line covers a refresh that did not run.
+  s += held.map(b => ' <strong class="stale">' + esc(b.name) + ' is shown as of <span class="num-m">' + nice_date(b.last_week) + '</span>: '
+    + (b.url ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">a later filing</a>' : 'a later filing') + ' is not yet included.</strong>').join('');
+  if (rest && daysAgo(rest) > 9) s += ' <strong class="stale">Behind: filings after <span class="num-m">' + esc(rest) + '</span> are not yet included.</strong>';
   document.getElementById('asof').innerHTML = s;
 }
 
