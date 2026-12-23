@@ -249,12 +249,15 @@ def test_a_missing_latest_close_stops_the_run(monkeypatch, data):
 
 
 def test_a_held_firm_keeps_the_closes_its_rows_were_built_from(monkeypatch, data):
-    day = max(p['date'] for p in read(data / 'prices.csv') if p['ticker'] == 'ETH' and p['date'] <= week(data, 'BMNR'))
+    before = [r for r in read(data / 'weekly.csv') if r['firm'] == 'BMNR']
+    day = max(p['date'] for p in read(data / 'prices.csv') if p['ticker'] == 'BMNR' and p['date'] <= week(data, 'BMNR'))
     close = lambda t: next(p['close'] for p in read(data / 'prices.csv') if (p['date'], p['ticker']) == (day, t))
     eth = close('ETH')
 
     def revise(d):
         write(d / 'prices.csv', ['date', 'ticker', 'close'],
-              [dict(p, close='1000') if p['date'] == day and p['ticker'] in ('ETH', 'BTC') else p for p in read(d / 'prices.csv')])
+              [dict(p, close='1000') if p['date'] == day and p['ticker'] in ('ETH', 'BTC') else p
+               for p in read(d / 'prices.csv') if (p['date'], p['ticker']) != (day, 'BMNR')])  # one revised, one gone
     assert run(monkeypatch, data, {'dat.prices': revise, 'dat.parse_bmnr': unreadable})[0] == 2
     assert close('ETH') == eth and close('BTC') == '1000'
+    assert [r for r in read(data / 'weekly.csv') if r['firm'] == 'BMNR'] == before

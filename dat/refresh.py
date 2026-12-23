@@ -91,8 +91,9 @@ class Rows:
             last = max(r['week_end'] for r in self.firm(self.before, 'stated.csv', firm))
             old = {(r['date'], r['ticker']): r['close'] for r in csv.DictReader(io.StringIO(self.before['prices.csv']))
                    if r['ticker'] in ROW_CLOSES[firm] and r['date'] <= last}
+            new = {(r['date'], r['ticker']): r['close'] for r in read(path)}
             write(path, ['date', 'ticker', 'close'],
-                  [dict(r, close=old.get((r['date'], r['ticker']), r['close'])) for r in read(path)])
+                  [{'date': d, 'ticker': t, 'close': c} for (d, t), c in sorted({**new, **old}.items())])
 
     def changed(self):
         now = self.now()
