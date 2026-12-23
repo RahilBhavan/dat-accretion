@@ -97,6 +97,48 @@ def test_alert_ignores_pull_requests_and_handles_quotes_in_the_title(tmp_path):
     assert ['issue', 'comment', '9', '--body', 'Failed again: u'] in calls
 
 
+# resolve_issue.sh: a passing run closes the open alert with that exact title
+
+def test_resolve_closes_every_open_issue_with_that_exact_title_and_nothing_else(tmp_path):
+    open_issues = [{'number': 78, 'title': 'Weekly refresh failed'}, {'number': 81, 'title': 'Weekly refresh failed'},
+                   {'number': 79, 'title': 'Reanchor needed'}, {'number': 80, 'title': 'Weekly refresh failed twice'},
+                   {'number': 82, 'title': 'Weekly refresh failed', 'pull_request': {}}]
+    p, calls = run(tmp_path, 'resolve_issue.sh', ['Weekly refresh failed', 'https://run/9'],
+                   [['issues?state=open', open_issues]])
+    assert p.returncode == 0, p.stderr
+    closes = [c for c in calls if c[:2] == ['issue', 'close']]
+    assert closes == [['issue', 'close', '78', '--comment', 'Passed again: https://run/9'],
+                      ['issue', 'close', '81', '--comment', 'Passed again: https://run/9']]
+
+
+def test_resolve_does_nothing_when_no_alert_is_open(tmp_path):
+    p, calls = run(tmp_path, 'resolve_issue.sh', ['KPI snapshot failed', 'u'],
+                   [['issues?state=open', [{'number': 5, 'title': 'Reanchor needed'}]]])
+    assert p.returncode == 0, p.stderr
+    assert not any(c[:1] == ['issue'] for c in calls)
+
+
+def test_resolve_fails_the_step_when_the_close_fails(tmp_path):
+    p, _ = run(tmp_path, 'resolve_issue.sh', ['KPI snapshot failed', 'u'],
+               [['issues?state=open', [{'number': 77, 'title': 'KPI snapshot failed'}]], ['issue close', 'FAIL']])
+    assert p.returncode != 0
+
+
+def test_workflows_resolve_only_on_success_and_never_the_reanchor_title():
+    # text, not YAML: CI installs only pytest and numpy. Steps are split on their "- name:" lines.
+    for name, title in (('refresh', 'Weekly refresh failed'), ('snapshot', 'KPI snapshot failed')):
+        text = (ROOT / '.github' / 'workflows' / f'{name}.yml').read_text()
+        steps = re.split(r'\n\s*- name: ', text)
+        resolve = [s for s in steps if 'resolve_issue.sh' in s]
+        assert len(resolve) == 1, name
+        assert re.search(r'^\s*if: success\(\)\s*$', resolve[0], re.M), name
+        assert f'resolve_issue.sh "{title}"' in resolve[0]
+        assert 'Reanchor' not in resolve[0].split('run: |', 1)[1]
+        assert steps[-1] is resolve[0], f'{name}: resolve must run after every step that can fail'
+
+
+
+
 # drop_unapproved_pr_runs.sh: delete only the zero-job pull_request run of this branch and commit
 
 REPO, BRANCH, SHA, PR = 'o/r', 'refresh/2026-10-27', 'abc123', 'https://github.com/o/r/pull/9'

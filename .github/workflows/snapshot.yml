@@ -67,3 +67,10 @@ jobs:
           title="KPI snapshot failed"
           url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           .github/scripts/alert_issue.sh "$title" "$url"
+      - name: resolve (close the open alert once the snapshot passes again)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          .github/scripts/resolve_issue.sh "KPI snapshot failed" "$url"

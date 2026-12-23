@@ -254,3 +254,11 @@ jobs:
           url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           detail=$(grep '^reanchor needed' "$RUNNER_TEMP/refresh.log" 2>/dev/null || true)
           .github/scripts/alert_issue.sh "$title" "$url $detail"
+      # Only the failure title: "Reanchor needed" asks for a human decision, so a later green run does not settle it.
+      - name: resolve (close the open alert once a refresh succeeds again)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          .github/scripts/resolve_issue.sh "Weekly refresh failed" "$url"
