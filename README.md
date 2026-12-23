@@ -10,13 +10,12 @@ This project measures every capital action by Strategy (BTC), BitMine (ETH) and 
 
 ## Results
 
-Figures are for the data in the repository at this commit: filings dated 2026-06-01 to 2026-10-19 and weeks ending through 2026-10-18.
+The current figures are not typed here, so they cannot go stale. Each refresh rebuilds them from the filings:
 
-- **104 filing-linked actions** (issuance, retirements, buybacks, coin purchases and carry), each with an sec.gov `filing_url`: Strategy 53, BitMine 45, SharpLink 6. By type: 39 share issuances, preferred retirements and buybacks; 36 coin purchases and sales; 29 carry rows (preferred dividends, convertible interest and inferred SharpLink staking). Source: `data/actions.csv`.
-- **Break-even, week ending 2026-11-29.** At net mNAV 0.968, Strategy's STRC rotation adds net sats per share while STRC trades below $96.84; STRC closed at $98.90. At net mNAV 0.863, BitMine's BMNP rotation adds net ETH per share while BMNP trades above $86.28; BMNP closed at $94.25. Source: `docs/memo.md`.
-- **Weekly counts.** STRC closed below its break-even in 28 of 29 filed weeks, and BMNP closed below its break-even in 18 of 25. SharpLink's m was below 1 on 6 of 6 filed dates. Source: `docs/memo.md`.
-- **SharpLink coverage.** SharpLink is measured only on the four dates its filings state ETH holdings (2026-06-16, 2026-06-28, 2026-06-30, 2026-08-03). Nothing is carried forward between them.
-- **Checks.** The offline pytest suite runs on every PR and push to `main` (the `ci` badge above); the count is not typed here, so it cannot go stale. On 2026-11-30 the live done check, `check.py`, passed 28 of 28 checks. One of them fetched the 61 unique filing URLs in `data/actions.csv`, and all 61 returned HTTP 200.
+- **Break-even.** [`docs/memo.md`](docs/memo.md) opens with each firm's net mNAV, the preferred stock's break-even price and its last close for the latest filed week. It also counts the weeks each preferred closed below its break-even.
+- **Actions.** [`data/actions.csv`](data/actions.csv) has one row per share sale, buyback, preferred trade, coin purchase or sale, and carry item, each with its sec.gov `filing_url`.
+- **Coverage.** Strategy and BitMine are measured on the dates in their weekly filings. SharpLink is measured only on the dates its filings state ETH holdings, and nothing is carried forward between them. [`data/behind.csv`](data/behind.csv) lists any firm held at an earlier week because a later filing is not yet included.
+- **Checks.** The offline pytest suite runs on every PR and push to `main` (the `ci` badge above). The live done check, `check.py`, compares the rebuild with Strategy's API, tests the weekly residuals and fetches every filing URL. The page shows its latest result.
 
 ## How it works
 
@@ -86,9 +85,9 @@ GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `mai
 
 ## Sources
 
-- SEC EDGAR: Strategy 8-Ks and Q2 and Q3 10-Qs (CIK 1050446), BitMine 8-K releases, 10-Q and FY-end 10-K (CIK 1829311), SharpLink 8-Ks and Q2 and Q3 10-Qs (CIK 1981535). Filings dated 2026-06-01 to 2026-11-30. Requests send an identifying User-Agent and stay under EDGAR's rate limit.
+- SEC EDGAR: Strategy 8-Ks and Q2 and Q3 10-Qs (CIK 1050446), BitMine 8-K releases, 10-Q and FY-end 10-K (CIK 1829311), SharpLink 8-Ks and Q2 and Q3 10-Qs (CIK 1981535). Filings dated from 2026-06-01. Requests send an identifying User-Agent and stay under EDGAR's rate limit.
 - Strategy's KPI API (`api.strategy.com/btc/bitcoinKpis`): current value only, saved daily to the `data` branch.
-- Yahoo Finance daily closes for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET, 2026-05-25 to 2026-10-13. CoinGecko BTC and ETH daily closes.
+- Yahoo Finance daily closes for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET, from 2026-05-25. CoinGecko BTC and ETH daily closes.
 - strategicethreserve.xyz: was the independent check of BitMine's and SharpLink's ETH holdings. Its page said on 2026-10-25 that it is winding down and no longer lists holdings, so `check.py` labels the check RETIRED and passes; the 8-Ks are the only source for ETH holdings after its last snapshot (2026-08-23).
 
 Every number traces to a filing through `filing_url`. The CSVs in `data/` are committed. Raw filings are cached in `data/raw/` (gitignored) and can be fetched again from EDGAR.
@@ -98,7 +97,7 @@ Every number traces to a filing through `filing_url`. The CSVs in `data/` are co
 - Independent research. Not affiliated with Strategy, BitMine or SharpLink.
 - The project states per-share effects and break-even prices. It makes no judgment on any decision and gives no forecast or investment view.
 - Figures change when a new refresh merges.
-- Some values are labeled estimates. BitMine's share count S is estimated between filings and carries an upward bias of up to 0.55% of S by 2026-10-11. BitMine `buy_coin` dollar values are coins × the week's ETH close.
+- Some values are labeled estimates. BitMine's share count S is estimated between filings and carries an upward bias, whose current size the memo states. BitMine `buy_coin` dollar values are coins × the week's ETH close.
 - BitMine's releases do not separate staking rewards from purchases. SharpLink's staking is inferred from its holdings changes.
 - Residuals are tested only for Strategy from 2026-08-02. Before that date, and for BitMine and SharpLink, they are reported and not tested.
 
