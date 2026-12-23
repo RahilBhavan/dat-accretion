@@ -252,7 +252,7 @@ function headline() {
 function built() {
   const filings = new Set(DATA.weeks.flatMap(w => w.filing_urls)).size;
   const weeks = DATA.weeks.filter(w => w.firm !== 'SBET').length;
-  // check.py writes NOT COMPARED for the live comparisons it skips while Strategy is held: neither a pass nor a fail.
+  // check.py writes NOT COMPARED where nothing was tested (a held firm, a retired source, a report-only figure).
   const c = DATA.check || {}, checks = (Array.isArray(c.checks) ? c.checks : []).filter(x => !/^NOT COMPARED/.test(x.compared));
   const api = checks.find(x => /netSatsPerShare/.test(x.name)), pct = api && (api.compared.match(/([+-]\d+\.\d+)%/) || [])[1];
   // M16: a check run before the latest filed week says so, so a pass never vouches for weeks it did not see.
