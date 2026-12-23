@@ -131,7 +131,7 @@ def test_roll():
             {'week_end': '2026-09-20', 'action': 'buy_coin', 'units': '3862'}]
     assert [st for *_, st in roll(acts, stated)] == ['OK', 'OK']
     acts[1]['units'] = '3861'
-    assert [st for *_, st in roll(acts, stated, gaps={})] == ['OK', 'MISMATCH']  # undocumented 1 BTC fails
+    assert [st for *_, st in roll(acts, stated, gaps={})] == ['OK', 'ROUNDING']  # undocumented 1 BTC is logged (S14)
     assert [st for *_, st in roll(acts, stated, gaps={'2026-09-20': 'x'})] == ['OK', 'GAP']
     acts[1]['units'] = '3860'
     assert [st for *_, st in roll(acts, stated, gaps={'2026-09-20': 'x'})] == ['OK', 'MISMATCH']  # gap > 1 BTC fails
@@ -156,10 +156,22 @@ def test_roll_rebase_follows_stated_level():
               {'week_end': '2026-10-04', 'coins': '848000'}]
     acts = [{'week_end': '2026-09-27', 'action': 'buy_coin', 'units': '1665'},
             {'week_end': '2026-10-04', 'action': 'buy_coin', 'units': '334'}]
-    assert [st for *_, st in roll(acts, stated, rebases={})] == ['OK', 'MISMATCH', 'MISMATCH']
+    assert [st for *_, st in roll(acts, stated, rebases={})] == ['OK', 'ROUNDING', 'OK']  # undocumented: same roll (S14)
     assert [st for *_, st in roll(acts, stated, rebases={'2026-09-27': 'x'})] == ['OK', 'REBASE', 'OK']
     acts[0]['units'] = '1664'
     assert [st for *_, st in roll(acts, stated, rebases={'2026-09-27': 'x'})] == ['OK', 'MISMATCH', 'MISMATCH']
+
+
+def test_roll_rounding_follows_either_filing_pattern_but_not_a_drift():
+    def go(units, coins):
+        weeks = [f'2026-11-{8 + i:02}' for i in range(len(coins))]
+        return [st for *_, st in roll([{'week_end': w, 'action': 'buy_coin', 'units': str(u)} for w, u in zip(weeks, units)],
+                                      [{'week_end': w, 'coins': str(c)} for w, c in zip(weeks, coins)], {}, {})]
+    # 11/01: 848,517 + 811 states 849,327, and the next week balances from 849,328
+    assert go([0, 811, 1036, 5], [848517, 849327, 850364, 850369]) == ['OK', 'ROUNDING', 'ROUNDING', 'OK']
+    # a trade missed by 1 BTC every week is not rounding
+    assert go([0, 10, 10, 10], [100, 111, 122, 133]) == ['OK', 'ROUNDING', 'ROUNDING', 'MISMATCH']
+    assert go([0, 10], [100, 112]) == ['OK', 'MISMATCH']
 
 
 def test_dividend_carry_from_every_source():

@@ -1,10 +1,11 @@
-# Weekly refresh: re-parse new 8-Ks, rebuild every CSV, the memo and the site, open a PR and merge it when green.
+# Weekday refresh: re-parse new 8-Ks, rebuild every CSV, the memo and the site, open a PR and merge it when green.
+# A firm whose new filing can't be read is held at its last good week (data/behind.csv) and the rest still publish.
 # Needs the repo setting "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General),
 # now on (turned on 2026-09-26). If it is turned off, `gh pr create` fails and the alert step opens an issue.
 name: refresh
 on:
   schedule:
-    - cron: '0 14 * * 2'   # 14:00 UTC Tuesday; Strategy and BitMine file their weekly 8-Ks on Monday
+    - cron: '0 14 * * 1-5'   # 14:00 UTC on weekdays; Strategy and BitMine file their weekly 8-Ks on Monday mornings
   workflow_dispatch:
 permissions:
   contents: write
@@ -32,7 +33,7 @@ jobs:
           path: data/raw
           key: edgar-raw-${{ github.run_id }}
           restore-keys: edgar-raw-
-      # Exit 0: done. Exit 2: done, and EDGAR has a 10-Q/10-K newer than the anchors (PR stays open, alert fires).
+      # Exit 0: done. Exit 2: done, with a firm held at its last good week (still merges; the hold alert fires).
       # Exit 1: a step failed; this step fails, the steps below are skipped and the alert fires.
       - name: refresh the pipeline (parsers, prices, balances, engine, memo, site)
         id: refresh
@@ -64,37 +65,42 @@ jobs:
           exit ${PIPESTATUS[0]}
       # memo.pdf differs on every build (Chrome stamps the creation time), so it alone is not a change; it rides
       # along in the commit below when something else changed. data/check.json is gitignored (the data branch has it).
+      # A scheduled run publishes only when a filing changed the rows or a hold started or ended: prices move every day,
+      # and a week's figures use that week's closes. A run started by hand publishes any change.
       - name: anything changed?
         id: diff
         run: |
-          if [ -z "$(git status --porcelain -- data docs site ':!docs/memo.pdf')" ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"; echo "no change in data, docs or site"
+          paths=(data docs site ':!docs/memo.pdf')
+          [ "${{ github.event_name }}" != schedule ] || paths=(data/actions.csv data/stated.csv data/behind.csv)
+          if [ -n "$(git status --porcelain -- data/behind.csv)" ]; then echo "held=changed" >> "$GITHUB_OUTPUT"; fi
+          if [ -z "$(git status --porcelain -- "${paths[@]}")" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; echo "no change in ${paths[*]}"
           else
-            echo "changed=true" >> "$GITHUB_OUTPUT"; git status --porcelain -- data docs site
+            echo "changed=true" >> "$GITHUB_OUTPUT"; git status --porcelain -- "${paths[@]}"
           fi
-      - name: commit to refresh/<date>, push, open the PR (body pastes the real check.py output)
+      - name: commit to refresh/<date>-<run>, push, open the PR (body pastes the real check.py output)
         id: pr
         if: steps.diff.outputs.changed == 'true'
         timeout-minutes: 3
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          branch="refresh/$(date -u +%F)"
+          branch="refresh/$(date -u +%F)-${{ github.run_number }}"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
           git config user.name dat-bot
           git config user.email dat-bot@users.noreply.github.com
           git checkout -b "$branch"
           git add -- data docs site
-          git commit -m "Weekly refresh $(date -u +%F): new 8-Ks, prices, attribution, memo, site"
+          git commit -m "Refresh $(date -u +%F): new 8-Ks, prices, attribution, memo, site"
           git push origin "$branch"
           {
-            echo "Weekly refresh from run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo "Refresh from run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo
             echo "pytest: ${{ steps.tests.outcome }}"
             echo
-            echo "Refresh summary and reanchor alerts:"
+            echo "Refresh summary and firms held back:"
             echo '```'
-            grep -E '^(last week|reanchor needed)' "$RUNNER_TEMP/refresh.log" || true
+            grep -E '^(last week|held back|reanchor needed)' "$RUNNER_TEMP/refresh.log" || true
             echo '```'
             echo
             echo "check.py output:"
@@ -102,9 +108,10 @@ jobs:
             grep -v 'fetched [0-9]*/' "$RUNNER_TEMP/check.log" || true
             echo '```'
           } > "$RUNNER_TEMP/body.md"
-          url=$(gh pr create --base main --head "$branch" --title "Weekly refresh $(date -u +%F)" --body-file "$RUNNER_TEMP/body.md")
+          url=$(gh pr create --base main --head "$branch" --title "Refresh $(date -u +%F)" --body-file "$RUNNER_TEMP/body.md")
           echo "$url"
           echo "url=$url" >> "$GITHUB_OUTPUT"
+          .github/scripts/supersede_prs.sh "$branch"
       # A push by GITHUB_TOKEN triggers no workflow, and the PR's own pull_request CI run waits for a human to approve
       # it (bot-created PRs, GitHub changelog 2026-06-11). So CI is dispatched on the branch; its job `tests` is the
       # required status check on main.
@@ -134,11 +141,11 @@ jobs:
           gh api "repos/${{ github.repository }}/statuses/$sha" -f state=success -f context=tests \
             -f description="tests passed in CI run $id (dispatched by refresh.yml)" \
             -f target_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/$id"
-      - name: squash-merge (only when pytest, check.py and CI passed and no reanchor is needed), then deploy Pages
+      - name: squash-merge (only when pytest, check.py and CI passed), then deploy Pages
         id: merge
         if: >-
           steps.ci.outcome == 'success' && steps.tests.outcome == 'success' &&
-          steps.check.outcome == 'success' && steps.refresh.outputs.code == '0'
+          steps.check.outcome == 'success'
         timeout-minutes: 3
         env:
           GH_TOKEN: ${{ github.token }}
@@ -161,7 +168,7 @@ jobs:
           echo "sha=$merged" >> "$GITHUB_OUTPUT"
       # pages.yml builds only from a passing data/check.json on the data branch and refuses otherwise. That file is
       # written by the daily snapshot at 21:30 UTC, so one failed daily check (a source outage) would block the
-      # Tuesday publish even though this run's own check.py passed on the merged data. This run runs the same check
+      # publish even though this run's own check.py passed on the merged data. This run runs the same check
       # on the same data, so it records its passing result there too: an append-only commit, as snapshot.yml makes.
       - name: record this run's passing done check on the data branch
         id: record
@@ -217,10 +224,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/drop_unapproved_pr_runs.sh "${{ github.repository }}" "${{ steps.pr.outputs.branch }}" "${{ steps.merge.outputs.head }}" "${{ steps.pr.outputs.url }}"
-      - name: fail the job if a check failed or a reanchor is needed (the alert step below then fires)
+      - name: fail the job if a check failed (the alert step below then fires)
         if: >-
           always() && (steps.tests.outcome == 'failure' || steps.check.outcome == 'failure' ||
-          steps.ci.outcome == 'failure' || steps.refresh.outputs.code == '2')
+          steps.ci.outcome == 'failure')
         run: exit 1
       # Always prints one `refresh result:` line, and the same line goes to the run's summary page.
       - name: result
@@ -230,7 +237,7 @@ jobs:
           if [ "${{ steps.publish.outcome }}" = success ]; then
             line="merged $url as ${{ steps.merge.outputs.sha }}; Pages run ${{ steps.publish.outputs.run }} deployed it and the live CSVs match"
           elif [ "${{ steps.diff.outputs.changed }}" = false ] && [ "${{ job.status }}" = success ]; then
-            line="no change in data, docs or site; nothing to merge"
+            line="no new filing; nothing to merge"
           elif [ -n "$url" ] && [ "${{ steps.merge.outcome }}" != success ]; then
             line="NOT merged: $url left open (refresh=${{ steps.refresh.outputs.code }} tests=${{ steps.tests.outcome }} check=${{ steps.check.outcome }} ci=${{ steps.ci.outcome }} merge=${{ steps.merge.outcome }})"
           else
@@ -244,17 +251,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # "Reanchor needed" only when nothing else failed: a PR, CI or merge failure keeps the failed title.
-          title="Weekly refresh failed"
-          if [ "${{ steps.refresh.outputs.code }}" = 2 ] && [ "${{ steps.tests.outcome }}" = success ] \
-             && [ "${{ steps.check.outcome }}" = success ] && [ "${{ steps.pr.outcome }}" != failure ] \
-             && [ "${{ steps.ci.outcome }}" != failure ] && [ "${{ steps.merge.outcome }}" != failure ]; then
-            title="Reanchor needed"
-          fi
           url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          detail=$(grep '^reanchor needed' "$RUNNER_TEMP/refresh.log" 2>/dev/null || true)
-          .github/scripts/alert_issue.sh "$title" "$url $detail"
-      # Only the failure title: "Reanchor needed" asks for a human decision, so a later green run does not settle it.
+          detail=$(grep -E '^(held back|dat\.)' "$RUNNER_TEMP/refresh.log" 2>/dev/null || true)
+          .github/scripts/alert_issue.sh "Weekly refresh failed" "$url $detail"
+      # A held firm needs a person (a parser phrase or a reanchor) but is not a failed run. Raised when the hold starts
+      # or changes. On the other weekdays it lasts, it only reopens a missing alert (say, one that failed to post).
+      - name: alert that a firm is held back
+        if: always() && steps.refresh.outputs.code == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          .github/scripts/alert_issue.sh "Firm held back" "$url $(grep '^held back' "$RUNNER_TEMP/refresh.log")" \
+            ${{ steps.diff.outputs.held != 'changed' && 'if-missing' || '' }}
+      # The hold's alert closes only when no firm is held (exit 0).
       - name: resolve (close the open alert once a refresh succeeds again)
         if: success()
         env:
@@ -262,3 +272,4 @@ jobs:
         run: |
           url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           .github/scripts/resolve_issue.sh "Weekly refresh failed" "$url"
+          [ "${{ steps.refresh.outputs.code }}" != 0 ] || .github/scripts/resolve_issue.sh "Firm held back" "$url"

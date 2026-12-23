@@ -72,6 +72,14 @@ def test_alert_comments_on_the_oldest_open_issue_with_that_title_instead_of_open
     assert not any(c[:2] == ['issue', 'create'] for c in calls)
 
 
+def test_alert_if_missing_leaves_an_open_issue_alone_and_opens_a_missing_one(tmp_path):
+    for i, open_issues in enumerate(([{'number': 7, 'title': 'Firm held back'}], [])):
+        (tmp_path / str(i)).mkdir()
+        p, calls = run(tmp_path / str(i), 'alert_issue.sh', ['Firm held back', 'u', 'if-missing'], [['issues?state=open', open_issues]])
+        assert p.returncode == 0, p.stderr
+        assert [c[1] for c in calls if c[0] == 'issue'] == (['create'] if not open_issues else [])
+
+
 def test_alert_pages_through_open_issues_rather_than_searching(tmp_path):
     # the search index lags; a listing does not, so back-to-back failures cannot both open an issue
     _, calls = run(tmp_path, 'alert_issue.sh', ['Weekly refresh failed', 'u'], [['issues?state=open', []]])
@@ -124,7 +132,7 @@ def test_resolve_fails_the_step_when_the_close_fails(tmp_path):
     assert p.returncode != 0
 
 
-def test_workflows_resolve_only_on_success_and_never_the_reanchor_title():
+def test_workflows_resolve_only_on_success():
     # text, not YAML: CI installs only pytest and numpy. Steps are split on their "- name:" lines.
     for name, title in (('refresh', 'Weekly refresh failed'), ('snapshot', 'KPI snapshot failed')):
         text = (ROOT / '.github' / 'workflows' / f'{name}.yml').read_text()
@@ -133,10 +141,28 @@ def test_workflows_resolve_only_on_success_and_never_the_reanchor_title():
         assert len(resolve) == 1, name
         assert re.search(r'^\s*if: success\(\)\s*$', resolve[0], re.M), name
         assert f'resolve_issue.sh "{title}"' in resolve[0]
-        assert 'Reanchor' not in resolve[0].split('run: |', 1)[1]
         assert steps[-1] is resolve[0], f'{name}: resolve must run after every step that can fail'
 
 
+
+
+def test_refresh_closes_the_hold_alert_only_when_no_firm_is_held():
+    text = (ROOT / '.github' / 'workflows' / 'refresh.yml').read_text()
+    assert '[ "${{ steps.refresh.outputs.code }}" != 0 ] || .github/scripts/resolve_issue.sh "Firm held back"' in text
+
+
+# supersede_prs.sh: one open refresh PR at a time
+
+def test_supersede_closes_only_the_bots_older_refresh_prs(tmp_path):
+    pr = lambda n, branch, login='app/github-actions', base='main', fork=False: {
+        'number': n, 'headRefName': branch, 'baseRefName': base, 'isCrossRepository': fork, 'author': {'login': login}}
+    p, calls = run(tmp_path, 'supersede_prs.sh', ['refresh/2026-12-24-9'], [['pr list', [
+        pr(1, 'refresh/2026-12-23-8'), pr(2, 'refresh/2026-12-24-9'), pr(3, 'feat/x'), pr(4, 'refresh/2026-11-16-reanchor'),
+        pr(5, 'refresh/2026-12-22'), pr(6, 'refresh/backfill', 'app/other', 'data'), pr(7, 'refresh/2026-12-21', 'someone'),
+        pr(8, 'refresh/2026-12-21', base='data'), pr(9, 'refresh/2026-12-21', fork=True)]]])
+    assert p.returncode == 0, p.stderr
+    assert [c[2] for c in calls if c[:2] == ['pr', 'close']] == ['1', '5']
+    assert not any('--delete-branch' in c for c in calls)
 
 
 # drop_unapproved_pr_runs.sh: delete only the zero-job pull_request run of this branch and commit

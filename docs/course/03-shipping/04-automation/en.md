@@ -25,7 +25,7 @@ Automation brings its own failure modes. A job that merges bad data is worse tha
 | workflow | trigger | does |
 |---|---|---|
 | `snapshot.yml` | daily 21:30 UTC | saves the KPI row to the `data` branch, then runs `check.py` and commits `check.json` |
-| `refresh.yml` | Tuesday 14:00 UTC | reruns the pipeline, opens a `refresh/<date>` PR, merges it when everything passes |
+| `refresh.yml` | weekdays 14:00 UTC | reruns the pipeline; when a filing changed the rows, opens a `refresh/<date>-<run>` PR and merges it when everything passes |
 | `pages.yml` | push to `main`, a finished `snapshot` run, or by hand | builds the site with the latest `check.json` and deploys it only when its status is `pass` (PR #17) |
 | `ci.yml` | pull request, push to `main`, or by hand | `python -m pytest -q tests`; its job `tests` is the required check on `main` |
 
@@ -33,21 +33,21 @@ The `data` branch is append-only. The bot never force-pushes it, because a lost 
 
 ```mermaid
 flowchart TD
-  S[Tuesday 14:00 UTC] --> R[python -m dat.refresh]
+  S[weekdays 14:00 UTC] --> R[python -m dat.refresh]
   R -->|exit 1| AL[alert issue]
   R -->|exit 0 or 2| PDF[memo PDF]
   PDF --> T[pytest]
   T --> C[check.py]
-  C --> D{data, docs or site changed?}
+  C --> D{a filing changed the rows, or a hold changed?}
   D -->|no| END[done]
   D -->|yes| PR[open refresh PR]
   PR --> CI[dispatch ci.yml, wait]
-  CI --> G{tests, check, CI pass and exit 0?}
+  CI --> G{tests, check, CI pass?}
   G -->|yes| M[squash-merge, deploy Pages]
   G -->|no| AL
 ```
 
-When the refresh exits 2, the data still rebuilds and the PR opens, but it stays open and an issue titled "Reanchor needed" asks a person to update the anchors.
+When the refresh exits 2, a firm is held at its last good week. The other firms still merge, the page names the held one, and an issue titled "Firm held back" asks a person to add the parser phrase or update the anchors (decision O15).
 
 ## Build It
 
@@ -74,29 +74,30 @@ The done check that follows has `timeout-minutes: 5` inside the job's 10. A step
 
 ### Step 2: The refresh pipeline
 
-`dat/refresh.py` runs each module's `main()` in a fixed order and stops at the first non-zero return:
+`dat/refresh.py` runs each module's `main()` in a fixed order. When a firm's parser fails, that firm goes back to its last good rows and the others carry on:
 
 ```python
-def main(data_dir='data'):
-    before = last_weeks(data_dir)
-    for name in STEPS:
-        print(f'== {name}', flush=True)
-        code = importlib.import_module(name).main(data_dir)
-        if code:
-            raise SystemExit(f'{name} exited {code}: refresh stopped')
-    after = last_weeks(data_dir)
-    print('last week: ' + ', '.join(f'{f} {before[f]} -> {after[f]}' for f in after))
-    found = reanchor_filings()
-    for firm, f in found:
-        print(f"reanchor needed: {f['form']} {f['url']} ({firm}, period {f['period']}, filed {f['filed']})")
-    return 2 if found else 0
+    for name in INPUTS:
+        try:
+            step(name, data_dir)
+        except Exception as e:
+            if name not in PARSERS or source_down(e):
+                raise
+            held[PARSERS[name]] = f'{type(e).__name__}: {e}'
+            print(f'{name}: {type(e).__name__}: {e}', flush=True)
+    for firm, f in reanchor_filings():
+        ...
+        held.setdefault(firm, f"reanchor needed: ...")
+    for firm in held:
+        rows.restore(firm)
+    run_model(data_dir, rows, held)
 ```
 
-`SystemExit` with a message exits 1. `reanchor_filings()` asks EDGAR for each firm's 10-Q and 10-K filings and keeps those whose report period is after the anchor. Inspect the pieces offline:
+A source that is down still stops the run, because an outage is not an unread filing. `run_model` runs `dat.balances` and `dat.engine`; if they fail, it puts back one changed firm at a time to find the one responsible. `write_behind` lists held firms in `data/behind.csv`, which the page, the memo and `check.py` read. `reanchor_filings()` asks EDGAR for each firm's 10-Q and 10-K filings and keeps those whose report period is after the anchor. Inspect the pieces offline:
 
 ```python
 from dat import refresh
-print(refresh.STEPS)
+print(refresh.INPUTS + refresh.MODEL + refresh.OUTPUTS)
 print(refresh.ANCHORS)
 print(refresh.last_weeks('data'))
 fs = [{'form': '10-Q', 'period': '2026-06-30'}, {'form': '10-Q', 'period': '2026-09-30'}]
@@ -104,9 +105,9 @@ print(refresh.newer(fs, '2026-06-30'))
 ```
 
 ```
-['dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet', 'dat.balances', 'dat.engine', 'dat.memo', 'dat.build_site']
-[('MSTR', 1050446, '2026-06-30'), ('BMNR', 1829311, '2026-05-31'), ('SBET', 1981535, '2026-06-30')]
-{'MSTR': '2026-09-20', 'BMNR': '2026-09-20', 'SBET': '2026-08-03'}
+['dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet', 'dat.balances', 'dat.engine', 'dat.memo', 'dat.filings', 'dat.build_site']
+[('MSTR', 1050446, '2026-09-30'), ('BMNR', 1829311, '2026-08-31'), ('SBET', 1981535, '2026-09-30')]
+{'MSTR': '2026-12-20', 'BMNR': '2026-12-20', 'SBET': '2026-11-02'}
 [{'form': '10-Q', 'period': '2026-09-30'}]
 ```
 
@@ -114,14 +115,14 @@ The order matters: `dat.prices` runs before the BitMine and SharpLink parsers be
 
 ### Step 3: The merge gate
 
-`refresh.yml` runs pytest and `check.py` with `continue-on-error`, so both results are known before it decides. It merges only when all four signals agree:
+`refresh.yml` runs pytest and `check.py` with `continue-on-error`, so both results are known before it decides. It merges only when all three agree:
 
 ```yaml
-      - name: squash-merge (only when pytest, check.py and CI passed and no reanchor is needed), then deploy Pages
+      - name: squash-merge (only when pytest, check.py and CI passed), then deploy Pages
         id: merge
         if: >-
           steps.ci.outcome == 'success' && steps.tests.outcome == 'success' &&
-          steps.check.outcome == 'success' && steps.refresh.outputs.code == '0'
+          steps.check.outcome == 'success'
 ```
 
 Two GitHub details shape the rest. A PR opened with `GITHUB_TOKEN` gets a `pull_request` CI run that waits for a person to approve it, and nobody does. So the job runs `gh workflow run ci.yml --ref "$branch"`, waits for the run whose head SHA matches its own commit, and posts a `tests` status on that commit. After the publish step, a separate best-effort step deletes the waiting run, which GitHub otherwise marks as failed with zero jobs. That is a tidy-up of the Actions list, not of main's history, and a stopgap until a GitHub App token opens the PR (decision O11). A push by `GITHUB_TOKEN` does not trigger `pages.yml` either, so the job dispatches it, waits for it, and checks that the live CSVs match the merge commit (O12). Opening and merging PRs from Actions needs the repo setting "Allow GitHub Actions to create and approve pull requests", turned on 2026-09-26.
@@ -137,7 +138,7 @@ if [ -n "$n" ]; then gh issue comment "$n" --body "Failed again: $body"
 else gh issue create --title "$title" --body "Run: $body"; fi
 ```
 
-The refresh titles the issue "Reanchor needed" only when the exit code is 2 and nothing else failed; otherwise "Weekly refresh failed".
+The refresh uses two titles: "Weekly refresh failed" for a failed run, and "Firm held back" when a hold starts or changes.
 
 ### Step 5: Retry EDGAR 429 and 503
 
@@ -168,7 +169,7 @@ tests/test_edgar.py::test_404_fails_at_once PASSED                       [100%]
 ## Use It
 
 - The `data` branch holds `kpi_snapshots.csv`, the raw JSON per day in `data/kpi/`, and `check.json`.
-- Refresh PRs carry the `last week:` line, any `reanchor needed:` lines and the full `check.py` output in their body.
+- Refresh PRs carry the `last week:` line, any `held back:` lines and the full `check.py` output in their body.
 - The page's done-check status comes from the latest `check.json` on `data`. Since PR #17 a missing or failing check fails the Pages run, so the live page keeps its last passing build and the failed run is the signal.
 
 ## Ship It

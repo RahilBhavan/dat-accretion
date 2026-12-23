@@ -424,6 +424,15 @@ def write(path, fields, rows):
         w.writerows(rows)
 
 
+BEHIND_FIELDS = ['firm', 'last_week', 'since', 'filing_url', 'reason']
+
+
+def read_behind(data_dir='data'):
+    """Firms dat.refresh held at their last good rows (data/behind.csv); [] when none or no file."""
+    path = os.path.join(data_dir, 'behind.csv')
+    return read(path) if os.path.exists(path) else []
+
+
 def m_usd(x):
     return f'{float(x) / 1e6:+,.1f}M'
 

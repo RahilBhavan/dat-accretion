@@ -186,7 +186,7 @@ def main(data_dir='data'):
     print(f'attribution.csv {len(out)} rows')
     fails = [s for s in scope if not s[2]]
     print(f'residual test (MSTR from {CHECK_FROM["MSTR"]}; <5% or within R rounding): {len(scope) - len(fails)}/'
-          f'{len(scope)} in-scope weeks pass (reported here; check.py enforces)' + ('' if fails else '; no failures'))
+          f'{len(scope)} in-scope weeks pass' + ('' if fails else '; no failures'))
     for firm, w, _, rel, res_usd, obs_usd, t in fails:
         print(f'  FAIL: {firm} {w} residual {rel:.1%} of |dn| = ${res_usd / 1e6:+,.1f}M on observed '
               f'${obs_usd / 1e6:+,.1f}M (value to common), rounding ±${t / 1e6:,.1f}M')
@@ -196,7 +196,7 @@ def main(data_dir='data'):
         print(f'identity FAILED (sum of rows != observed dn): {bad_id}')
     else:
         print('identity OK: every week, rows incl. residual sum to observed dn within 1e-12 relative')
-    return 1 if bad_id or bad_n else 0
+    return 1 if bad_id or bad_n or fails else 0
 
 
 if __name__ == '__main__':
