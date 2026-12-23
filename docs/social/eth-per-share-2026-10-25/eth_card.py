@@ -1,5 +1,7 @@
-"""`python -m dat.eth_card [data_dir]`: BitMine's weekly net ETH per 1,000 shares -> data/eth_per_share.csv, and the
-1080x1080 card drawn from it -> docs/social/eth-per-share-<last week>/.
+"""`python docs/social/eth-per-share-2026-10-25/eth_card.py [data_dir]`, from the repo root: BitMine's weekly net ETH per
+1,000 shares -> eth_per_share.csv beside this file, and the 1080x1080 card drawn from it ->
+docs/social/eth-per-share-<last week>/. Kept as the record of how the card was made: it reads the current data/, so
+running it without --card overwrites the saved series.
 
 Series (stdlib only). For each BMNR week in weekly.csv, ETH held, cash & marketable securities, ETH bought, staked ETH
 and the week's buyback come from that week's 8-K ex99-1 (re-read through parse_bmnr.parse, cached in data/raw), not from
@@ -18,8 +20,10 @@ come from the bundle's tokens, never typed here. `--card` redraws from the saved
 draft: it carries no design-review pass until a named reviewer records one for its bytes.
 """
 import base64, csv, hashlib, html, json, os, sys
-from dat.balances import read
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))  # repo root, for dat
+from dat.balances import read  # noqa: E402
 
+SERIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'eth_per_share.csv')
 CARD_WEEKS = 5      # the last five weeks: the most dated labels 20px type holds in a 300px plot
 BUNDLE = os.environ.get('RAHIL_DESIGN', os.path.expanduser('~/.t3/projects/main/.agents/skills/rahil-design'))
 SIZE, SCALE, FINE, PHONE = 360, 3, 15, 390  # FINE: px of the fine print (the 20px feed floor leaves no room for the week's figures)
@@ -197,15 +201,16 @@ def build_card(rows, out):
     return 1 if errors else 0
 
 
-def main(data_dir='data', *flags):
+def main(*args):
+    flags = [a for a in args if a.startswith('--')]
+    data_dir = next((a for a in args if not a.startswith('--')), 'data')
     if '--card' in flags:  # redraw the card from the saved series, without re-reading the filings
-        rows = read(os.path.join(data_dir, 'eth_per_share.csv'))
+        rows = read(SERIES)
     else:
         rows = series(data_dir)
-    out_csv = os.path.join(data_dir, 'eth_per_share.csv')
     if '--card' not in flags:
-        write_series(rows, out_csv)
-    print(f'{len(rows)} weeks in {out_csv}: ' + ', '.join(f'{md(r["week_end"])} {r["net_eth_per_1000_shares"]}' for r in rows[-CARD_WEEKS:]))
+        write_series(rows, SERIES)
+    print(f'{len(rows)} weeks in {SERIES}: ' + ', '.join(f'{md(r["week_end"])} {r["net_eth_per_1000_shares"]}' for r in rows[-CARD_WEEKS:]))
     return build_card(rows, os.path.join('docs', 'social', f'eth-per-share-{rows[-1]["week_end"]}'))
 
 

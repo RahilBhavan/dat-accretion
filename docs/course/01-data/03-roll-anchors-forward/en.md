@@ -166,7 +166,7 @@ def newer(filings, period):
     return [f for f in filings if f['period'] > period]
 ```
 
-After the pipeline runs, any 10-Q or 10-K with a period after an anchor prints `reanchor needed: ...` and `main()` returns 2. `refresh.yml` then leaves the refresh PR open instead of merging it, and the alert step opens an issue. Anchor counts come from filing sections the weekly parsers don't read, and a wrong anchor moves every later week, so there is no automatic reanchoring (decision O4).
+Before the balances step, any 10-Q or 10-K with a period after an anchor prints `reanchor needed: ...` and that firm is held at its last good week and `main()` returns 2. The other firms still publish, the page names the held one, and an issue titled "Firm held back" opens (decision O15). Anchor counts come from filing sections the weekly parsers don't read, and a wrong anchor moves every later week, so there is no automatic reanchoring (decision O4).
 
 ## Use It
 

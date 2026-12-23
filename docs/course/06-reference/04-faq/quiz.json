@@ -50,15 +50,15 @@
     },
     {
       "stage": "post",
-      "question": "A new 10-Q for BitMine appears on EDGAR. What does the weekly refresh do?",
+      "question": "A new 10-Q for BitMine appears on EDGAR. What does the refresh do?",
       "options": [
         "Parses the balance sheet and reanchors automatically",
         "Ignores it until the 10-K",
-        "Rebuilds the data, exits 2, leaves its PR open and opens an issue for a person to reanchor",
+        "Holds BitMine at its last good week, updates the other firms and opens an issue for a person to reanchor",
         "Deletes the estimated share rows"
       ],
       "correct": 2,
-      "explanation": "Decision O4: anchor counts come from sections the weekly parsers don't read, and a wrong anchor moves every later week."
+      "explanation": "Decision O4: anchor counts come from sections the weekly parsers don't read, and a wrong anchor moves every later week. Decision O15: only that firm waits."
     }
   ]
 }

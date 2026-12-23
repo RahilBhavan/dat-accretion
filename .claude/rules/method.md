@@ -111,7 +111,7 @@ Bitcoin Magazine figure $3.895M uses $24.998M and is the unit-test anchor below.
 | stated.csv | firm, week_end, filed, filing_url, coins, usd_reserve, usd_cash, reserve_in, reserve_out, usd_reserve_prec, usd_cash_prec |
 | weekly.csv | firm, week_end, price_date, p, s, q, m, n |
 | staking.csv | week_end, eth_est (BitMine staking estimate; sizes the S bias, never booked) |
-| eth_per_share.csv | week_end, filed, filing_url, eth_held, cash_securities_usd, bmnp_notional_usd, eth_close_usd, net_eth, shares_diluted_est, net_eth_per_1000_shares, change_pct, eth_added, eth_staked, buyback_shares, buyback_avg_usd, s_bias_pct_of_s, on_card (BitMine's n per 1,000 shares with every input; `python -m dat.eth_card`; net_eth = eth_held + (cash_securities_usd − bmnp_notional_usd)/eth_close_usd, D = 0) |
+| behind.csv | firm, last_week, since, filing_url, reason (firms dat.refresh holds at their last good week, decisions O15; empty when none) |
 
 stated.csv holds each 8-K's own aggregates, the targets for Step 1 (coins) and Step 2 (reserve).
 `reserve_in`: sum of amounts the 8-K says were "used to increase the USD Reserve"; `reserve_out`:
@@ -152,18 +152,21 @@ Strategy's definition counts only the coin reserve and USD assets; the page stat
 amount. F = BMNP notional ($100 × shares). Releases give ETH bought in coins only, so a BMNR
 `buy_coin` row's usd = units × that week's ETH close, labeled estimated (neutral in attribution).
 
-BitMine S (decided 2026-09-25). Filed anchors: 579,652,432 (5/31 10-Q balance sheet) and
-603,226,394 (7/09, 10-Q cover). Roll by disclosed buybacks. Unreported issuance per week is
-estimated as the week's unexplained ΔR ÷ that week's BMNR close (unexplained = ΔR − disclosed
-cash flows). Between the two anchors, estimates are scaled so 5/31 + issuance = 7/09 exactly;
-after 7/09 they accumulate unscaled until the fiscal-year 10-K cover count reanchors. Estimates
-live in balances.csv (`source` says "S estimated"), never as actions.csv rows. Awards and
-warrants follow the in-the-money rule at the week's BMNR close. Known bias: "acquired" ETH
-includes staking (~2,500 ETH/week), so it is costed as a cash purchase, which inflates
-unexplained ΔR and S (≈ +0.43% of S by 2026-09-20); the 10-K reanchor removes it. Weeks with
-negative unexplained ΔR add 0 shares (two weeks; ≈ +0.015% of S). Warrants and options are
-counted from the 10-Q; an exercise before the next 10-K would be counted twice (as a warrant
-and via unexplained ΔR). Releases don't disclose exercises; the 10-K reanchor resets both.
+BitMine S (decided 2026-09-25; reanchored 2026-11-15). Filed anchors: 579,652,432 (5/31 10-Q balance sheet),
+603,226,394 (7/09, 10-Q cover), 613,267,022 (8/31, FY-end 10-K balance sheet) and 626,451,021 (11/04, 10-K cover).
+Roll by disclosed buybacks. Unreported issuance per week is estimated as the week's unexplained ΔR ÷ that week's
+BMNR close (unexplained = ΔR − disclosed cash flows). Between consecutive anchors, estimates are scaled so the
+previous anchor + issuance = the next anchor exactly (x1.0704 to 7/09, x1.0014 to 8/31, x0.9466 to 11/04); after the
+last anchor they accumulate unscaled until the next filed count. The 8/31 count sits one day after the 8/30 holdings
+week, so that week carries it (the 9/07 week would hold a week of later issuance); the 11/04 count is carried by the
+11/08 week. No buyback falls in an anchor week (the roll raises if one does). Estimates live in balances.csv (`source` says
+"S estimated"), never as actions.csv rows. Awards and warrants follow the in-the-money rule at the week's BMNR close;
+time-based RSUs are 1,097,346 (5/31 10-Q) up to 8/31 and 1,076,449 (8/31 10-K) after; options, warrants and CVI
+warrants are unchanged in the 10-K. Known bias: "acquired" ETH includes staking (~2,500 ETH/week), so it is costed as a
+cash purchase, which inflates unexplained ΔR and S; each filed count resets it (+0.43% of S by 2026-09-20 from the 7/09
+anchor; +0.12% from the 8/31 anchor; 0 at 11/08). Out-of-sample: the unscaled estimate from 7/09 landed 0.007% under the
+8/31 count and, from 8/31, 0.137% over the 11/04 count. Weeks with negative unexplained ΔR add 0 shares. An exercise
+before the next filed count would be counted twice (as a warrant and via unexplained ΔR); releases don't disclose exercises.
 
 ### SharpLink mapping (decided 2026-09-26)
 
@@ -177,7 +180,8 @@ ETH held on 2026-06-16 (875,776, in passing in the -029804 pricing release), 202
 8-K -031202), 2026-06-30 (886,881) and 2026-08-03 (888,938), both in the -036741 release. No
 weekly carry-forward between them. The 6/16 row is the anchor, so the June actions are attributed.
 dat/parse_sbet.py assigns each action to the first filed date on or after it; an action after the
-last filed date raises.
+last filed date gets no row and prints as PENDING until a later holdings date is filed (decisions L11,
+2026-11-30; it used to raise).
 
 C = "Total ETH Holdings": native ETH plus LsETH and weETH as-if redeemed at the protocol rate on
 the measurement date (10-Q glossary), taken as stated, labeled as including LsETH and weETH at
