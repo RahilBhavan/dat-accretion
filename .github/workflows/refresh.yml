@@ -255,14 +255,15 @@ jobs:
           detail=$(grep -E '^(held back|dat\.)' "$RUNNER_TEMP/refresh.log" 2>/dev/null || true)
           .github/scripts/alert_issue.sh "Weekly refresh failed" "$url $detail"
       # A held firm needs a person (a parser phrase or a reanchor) but is not a failed run. Raised when the hold starts
-      # or changes, not on every weekday it lasts.
+      # or changes. On the other weekdays it lasts, it only reopens a missing alert (say, one that failed to post).
       - name: alert that a firm is held back
-        if: always() && steps.refresh.outputs.code == '2' && steps.diff.outputs.held == 'changed'
+        if: always() && steps.refresh.outputs.code == '2'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          .github/scripts/alert_issue.sh "Firm held back" "$url $(grep '^held back' "$RUNNER_TEMP/refresh.log")"
+          .github/scripts/alert_issue.sh "Firm held back" "$url $(grep '^held back' "$RUNNER_TEMP/refresh.log")" \
+            ${{ steps.diff.outputs.held != 'changed' && 'if-missing' || '' }}
       # The hold's alert closes only when no firm is held (exit 0).
       - name: resolve (close the open alert once a refresh succeeds again)
         if: success()

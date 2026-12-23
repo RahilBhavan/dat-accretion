@@ -50,7 +50,9 @@ def test_newer_8k_text():
 # One firm's trouble holds back only that firm (decision O15). The parsers are stand-ins that add a week to the real
 # CSVs; balances and engine are the real ones.
 
-NEW = '2026-12-27'
+LAST = max(refresh.last_weeks('data')[f] for f in ('MSTR', 'BMNR'))  # the workflow runs these tests on freshly built CSVs
+NEW = (dt.date.fromisoformat(LAST) + dt.timedelta(7)).isoformat()
+FRIDAY = (dt.date.fromisoformat(LAST) + dt.timedelta(5)).isoformat()
 URL = 'https://www.sec.gov/Archives/edgar/data/1/000000000026000001/x.htm'
 
 
@@ -58,8 +60,11 @@ URL = 'https://www.sec.gov/Archives/edgar/data/1/000000000026000001/x.htm'
 def data(tmp_path):
     d = tmp_path / 'data'
     shutil.copytree('data', d, ignore=shutil.ignore_patterns('raw'))
-    prices = read(d / 'prices.csv')
-    prices += [dict(p, date='2026-12-24') for p in {p['ticker']: p for p in prices}.values()]  # each ticker's last close
+    (d / 'behind.csv').write_text(','.join(refresh.BEHIND_FIELDS) + '\n')
+    prices = [p for p in read(d / 'prices.csv') if p['date'] < FRIDAY]
+    traded = max(p['date'] for p in prices if p['ticker'] == 'MSTR' and p['date'] <= LAST)  # LAST's closes, up 0.01%
+    prices += [dict(p, date=FRIDAY, close=float(p['close']) * 1.0001)
+               for p in {p['ticker']: p for p in prices if p['date'] <= traded}.values()]
     write(d / 'prices.csv', ['date', 'ticker', 'close'], sorted(prices, key=lambda p: (p['date'], p['ticker'])))
     return d
 
@@ -69,6 +74,9 @@ def add_week(d, firm):
     rows = read(d / 'stated.csv')
     r = dict(max((r for r in rows if r['firm'] == firm), key=lambda r: r['week_end']), week_end=NEW, filing_url=URL)
     refresh.merge_write(d / 'stated.csv', refresh.STATED_FIELDS, firm, [x for x in rows if x['firm'] == firm] + [r])
+    if firm == 'BMNR':
+        with open(d / 'staking.csv', 'a') as f:
+            f.write(f'{NEW},2500.0\n')
 
 
 def run(monkeypatch, d, parsers, reanchor=()):
@@ -188,9 +196,65 @@ def test_since_keeps_the_day_the_hold_started(data):
 
 
 def test_held_strategy_is_not_compared_with_the_live_api_and_the_page_says_so(data):
-    refresh.write_behind(str(data), {'MSTR': f'unknown label ({URL})'}, {'MSTR': '2026-12-20'}, dt.date(2026, 12, 28))
+    last = week(data, 'MSTR')
+    refresh.write_behind(str(data), {'MSTR': f'unknown label ({URL})'}, {'MSTR': last}, dt.date(2026, 12, 28))
     rs = check.kpi(str(data))  # no network: returns before the API call
     assert len(rs) == 2 and all(r['ok'] and r['compared'].startswith('NOT COMPARED: Strategy is held') for r in rs)
     [b] = build(str(data))['behind']
-    assert (b['name'], b['last_week'], b['url']) == ('Strategy', '2026-12-20', URL)
-    assert behind_sentence(b) == 'Strategy is shown as of 2026-12-20: a later filing is not yet included.'
+    assert (b['name'], b['last_week'], b['url']) == ('Strategy', last, URL)
+    assert behind_sentence(b) == f'Strategy is shown as of {last}: a later filing is not yet included.'
+
+
+def test_a_stale_hold_marker_does_not_skip_the_live_comparison(monkeypatch, data):
+    refresh.write_behind(str(data), {'MSTR': 'x'}, {'MSTR': '2026-06-28'}, dt.date(2026, 12, 28))
+
+    def called(url):
+        raise ConnectionError('the API was called')
+    monkeypatch.setattr('dat.snapshot_kpi.get_json', called)
+    with pytest.raises(ConnectionError):
+        check.kpi(str(data))
+
+
+def test_a_week_that_passes_the_reserve_check_but_not_the_residual_test_holds_its_firm(monkeypatch, data):
+    # the reserve is off by exactly the rounding tolerance, and one bitcoin more is unexplained
+    def bad(d):
+        add_week(d, 'MSTR')
+        rows = read(d / 'stated.csv')
+        for r in rows:
+            if (r['firm'], r['week_end']) == ('MSTR', NEW):
+                r['usd_reserve'] = str(int(r['usd_reserve']) + int(r['usd_reserve_prec']) + int(r['usd_cash_prec']))
+                r['coins'] = str(int(r['coins']) + 1)
+        write(d / 'stated.csv', refresh.STATED_FIELDS, rows)
+    code, _ = run(monkeypatch, data, {'dat.parse_mstr': bad, 'dat.parse_bmnr': lambda d: add_week(d, 'BMNR')})
+    assert code == 2 and week(data, 'MSTR') != NEW and week(data, 'BMNR') == NEW
+    assert 'dat.engine exited 1' in read(data / 'behind.csv')[0]['reason']
+
+
+def test_a_bitmine_release_without_staking_figures_holds_bitmine(monkeypatch, data):
+    def no_staking(d):
+        before = (d / 'staking.csv').read_bytes()
+        add_week(d, 'BMNR')
+        (d / 'staking.csv').write_bytes(before)
+    code, _ = run(monkeypatch, data, {'dat.parse_mstr': lambda d: add_week(d, 'MSTR'), 'dat.parse_bmnr': no_staking})
+    assert code == 2 and week(data, 'BMNR') != NEW and week(data, 'MSTR') == NEW
+    assert 'no staking estimate' in read(data / 'behind.csv')[0]['reason']
+
+
+def test_a_missing_latest_close_stops_the_run(monkeypatch, data):
+    def drop_bmnp(d):
+        write(d / 'prices.csv', ['date', 'ticker', 'close'],
+              [p for p in read(d / 'prices.csv') if (p['date'], p['ticker']) != (FRIDAY, 'BMNP')])
+    with pytest.raises(LookupError, match='no close'):
+        run(monkeypatch, data, {'dat.prices': drop_bmnp, 'dat.parse_bmnr': lambda d: add_week(d, 'BMNR')})
+
+
+def test_a_held_firm_keeps_the_closes_its_rows_were_built_from(monkeypatch, data):
+    day = max(p['date'] for p in read(data / 'prices.csv') if p['ticker'] == 'ETH' and p['date'] <= week(data, 'BMNR'))
+    close = lambda t: next(p['close'] for p in read(data / 'prices.csv') if (p['date'], p['ticker']) == (day, t))
+    eth = close('ETH')
+
+    def revise(d):
+        write(d / 'prices.csv', ['date', 'ticker', 'close'],
+              [dict(p, close='1000') if p['date'] == day and p['ticker'] in ('ETH', 'BTC') else p for p in read(d / 'prices.csv')])
+    assert run(monkeypatch, data, {'dat.prices': revise, 'dat.parse_bmnr': unreadable})[0] == 2
+    assert close('ETH') == eth and close('BTC') == '1000'

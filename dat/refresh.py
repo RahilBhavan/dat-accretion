@@ -7,8 +7,8 @@ data/behind.csv; the page, the memo and check.py say so. A network failure, a pr
 explains still stops the run: a source that is down is not an unread filing.
 Exit codes: 0 done; 1 a step failed; 2 done, with at least one firm held.
 """
-import importlib, json, os, re, sys, urllib.error, datetime as dt
-from dat.balances import read, write, read_behind, BEHIND_FIELDS, BMNR_LATER, SBET_PERIOD, Q3_PERIOD
+import csv, importlib, io, json, os, re, sys, datetime as dt
+from dat.balances import read, write, read_behind, bmnr_s_bias, BEHIND_FIELDS, BMNR_LATER, SBET_PERIOD, Q3_PERIOD
 from dat.parse_bmnr import merge_write
 from dat.parse_mstr import ACTION_FIELDS, STATED_FIELDS
 
@@ -17,6 +17,7 @@ INPUTS = ['dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet']  #
 MODEL = ['dat.balances', 'dat.engine']  # their failure may trace to one firm's new rows
 OUTPUTS = ['dat.memo', 'dat.filings', 'dat.build_site']
 FILES = {'actions.csv': ACTION_FIELDS, 'stated.csv': STATED_FIELDS}
+ROW_CLOSES = {'BMNR': ('BMNR', 'ETH'), 'SBET': ('SBET',)}  # closes a parser writes into its rows (undisclosed prices)
 # (firm, CIK, period of the 10-Q the anchors come from: Strategy Q3 10-Q (9/30; class A cover, awards, preferred check); BitMine FY-end 10-K (8/31; its balance sheet and 11/04 cover give the S counts);
 # SharpLink Q3 10-Q (9/30; its balance sheet and 11/03 cover extend SBET_BASIC, its award counts give SBET_AWARDS_Q3))
 ANCHORS = [('MSTR', 1050446, Q3_PERIOD), ('BMNR', 1829311, BMNR_LATER[0][0]), ('SBET', 1981535, SBET_PERIOD)]
@@ -52,41 +53,56 @@ def step(name, data_dir):
 
 
 def source_down(e):
-    """Network trouble or a garbled index. dat.edgar wraps its network errors in RuntimeError."""
-    return isinstance(e, (OSError, RuntimeError, json.JSONDecodeError))
+    """Network trouble, a garbled index or a missing close. dat.edgar wraps its network errors in RuntimeError; every
+    price lookup raises LookupError with "no close" in it."""
+    return isinstance(e, (OSError, RuntimeError, json.JSONDecodeError)) or (isinstance(e, LookupError) and 'no close' in str(e))
 
 
 class Rows:
-    """Every firm's rows as they were before the run, to put one firm back."""
+    """The CSVs a parser writes, plus prices.csv, as they were before the run, to put one firm back."""
 
     def __init__(self, data_dir):
         self.dir = data_dir
         self.before = self.now()
-        with open(os.path.join(data_dir, 'staking.csv'), newline='') as f:
-            self.staking = f.read()  # BitMine only
 
     def now(self):
-        return {name: read(os.path.join(self.dir, name)) for name in FILES}
+        out = {}
+        for name in [*FILES, 'staking.csv', 'prices.csv']:
+            with open(os.path.join(self.dir, name), newline='') as f:
+                out[name] = f.read()
+        return out
 
-    def put(self, firm, rows):
-        for name, fields in FILES.items():
-            merge_write(os.path.join(self.dir, name), fields, firm, [r for r in rows[name] if r['firm'] == firm])
+    def put(self, files):
+        for name, text in files.items():
+            with open(os.path.join(self.dir, name), 'w', newline='') as f:
+                f.write(text)
+
+    @staticmethod
+    def firm(files, name, firm):
+        return [r for r in csv.DictReader(io.StringIO(files[name])) if r['firm'] == firm]
 
     def restore(self, firm):
-        self.put(firm, self.before)
+        for name, fields in FILES.items():
+            merge_write(os.path.join(self.dir, name), fields, firm, self.firm(self.before, name, firm))
         if firm == 'BMNR':
-            with open(os.path.join(self.dir, 'staking.csv'), 'w', newline='') as f:
-                f.write(self.staking)
+            self.put({'staking.csv': self.before['staking.csv']})
+        if firm in ROW_CLOSES:  # the held rows were computed from these closes; a source can revise its history
+            path = os.path.join(self.dir, 'prices.csv')
+            last = max(r['week_end'] for r in self.firm(self.before, 'stated.csv', firm))
+            old = {(r['date'], r['ticker']): r['close'] for r in csv.DictReader(io.StringIO(self.before['prices.csv']))
+                   if r['ticker'] in ROW_CLOSES[firm] and r['date'] <= last}
+            write(path, ['date', 'ticker', 'close'],
+                  [dict(r, close=old.get((r['date'], r['ticker']), r['close'])) for r in read(path)])
 
     def changed(self):
-        now, firms = self.now(), [f for f, _, _ in ANCHORS]
-        return [f for f in firms if any([r for r in now[n] if r['firm'] == f] != [r for r in self.before[n] if r['firm'] == f]
-                                        for n in FILES)]
+        now = self.now()
+        return [f for f, _, _ in ANCHORS if any(self.firm(now, n, f) != self.firm(self.before, n, f) for n in FILES)]
 
 
 def model(data_dir):
     for name in MODEL:
         step(name, data_dir)
+    bmnr_s_bias(data_dir)  # the memo needs it; raises when a BitMine release gave no staked ETH or yield
 
 
 def run_model(data_dir, rows, held):
@@ -98,11 +114,8 @@ def run_model(data_dir, rows, held):
         if source_down(e):
             raise
         error = e
-    staking = os.path.join(data_dir, 'staking.csv')
     for firm in rows.changed():
         new = rows.now()
-        with open(staking, newline='') as f:
-            new_staking = f.read()
         print(f'model failed ({error}); trying again with {firm} at its last good rows', flush=True)
         rows.restore(firm)
         try:
@@ -110,12 +123,9 @@ def run_model(data_dir, rows, held):
         except Exception as e:
             if source_down(e):
                 raise
-            rows.put(firm, new)
-            if firm == 'BMNR':
-                with open(staking, 'w', newline='') as f:
-                    f.write(new_staking)
+            rows.put(new)
             continue
-        url = max((r for r in new['stated.csv'] if r['firm'] == firm), key=lambda r: r['week_end'])['filing_url']
+        url = max(rows.firm(new, 'stated.csv', firm), key=lambda r: r['week_end'])['filing_url']
         held[firm] = f'rows through {url} fail the checks: {error}'
         return
     raise error

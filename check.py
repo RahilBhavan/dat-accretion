@@ -29,6 +29,11 @@ def result(name, compared, ok):
     return {'name': name, 'compared': compared, 'ok': bool(ok)}
 
 
+def skipped(r):
+    """Not run because Strategy is held: does not fail the check, and is not counted as a pass."""
+    return r['compared'].startswith('NOT COMPARED')
+
+
 def holdings_8k(f):
     """True if dat.parse_mstr parses the 8-K as a weekly holdings filing (others raise Skip)."""
     from dat.edgar import fetch
@@ -55,8 +60,9 @@ def newer_8k(week, filed, filings=None, holdings=holdings_8k):
 
 def kpi(data_dir):
     """#1 netSatsPerShare and #2 amplification vs the live API."""
+    bal, weekly, stated, actions = load(data_dir, 'MSTR')
     for r in read_behind(data_dir):
-        if r['firm'] == 'MSTR':
+        if r['firm'] == 'MSTR' and r['last_week'] == bal[-1]['date'] == stated[-1]['week_end']:  # a stale marker skips nothing
             why = f"NOT COMPARED: Strategy is held at week {r['last_week']} since {r['since']} ({r['reason']})"
             return [result(f'{k} vs API', why, True) for k in ('netSatsPerShare', 'amplification')]
     from dat.engine import states, state_net
@@ -64,7 +70,6 @@ def kpi(data_dir):
     api = get_json(KPI_URL)['results']
     p = positive('latestPrice', api.get('latestPrice'))
     s = positive('regularMarketPrice', get_json(CHART_URL)['chart']['result'][0]['meta'].get('regularMarketPrice'))
-    bal, weekly, stated, actions = load(data_dir, 'MSTR')
     w = bal[-1]['date']
     x = state_net({**states('MSTR', bal, weekly, stated, actions)[w], 'p': p, 's': s})
     src = f"state from 8-K for week {w} ({stated[-1]['filing_url']}; the API may reflect a newer 8-K), BTC ${p:,.2f} " \
@@ -170,7 +175,8 @@ def run(data_dir='data', checks=CHECKS):
         except Exception as e:
             rs = [result(fn.__name__, f'error: {type(e).__name__}: {e}', False)]
         for r in rs:
-            print(f"{'PASS' if r['ok'] else 'FAIL'} {r['name']}: {r['compared']}")
+            word = 'SKIP' if skipped(r) else 'PASS' if r['ok'] else 'FAIL'
+            print(f"{word} {r['name']}: {r['compared']}")
         out += rs
     ok = bool(out) and all(r['ok'] for r in out)
     return {'status': 'pass' if ok else 'fail',
@@ -186,7 +192,9 @@ def main(data_dir='data', checks=CHECKS):
         with open(os.path.join(data_dir, 'check.json'), 'w') as f:
             json.dump(d, f, indent=1)
             f.write('\n')
-    print(f"{d['status'].upper()}: {sum(r['ok'] for r in d['checks'])}/{len(d['checks'])} checks pass")
+    skips = sum(map(skipped, d['checks']))
+    print(f"{d['status'].upper()}: {sum(r['ok'] for r in d['checks']) - skips}/{len(d['checks']) - skips} checks pass"
+          + (f', {skips} not compared (Strategy is held)' if skips else ''))
     return 0 if d['status'] == 'pass' else 1
 
 

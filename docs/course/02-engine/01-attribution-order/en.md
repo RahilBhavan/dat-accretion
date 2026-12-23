@@ -92,7 +92,7 @@ d=$(mktemp -d) && cp data/*.csv $d && .venv/bin/python -m dat.engine $d | tail -
 ```
 
 ```
-residual test (MSTR from 2026-08-02; <5% or within R rounding): 8/8 in-scope weeks pass (reported here; check.py enforces); no failures
+residual test (MSTR from 2026-08-02; <5% or within R rounding): 8/8 in-scope weeks pass; no failures
 identity OK: every week, rows incl. residual sum to observed dn within 1e-12 relative
 identical
 ```
