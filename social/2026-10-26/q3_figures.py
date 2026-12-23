@@ -3,7 +3,8 @@
 Q3 = Strategy weekly rows with week_end 2026-07-05 to 2026-09-30 (the 2026-06-30 row is the opening level).
 Sats = Δn × 1e8, summed from attribution.csv dn_exact. Asserts the figures the card and copy print, and that the
 parts add to the observed change in n between the 2026-06-30 and 2026-09-30 weekly.csv rows. Writes
-checks/q3-figures.json. Not wired into pytest: a Q3 10-Q reanchor will move these, and then the card must be rebuilt.
+checks/q3-figures.json only when they match, so the October record is kept. The card is a frozen
+record: since the Q3 10-Q reanchor this script exits with a MISMATCH and writes nothing. Not wired into pytest.
 """
 import csv, collections, json, os
 
@@ -42,11 +43,11 @@ def main():
     wrong = {k: (figures[k], v) for k, v in expect.items() if figures[k] != v}
     assert abs(observed - total) < 0.01, f'parts {total} != observed {observed}'
     assert figures['total'] != 21633
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'checks', 'q3-figures.json'), 'w') as f:
-        json.dump(figures, f, indent=2)
     print(json.dumps(figures, indent=1))
     if wrong:
         raise SystemExit(f'MISMATCH (got, printed on the card or in the copy): {wrong}')
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'checks', 'q3-figures.json'), 'w') as f:
+        json.dump(figures, f, indent=2)
     print('Q3 figures match the card and copy; parts equal the observed change.')
 
 

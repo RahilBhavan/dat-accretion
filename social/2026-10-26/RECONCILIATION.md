@@ -1,5 +1,7 @@
 # Q3 reconciliation against Strategy's 10-Q: not possible yet
 
+> **Historical (2026-12-23).** Written before the Q3 10-Q was filed. The data was re-anchored in November; the figures that moved are listed at the top of [`README.md`](README.md). The cards and copy here are kept as they were, so the steps below no longer apply.
+
 Checked 2026-10-26 about 08:04 ET (`checks/source-status.json`): EDGAR lists no Strategy 10-Q for the quarter ended
 2026-09-30. The newest is the Q2 10-Q filed 2026-08-03 (period 2026-06-30). The Oct 30 results slot is HELD for the same
 reason. So there is no reported Q3 figure to compare with, and this note records no differences.

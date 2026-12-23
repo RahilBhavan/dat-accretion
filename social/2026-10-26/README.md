@@ -1,10 +1,14 @@
 # Oct 26 week: dat-accretion X slots (request cr-f72ff8b1)
 
+> **Record only, not approved media (2026-12-23).** The two cards were drafts for Oct 27, 2026 and had not passed design review when this folder was merged. The slot statuses below are as of Oct 26, 2026.
+>
+> The figures are from the data of that date. The November re-anchoring to Strategy's Q3 10-Q ([`docs/decisions.md`](../../docs/decisions.md), Q1) moved some of them. On the data of 2026-12-23, `q3_figures.py` gives all causes +21,630 (card: +21,631), price revaluation +22,390 (copy: +22,411), in-the-money flips +362 (+361), common issuance +349 (+332), dividends and interest −800 (−801). STRC retired +179, bitcoin trades −43 and the dollar and BTC totals are unchanged.
+
 Draft only. Nothing here was posted, merged, deployed or published. Supersedes cr-6194040b (no PR).
 
 ## Status of the six event slots
 
-Source check: `python social/2026-10-26/source_status.py`, EDGAR submissions index, 2026-10-26T12:04:03+00:00 UTC (Oct 26 08:0x ET); output in `checks/source-status.json`. Latest filed in this repo's data: Strategy and BitMine week ended 2026-10-18 (8-Ks of 2026-10-19: Strategy 0001193125-26-424688, BitMine 0001493152-26-047517).
+Source check: `python social/2026-10-26/source_status.py`, EDGAR submissions index, 2026-10-26T12:04:54+00:00 UTC (Oct 26 08:0x ET); output in `checks/source-status.json`. Latest filed in this repo's data: Strategy and BitMine week ended 2026-10-18 (8-Ks of 2026-10-19: Strategy 0001193125-26-424688, BitMine 0001493152-26-047517).
 
 | # | Slot (ET) | Status | What was checked |
 |---|---|---|---|

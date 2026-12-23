@@ -168,6 +168,7 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_hypothetical_or_negated_reserve_flow_raises` (2 cases) | "may use up to" or "did not use" read as a flow |
 | `test_interest_income_carry` | interest earned on cash that funds a repurchase being missed as an inflow to R (10/05 8-K) |
 | `test_roll_rebase_follows_stated_level` | a documented one-BTC rebase being applied when the gap is any other size, or later weeks not rolling from the stated level |
+| `test_roll_rounding_follows_either_filing_pattern_but_not_a_drift` | a 1 BTC rounding miss stopping the run, or a repeated one passing (decision S15) |
 | `test_split_period_repurchase_keeps_each_period_end` | a repurchase section split into two periods being dated to one week (decision S15) |
 | `test_incorporated_exhibit_is_followed` | an 8-K whose tables sit in an incorporated Exhibit 99.1 being skipped (the week ending 10/11), or an exhibit without tables passing silently (decision S16) |
 
@@ -209,6 +210,16 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_bmnr_s_bias_pin` | the BitMine S bias moving off 0.43% at 2026-09-20 (decision B5) |
 | `test_bmnr_s_bias_zero_before_first_estimate` | a bias before the first estimated week |
 | `test_newer_8k_text` | wrong text naming a newer 8-K than the repo holds |
+| `test_nothing_held_exits_0` | a clean run listing a firm as held |
+| `test_unreadable_filing_holds_that_firm_and_the_others_update` | one firm's unread filing stopping every firm (decision O15) |
+| `test_nonzero_parser_exit_rolls_back_rows_it_already_wrote` | half-checked rows of a held firm being published |
+| `test_held_bitmine_gets_its_staking_file_back` | a held BitMine keeping a broken staking.csv |
+| `test_new_10q_holds_its_firm_until_a_person_reanchors` | a new 10-Q blocking the other firms, or being ignored |
+| `test_rows_that_fail_the_balances_check_hold_only_their_firm` | rows that do not reconcile being blamed on the wrong firm |
+| `test_model_failure_no_single_firm_explains_stops_the_run` | a shared failure being hidden as a hold |
+| `test_a_source_that_is_down_stops_the_run_and_holds_nobody` | an outage being reported as an unread filing |
+| `test_since_keeps_the_day_the_hold_started` | the hold's start date moving every day |
+| `test_held_strategy_is_not_compared_with_the_live_api_and_the_page_says_so` | a held Strategy failing the check that gates the page, or not being labeled |
 
 ## test_snapshot_kpi.py
 
