@@ -69,7 +69,7 @@ A check that passes when it cannot reach the API proves nothing, so an exception
 
 ### Why is reanchoring manual?
 
-Anchor counts come from 10-Q and 10-K sections the weekly parsers don't read, and a wrong anchor moves every later week. When a newer 10-Q or 10-K appears, the refresh exits 2, leaves its PR open and opens an issue for a person. Decision O4.
+Anchor counts come from 10-Q and 10-K sections the weekly parsers don't read, and a wrong anchor moves every later week. When a newer 10-Q or 10-K appears, the refresh holds that firm at its last good week, updates the others and opens an issue for a person. Decisions O4 and O15.
 
 ### Why no chart library?
 

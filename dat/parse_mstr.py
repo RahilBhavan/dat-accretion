@@ -127,6 +127,8 @@ def sections(bs, where=''):
 
 
 def period_end(row0):
+    # A trailing footnote marker does not move the date: 12/07's "(1)" excludes trades at or after 9 p.m. ET Sunday.
+    row0 = re.sub(r' ?\(\d\)$', '', row0)
     m = re.fullmatch(rf'During Period ({DATE}) to ({DATE})\*?', row0) or re.fullmatch(rf'As of ({DATE})\*?', row0)
     return iso(m.groups()[-1]) if m else None
 
@@ -281,7 +283,10 @@ def ulp(amount, unit):
 
 
 BAL_ONE = rf'As of ({DATE}), the balance of the USD Reserve (?:is|was) {MONEY}'
-BAL_TWO = rf'As of ({DATE}), the balances of the USD Reserve and USD Cash were {MONEY} and {MONEY}'
+# 11/23 8-K: "As of November 22, 2026, after giving effect to the reallocation, the balances ..." (R is unchanged by
+# a reallocation between the two, so the clause needs no flow of its own).
+BAL_TWO = (rf'As of ({DATE}),(?: after giving effect to the reallocation,)? the balances of the USD Reserve and USD Cash '
+           rf'were {MONEY} and {MONEY}')
 BAL_ITEM = rf'USD (Reserve|Cash): {MONEY}'
 
 
@@ -315,6 +320,11 @@ RESERVE_IN = (rf'{MONEY}(?:(?!,\s*and\b|\bremaining\b|\bused to\b|\band the (?:r
 RESERVE_REMAINING = r'\b(?:remaining|rest|remainder)\b[^$;.]{0,120}?\bUSD Reserve\b'  # inflow with no amount: raises
 RESERVE_OUT = rf'{MONEY} of the USD Reserve to\b'
 RESERVE_CAPACITY = r'up to \$1\.25 billion of additional proceeds to fund the USD Reserve'  # BTC Monetization Program size, not a flow
+# A board authorization to move money from the USD Reserve to USD Cash (11/23 8-K). Both sit inside R, so it is
+# not a flow; the stated balances already include any amount moved. Only the authorization wording is accepted:
+# a reallocation stated any other way still raises.
+RESERVE_REALLOCATION = (rf'board of directors authorized management to reallocate up to {MONEY} from the USD Reserve '
+                        r'to USD Cash\b')
 DIVIDEND_FUNDING = rf'{MONEY}[^$]{{0,160}}?\bto fund (?:the )?(?:payment of )?(?:dividends|distributions|interest)'
 # Interest earned on Strategy's cash that funded a use (10/05 8-K footnote): an inflow to R, booked as positive carry.
 INTEREST_FUNDING = rf"{MONEY} were funded using interest earned on Strategy[’']s cash\b"
@@ -323,11 +333,12 @@ OTHER_FUNDING = (rf"{MONEY} in (?:net )?proceeds from [^$;]{{0,60}}? were (?:use
                  rf"bitcoin purchases)|added to Strategy[’']s cash balance|used to increase the USD Cash liquidity account)",
                  rf'{MONEY} of USD Cash to (?:fund repurchases|purchase bitcoin)\b')
 # In a sentence with a $, every "USD Reserve" mention must fall inside one of these matches.
-COVER = (BAL_ONE, BAL_TWO, BAL_ITEM, RESERVE_CAPACITY, RESERVE_IN, RESERVE_OUT)
+COVER = (BAL_ONE, BAL_TWO, BAL_ITEM, RESERVE_CAPACITY, RESERVE_REALLOCATION, RESERVE_IN, RESERVE_OUT)
 # Words in the 40 chars before a RESERVE_IN/RESERVE_OUT amount that make the flow hypothetical or negated.
 HEDGE = r'\b(?:up to|may|will|would|plans? to|not|no)\b'
 # Every $ amount in a sentence that mentions the USD Reserve must fall inside one of these matches.
-CONSUMERS = (BAL_ONE, BAL_TWO, BAL_ITEM, RESERVE_CAPACITY, RESERVE_IN, RESERVE_OUT, DIVIDEND_FUNDING) + OTHER_FUNDING
+CONSUMERS = (BAL_ONE, BAL_TWO, BAL_ITEM, RESERVE_CAPACITY, RESERVE_REALLOCATION, RESERVE_IN, RESERVE_OUT,
+             DIVIDEND_FUNDING) + OTHER_FUNDING
 # Sentence split: whitespace after "." (or ";" not) followed by a capital, "(" or a bullet; not after "U.S."-style
 # abbreviations. Periods inside numbers ("$5.04") are never followed by whitespace.
 SENTENCE = r'(?<![A-Z]\.[A-Z]\.)(?<!\b[A-Z]\.)(?<=\.)\s+(?=[A-Z(•●])'
@@ -456,6 +467,8 @@ KNOWN_FILING_GAPS = {
                   '8-K 0001193125-26-276717 (filed 6/22) balances only from 846,843 (+520 = 847,363)',
     '2026-08-02': '843,775 - 1,638 = 842,137 but 8-K 0001193125-26-329565 (filed 8/03) states 842,138; '
                   '8-K 0001193125-26-341297 (filed 8/10) balances only from 842,137 (-1,690 = 840,447)',
+    '2026-11-01': '848,517 + 811 = 849,328 but 8-K 0001193125-26-442707 (filed 11/02) states 849,327; '
+                  '8-K 0001193125-26-452693 (filed 11/09) balances only from 849,328 (+1,036 = 850,364)',
 }
 
 # Weeks whose 8-K holdings disagree by 1 BTC with the prior 8-K plus that week's trade, where later 8-Ks
@@ -463,13 +476,20 @@ KNOWN_FILING_GAPS = {
 KNOWN_FILING_REBASES = {
     '2026-09-27': '846,000 + 1,665 = 847,665 but 8-K 0001193125-26-403417 (filed 9/28) states 847,666; '
                   '8-K 0001193125-26-413164 (filed 10/05) balances from 847,666 (+334 = 848,000)',
+    '2026-11-22': '850,849 + 457 = 851,306 but 8-K 0001193125-26-470961 (filed 11/23) states 851,305; '
+                  '8-K 0001193125-26-480940 (filed 11/30) balances from 851,305 (+1,195 = 852,500)',
 }
+
+
+ROUNDING_MAX = 2  # BTC, net of sign, over every undocumented week
 
 
 def roll(actions, stated, gaps=KNOWN_FILING_GAPS, rebases=KNOWN_FILING_REBASES):
     """-> [(week_end, rolled, stated, status)], status OK, GAP (documented, off by <= 1 BTC), REBASE (documented,
-    off by <= 1 BTC; later weeks roll from the stated figure) or MISMATCH.
-    Start = first stated coins minus that week's net buys."""
+    off by <= 1 BTC; later weeks roll from the stated figure), ROUNDING (undocumented, off by <= 1 BTC; same roll as
+    REBASE) or MISMATCH. Start = first stated coins minus that week's net buys.
+    Filings round to whole BTC, so one week can miss by 1. Misses that keep the same sign are not rounding: once the
+    undocumented ones net to more than ROUNDING_MAX, the week is a MISMATCH."""
     net = {}
     for a in actions:
         if a['action'] in ('buy_coin', 'sell_coin'):
@@ -477,7 +497,7 @@ def roll(actions, stated, gaps=KNOWN_FILING_GAPS, rebases=KNOWN_FILING_REBASES):
     stated = sorted(stated, key=lambda s: s['week_end'])
     first = stated[0]['week_end']
     start = Decimal(stated[0]['coins']) - sum(v for w, v in net.items() if w <= first)
-    out = []
+    out, drift = [], 0
     for s in stated:
         rolled = start + sum(v for w, v in net.items() if w <= s['week_end'])
         diff = abs(rolled - Decimal(s['coins']))
@@ -486,6 +506,9 @@ def roll(actions, stated, gaps=KNOWN_FILING_GAPS, rebases=KNOWN_FILING_REBASES):
             out.append((s['week_end'], rolled, Decimal(s['coins']), 'REBASE'))
             continue
         status = 'OK' if diff == 0 else 'GAP' if s['week_end'] in gaps and diff <= 1 else 'MISMATCH'
+        off = Decimal(s['coins']) - rolled
+        if status == 'MISMATCH' and diff <= 1 and abs(drift + off) <= ROUNDING_MAX:
+            start, drift, status = start + off, drift + off, 'ROUNDING'
         out.append((s['week_end'], rolled, Decimal(s['coins']), status))
     return out
 
@@ -546,7 +569,8 @@ def main(data_dir='data'):
     for i, (week, rolled, st, status) in enumerate(roll(actions, stated)):
         note = (f'FILING GAP (documented): {KNOWN_FILING_GAPS[week]}' if status == 'GAP' else
                 f'FILING REBASE (documented; later weeks roll from stated): {KNOWN_FILING_REBASES[week]}'
-                if status == 'REBASE' else status)
+                if status == 'REBASE' else 'ROUNDING (1 BTC, undocumented; later weeks roll from stated)'
+                if status == 'ROUNDING' else status)
         if i == 0:
             note += ' (anchor: start derived from this week)'
         print(f'{week} rolled={rolled} stated={st} {note}')

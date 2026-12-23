@@ -18,23 +18,23 @@
       "options": [
         "Parse the new anchors and merge",
         "Ignore the report until the next quarter",
-        "Rebuild the data, leave the PR open and ask a person to reanchor",
+        "Hold that firm at its last good week, update the others and ask a person to reanchor",
         "Revert to the last merged data"
       ],
       "correct": 2,
-      "explanation": "Decision O4: anchor counts come from filing sections the weekly parsers don't read, so refresh exits 2 and an issue asks for a manual reanchor."
+      "explanation": "Decision O4: anchor counts come from filing sections the weekly parsers don't read, so an issue asks for a manual reanchor. Decision O15: only that firm waits."
     },
     {
       "stage": "post",
-      "question": "dat.refresh finishes every step, then finds Strategy's 10-Q for period 2026-09-30. What is its exit code and what happens to the PR?",
+      "question": "dat.refresh finds a Strategy 10-Q for a period after its anchors. What is its exit code and what happens to the PR?",
       "options": [
         "0; merged",
         "1; no PR is opened",
-        "2; the PR opens but is not merged, and a \"Reanchor needed\" issue is opened if nothing else failed",
-        "2; merged, then an issue is opened"
+        "2; the PR merges with Strategy held at its last good week, and a \"Firm held back\" issue is opened",
+        "2; the PR stays open until a person reanchors"
       ],
       "correct": 2,
-      "explanation": "Period 2026-09-30 is after MSTR's anchor 2026-06-30, so main() returns 2. The merge gate requires code '0', and the alert uses the reanchor title only when nothing else failed."
+      "explanation": "main() restores Strategy's rows, lists it in data/behind.csv and returns 2. The other firms merge when the tests, check.py and CI pass (decision O15)."
     },
     {
       "stage": "post",

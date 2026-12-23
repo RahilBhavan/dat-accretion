@@ -13,10 +13,10 @@ This project measures every capital action by Strategy (BTC), BitMine (ETH) and 
 Figures are for the data in the repository at this commit: filings dated 2026-06-01 to 2026-10-19 and weeks ending through 2026-10-18.
 
 - **104 filing-linked actions** (issuance, retirements, buybacks, coin purchases and carry), each with an sec.gov `filing_url`: Strategy 53, BitMine 45, SharpLink 6. By type: 39 share issuances, preferred retirements and buybacks; 36 coin purchases and sales; 29 carry rows (preferred dividends, convertible interest and inferred SharpLink staking). Source: `data/actions.csv`.
-- **Break-even, week ending 2026-10-18.** At net mNAV 1.076, Strategy's STRC rotation adds net sats per share while STRC trades below $107.58; STRC closed at $97.72. At net mNAV 0.923, BitMine's BMNP rotation adds net ETH per share while BMNP trades above $92.33; BMNP closed at $96.66. Source: `docs/memo.md`.
-- **Weekly counts.** STRC closed below its break-even in 22 of 22 filed weeks, and BMNP closed below its break-even in 18 of 18. SharpLink's m was below 1 on 4 of 4 filed dates. Source: `docs/memo.md`.
+- **Break-even, week ending 2026-11-29.** At net mNAV 0.968, Strategy's STRC rotation adds net sats per share while STRC trades below $96.84; STRC closed at $98.90. At net mNAV 0.863, BitMine's BMNP rotation adds net ETH per share while BMNP trades above $86.28; BMNP closed at $94.25. Source: `docs/memo.md`.
+- **Weekly counts.** STRC closed below its break-even in 28 of 29 filed weeks, and BMNP closed below its break-even in 18 of 25. SharpLink's m was below 1 on 6 of 6 filed dates. Source: `docs/memo.md`.
 - **SharpLink coverage.** SharpLink is measured only on the four dates its filings state ETH holdings (2026-06-16, 2026-06-28, 2026-06-30, 2026-08-03). Nothing is carried forward between them.
-- **Checks.** 306 pytest cases pass offline. On 2026-10-28 the live done check, `check.py`, passed 21 of 21 checks. One of them fetched the 50 unique filing URLs in `data/actions.csv`, and all 50 returned HTTP 200.
+- **Checks.** The offline pytest suite runs on every PR and push to `main` (the `ci` badge above); the count is not typed here, so it cannot go stale. On 2026-11-30 the live done check, `check.py`, passed 28 of 28 checks. One of them fetched the 61 unique filing URLs in `data/actions.csv`, and all 61 returned HTTP 200.
 
 ## How it works
 
@@ -33,11 +33,11 @@ Figures are for the data in the repository at this commit: filings dated 2026-06
 Prerequisites: Python 3.12 or later, [uv](https://docs.astral.sh/uv/), and Node 24 only to rebuild the balance figure. The tests need no network and no credentials.
 
 ```bash
-uv venv && uv pip install -e '.[dev]'
+uv venv && uv pip install -r requirements-dev.txt
 .venv/bin/python -m pytest -q
 ```
 
-Observed on 2026-10-29: `306 passed`.
+`requirements-dev.txt` pins every dependency CI installs on Linux, direct and transitive. It is compiled from `pyproject.toml`; to change a dependency, edit `pyproject.toml` and run `uv pip compile pyproject.toml --extra dev --python-version 3.12 -o requirements-dev.txt`. A test fails if the file and `pyproject.toml` disagree.
 
 Rebuild the memo and the page data from the committed CSVs (offline):
 
@@ -57,7 +57,7 @@ These commands need the network:
 
 The memo PDF is printed from `docs/memo.html` with headless Chrome. `.github/workflows/refresh.yml` has the exact command.
 
-GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `main`. `snapshot` saves the KPI row to the `data` branch each day and runs `check.py`. `pages` deploys the site only when the latest done check passed. `refresh` is scheduled for Tuesdays and squash-merges its PR only when pytest, `check.py` and CI pass. As of 2026-10-21 none of its four scheduled runs has merged a refresh. Refreshes so far were started by hand or merged as ordinary PRs.
+GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `main`. `snapshot` saves the KPI row to the `data` branch each day and runs `check.py`. `pages` deploys the site only when the latest done check passed. `refresh` runs on weekdays, opens a PR when a filing changed the rows, and squash-merges it only when pytest, `check.py` and CI pass. A firm whose new filing can't be read is held at its last good week, listed in `data/behind.csv` and labeled on the page, while the others update.
 
 ## Repository layout
 
@@ -86,7 +86,7 @@ GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `mai
 
 ## Sources
 
-- SEC EDGAR: Strategy 8-Ks and Q2 10-Q (CIK 1050446), BitMine 8-K releases and 10-Q (CIK 1829311), SharpLink 8-Ks and Q2 10-Q (CIK 1981535). Filings dated 2026-06-01 to 2026-10-19. Requests send an identifying User-Agent and stay under EDGAR's rate limit.
+- SEC EDGAR: Strategy 8-Ks and Q2 and Q3 10-Qs (CIK 1050446), BitMine 8-K releases, 10-Q and FY-end 10-K (CIK 1829311), SharpLink 8-Ks and Q2 and Q3 10-Qs (CIK 1981535). Filings dated 2026-06-01 to 2026-11-30. Requests send an identifying User-Agent and stay under EDGAR's rate limit.
 - Strategy's KPI API (`api.strategy.com/btc/bitcoinKpis`): current value only, saved daily to the `data` branch.
 - Yahoo Finance daily closes for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET, 2026-05-25 to 2026-10-13. CoinGecko BTC and ETH daily closes.
 - strategicethreserve.xyz: was the independent check of BitMine's and SharpLink's ETH holdings. Its page said on 2026-10-25 that it is winding down and no longer lists holdings, so `check.py` labels the check RETIRED and passes; the 8-Ks are the only source for ETH holdings after its last snapshot (2026-08-23).
@@ -97,7 +97,7 @@ Every number traces to a filing through `filing_url`. The CSVs in `data/` are co
 
 - Independent research. Not affiliated with Strategy, BitMine or SharpLink.
 - The project states per-share effects and break-even prices. It makes no judgment on any decision and gives no forecast or investment view.
-- Figures change when a new refresh merges. PR #41 (weekly refresh, 2026-10-20) is open and not merged.
+- Figures change when a new refresh merges.
 - Some values are labeled estimates. BitMine's share count S is estimated between filings and carries an upward bias of up to 0.55% of S by 2026-10-11. BitMine `buy_coin` dollar values are coins × the week's ETH close.
 - BitMine's releases do not separate staking rewards from purchases. SharpLink's staking is inferred from its holdings changes.
 - Residuals are tested only for Strategy from 2026-08-02. Before that date, and for BitMine and SharpLink, they are reported and not tested.
