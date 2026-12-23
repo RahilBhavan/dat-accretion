@@ -139,7 +139,7 @@ the build if removing that bias would move any week across the line.
 ### After v1: weekly refresh, SharpLink, retry (#9, #10, #12)
 
 - **Refresh (#9)**: without it the page would freeze at the last hand-run week. `refresh.yml` runs the
-  pipeline every Tuesday, opens a PR with the check output, and merges it only when everything passes. It
+  pipeline every Tuesday (on weekdays since 2026-12-23), opens a PR with the check output, and merges it only when everything passes. It
   stops for a person when a new 10-Q or 10-K means the anchors need updating. As of 2026-10-21, none of the four
   scheduled runs (9/29, 10/06, 10/13, 10/20) has merged a refresh; refreshes landed through runs started by hand
   (9/26, 10/08, 10/14) and through ordinary PRs.

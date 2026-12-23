@@ -182,15 +182,16 @@ CSVs ──> dat/build_site.py ──> site/data.json ──> site/ (static HTML
 | workflow | when | what |
 |---|---|---|
 | `snapshot.yml` | daily, 21:30 UTC | saves Strategy's KPI API values to the `data` branch (the API keeps no history), then runs `check.py` |
-| `refresh.yml` | Tuesdays, 14:00 UTC | reparses new filings, rebuilds every CSV, the memo and the site, opens a PR, and merges it only when tests, `check.py` and CI pass |
+| `refresh.yml` | weekdays, 14:00 UTC | reparses new filings, rebuilds every CSV, the memo and the site, and, when a filing changed the rows, opens a PR and merges it only when tests, `check.py` and CI pass |
 | `pages.yml` | each push to `main`, after each snapshot run, and when the refresh dispatches it | deploys the page, only when the latest `data/check.json` on the `data` branch has status `pass` (#17) |
 | `ci.yml` | each PR, each push to `main`, and on refresh branches | runs pytest |
 
-A failure in the scheduled jobs opens one GitHub issue per failure streak. When a firm files a new 10-Q or
-10-K, the refresh exits 2 and leaves its PR open: a person updates the anchor share counts and balances by
-hand. As of 2026-10-21 the daily snapshot runs succeed, but none of the four scheduled refresh runs has
-merged a refresh (PR #41, from the 10/20 run, is open); refreshes so far were started by hand or merged as
-ordinary PRs.
+A failure in the scheduled jobs opens one GitHub issue per failure streak. When a firm's
+new filing can't be read, or it files a new 10-Q or 10-K, the refresh holds that firm at its last good week,
+lists it in `data/behind.csv`, says so on the page and opens a "Firm held back" issue; the other firms still
+update (decision O15). A person then adds the parser phrase, or updates the anchor share counts and balances
+by hand. Before this change, one firm's unread filing stopped every firm: 12 of the 13 scheduled weekly runs
+from 2026-09-29 to 2026-12-22 failed.
 
 If the latest done check on the `data` branch is missing or not `pass`, the Pages run fails and the live
 page keeps its last passing build (#17).

@@ -197,3 +197,76 @@ def test_cumulative_buyback_figures_that_disagree_raise(old, new):
 def test_unrecognised_buyback_total_still_raises():
     with pytest.raises(ValueError, match='unknown number'):
         parse(p(HOLD, BB_HEAD, BB_QUOTE, BB_YTD, 'Bitmine has also repurchased 3.1 million shares this quarter.'), F, URL)
+
+
+# 12/2026 release (0001493152-26-056596): the week's buyback with a rounded dollar total, quoted from the filing.
+BB_TOTAL = 'Bitmine repurchased 10.266 million shares in the past week, at an average price of $11.81, or $121 million in total'
+BB_OPEN = ('“In the past week, Bitmine repurchased 10.266 million shares of common stock in the open market, at an average '
+           'price of $11.81, or approximately $121 million in total under the Company’s previously announced share '
+           'repurchase plan.')
+
+
+def test_weekly_buyback_with_dollar_total():
+    assert parse(p(HOLD, BB_TOTAL, BB_OPEN), F, URL)['buyback'] == (10_266_000, Decimal('11.81'))
+
+
+def test_weekly_buyback_total_allows_rounding_in_every_figure():
+    # Synthetic: 10.266M shares at $11.814 is $121.28M, and the release prints the price as $11.81.
+    text = [s.replace('$121 million', '$121.28 million') for s in (BB_TOTAL, BB_OPEN)]
+    assert parse(p(HOLD, *text), F, URL)['buyback'] == (10_266_000, Decimal('11.81'))
+
+
+def test_weekly_buyback_tolerance_follows_the_printed_price_precision():
+    # Synthetic: at $11.8100 the most 10.266M shares can cost is $121.248M, so $121.28M cannot be right.
+    coarse = [s.replace('$121 million', '$121.28 million') for s in (BB_TOTAL, BB_OPEN)]
+    fine = [s.replace('$11.81', '$11.8100') for s in coarse]
+    for text in (fine, [coarse[0], fine[1]], [fine[0], coarse[1]]):  # the most precise price decides, in either order
+        with pytest.raises(ValueError, match='does not match'):
+            parse(p(HOLD, *text), F, URL)
+
+
+@pytest.mark.parametrize('old, new', [('$121 million', '$212 million'), ('$11.81', '$18.11'), ('10.266 million', '12.066 million')])
+def test_weekly_buyback_total_that_does_not_multiply_out_raises(old, new):
+    with pytest.raises(ValueError, match='does not match'):
+        parse(p(HOLD, BB_TOTAL.replace(old, new), BB_OPEN.replace(old, new)), F, URL)
+
+
+def test_weekly_buyback_quote_that_disagrees_with_headline_raises():
+    with pytest.raises(ValueError, match='in the quote'):
+        parse(p(HOLD, BB_TOTAL, BB_OPEN.replace('10.266', '10.662')), F, URL)
+
+
+# 12/2026 release (0001493152-26-057580): the first BMNP buyback, quoted from the filing.
+PREF_BB = ('Bitmine repurchased 10,276 shares of Bitmine 9.5% perpetual preferred stock BMNP in the past week, at an average '
+           'price of $94.51, or $971,217 in total')
+PREF_BB_QUOTE = ('Bitmine repurchased 10,276 shares of its 9.50% Series A Perpetual Preferred Stock, par value $0.0001 '
+                 '(ticker: BMNP) in the past week, at an average price of $94.51 per share, with an aggregate purchase price '
+                 'of $971,217.')
+
+
+def test_preferred_buyback_is_not_a_common_buyback():
+    r = parse(p(HOLD, PREF_BB, PREF_BB_QUOTE), F, URL)
+    assert r['pref_buyback'] == (10_276, Decimal('94.51'), 971_217) and r['buyback'] is None
+    both = parse(p(HOLD, BB_TOTAL, BB_OPEN, PREF_BB, PREF_BB_QUOTE), F, URL)  # each keeps its own average price
+    assert both['buyback'] == (10_266_000, Decimal('11.81')) and both['pref_buyback'] == r['pref_buyback']
+
+
+@pytest.mark.parametrize('texts, match', [
+    ((PREF_BB.replace('971,217', '917,217'),), 'does not match'),
+    ((PREF_BB, PREF_BB_QUOTE.replace('10,276', '10,267')), 'conflicting'),
+])
+def test_preferred_buyback_figures_that_disagree_raise(texts, match):
+    with pytest.raises(ValueError, match=match):
+        parse(p(HOLD, *texts), F, URL)
+
+
+def test_preferred_buyback_retires_notional_and_lowers_later_dividends():
+    prices = [(d, t, 20.0) for d in ('2026-06-12', '2026-06-19', '2026-06-26') for t in ('BMNR', 'ETH')]
+    rels = [({'filed': '2026-06-15'}, URL, rel('2026-06-14', 100, 0, pref=[('2026-06-10', 3_500_000, 80, 273_800_000)])),
+            ({'filed': '2026-06-22'}, URL, rel('2026-06-21', 100, 0, pref_buyback=(Decimal(10_276), Decimal('94.51'), Decimal(971_217)))),
+            ({'filed': '2026-06-29'}, URL, rel('2026-06-28', 100, 0))]
+    divs = [(d, Decimal('0.1'), URL, '2026-06-12') for d in ('2026-06-19', '2026-06-26')]
+    acts, _, _, _ = build(rels, divs, prices)
+    row, = [a for a in acts if a['action'] == 'retire_pref']
+    assert (row['ticker'], row['usd'], row['units'], row['avg_price']) == ('BMNP', '971217', '1027600', '94.51')
+    assert [a['usd'] for a in acts if a['ticker'] == 'DIV'] == ['-350000', '-348972.4']

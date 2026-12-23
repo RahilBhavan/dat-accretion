@@ -8,7 +8,7 @@ resolves from docs/ both locally and in refresh.yml (file://$PWD/docs/memo.html)
 """
 import html, math, os, sys
 from dat.balances import read, bmnr_s_bias
-from dat.build_site import build, FIRMS, ADDS, counts, title, s_bias_text  # noqa: F401 (ADDS re-exported)
+from dat.build_site import build, behind_sentence, FIRMS, ADDS, counts, title, s_bias_text  # noqa: F401 (ADDS re-exported)
 
 PAGE = 'https://rahilbhavan.github.io/dat-accretion/'
 REPO = 'https://github.com/RahilBhavan/dat-accretion'
@@ -37,11 +37,12 @@ def _bmnr(weekly):
 
 
 def bias_flips(weekly, biases):
-    """BitMine weeks where removing that week's own S bias puts m at or below q (the rotation would add there)."""
+    """BitMine weeks where m is above q but removing that week's own S bias puts it at or below q (the rotation would
+    add there). Weeks with m already at or below q are not flips: the bias does not explain that gap."""
     missing = [r['week_end'] for r in _bmnr(weekly) if r['week_end'] not in biases]
     if missing:  # raise, not assert: must hold under python -O too
         raise ValueError(f'BitMine weeks {missing} have no S bias: rerun dat.balances')
-    return [r['week_end'] for r in _bmnr(weekly) if not float(r['m']) * (1 - biases[r['week_end']]) > float(r['q'])]
+    return [r['week_end'] for r in _bmnr(weekly) if float(r['m']) > float(r['q']) >= float(r['m']) * (1 - biases[r['week_end']])]
 
 
 def closest(weekly, biases):
@@ -55,8 +56,8 @@ def closest(weekly, biases):
         near[f] = f"{FIRMS[f]['name']} {r['week_end']}, m {abs(d):.2%} {'above' if d > 0 else 'below'} q"
     cross = bias_flips(weekly, biases)
     asof = max(r['week_end'] for r in rows('BMNR'))
-    tail = ("removing it leaves m above q in every BitMine week." if not cross else
-            f"removing it puts m at or below q in {len(cross)} of {len(rows('BMNR'))} BitMine weeks "
+    tail = ("removing it moves no BitMine week from above q to at or below it." if not cross else
+            f"removing it moves m from above q to at or below it in {len(cross)} of {len(rows('BMNR'))} BitMine weeks "
             f"({', '.join(cross)}), where BitMine's rotation would add.")
     return (f"Closest weeks to the line: {near['MSTR']}; {near['BMNR']}. BitMine's estimated diluted share count S "
             f"carries {s_bias_text(biases[asof], asof)} because its releases count staked ETH as purchased, which this "
@@ -173,7 +174,8 @@ def table(d, flips=()):
     rows.append(['SharpLink', f"{x['week_end']} (last filed)", f"{x['m']:.3f}", 'no preferred', 'm = 1',
                  'issue if m > 1; buy back if m < 1'])
     header = ['Firm', 'Week ending', 'Net mNAV m', 'Preferred close', 'Break-even ($100 × m)', 'Rotation adds while']
-    caption = ' '.join([h[f]['close_sentence'] for f in ('MSTR', 'BMNR', 'SBET')] + extra)
+    caption = ' '.join([h[f]['close_sentence'] for f in ('MSTR', 'BMNR', 'SBET')]
+                       + [behind_sentence(b) for b in d.get('behind', [])] + extra)
     return header, rows, caption
 
 
@@ -238,7 +240,7 @@ def footnote(c, weekly, biases):
         f"row); BitMine weeks ending {b0} to {b1} ({k} weeks with a BMNP price; BMNP was issued 2026-06-10); SharpLink "
         f"filed holdings dates {s0} to {s1} ({y} dates; SharpLink states holdings only on those dates, and this memo "
         "carries nothing forward between them).",
-        "Sources: Strategy weekly 8-Ks and Q2 10-Q (EDGAR CIK 1050446); BitMine weekly 8-K releases and 10-Q (EDGAR CIK "
+        "Sources: Strategy weekly 8-Ks, Q2 and Q3 10-Qs (EDGAR CIK 1050446); BitMine weekly 8-K releases, the 5/31 10-Q and the 8/31 10-K (EDGAR CIK "
         "1829311); SharpLink 8-K releases and Q2 10-Q (EDGAR CIK 1981535); Yahoo Finance daily closes for MSTR, STRC, "
         "STRK, STRF, STRD, BMNR, BMNP and SBET; CoinGecko BTC and ETH "
         "closes. Each week uses closes from the last US trading day on or before the week's end.",
