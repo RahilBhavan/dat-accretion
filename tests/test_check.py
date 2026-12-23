@@ -63,3 +63,5 @@ def test_a_retired_source_and_report_only_residuals_are_not_counted_as_passes(tm
     assert residuals and all(map(check.skipped, residuals))
     assert check.main(str(tmp_path), [ok, lambda d: [retired]]) == 0
     assert capsys.readouterr().out.strip().endswith('PASS: 2/2 checks pass, 1 not compared')
+    assert check.main(str(tmp_path), [ok, lambda d: [retired, failed]]) == 1
+    assert capsys.readouterr().out.strip().endswith('FAIL: 2/3 checks pass, 1 not compared')
