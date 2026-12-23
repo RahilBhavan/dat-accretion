@@ -18,7 +18,7 @@
 
 Two things will happen whether or not anyone plans for them.
 
-First, Strategy files a 10-Q (quarterly report) for the quarter ending 2026-09-30. `dat.refresh` then exits 2, the weekly refresh PR stays open, and an issue titled "Reanchor needed" waits for a person. The anchors that every week's preferred notional and share count roll from still point at the Q2 10-Q.
+First, Strategy files a 10-Q (quarterly report) for the quarter ending 2026-09-30. `dat.refresh` then holds Strategy at its last good week, and an issue titled "Firm held back" waits for a person. The anchors that every week's preferred notional and share count roll from still point at the Q2 10-Q.
 
 Second, a fourth firm with a coin reserve may be worth measuring on the same ruler. SharpLink (PR #10) showed how: rows only on dates a filing states holdings, every number traced to a filing, and the other firms' rows untouched.
 
@@ -38,7 +38,7 @@ It rolls both ways. Move an anchor and every week's level moves, including weeks
 
 ```mermaid
 flowchart TD
-  X[refresh exits 2] --> I[issue: Reanchor needed]
+  X[refresh holds Strategy] --> I[issue: Firm held back]
   I --> A[project A: read Q3 10-Q]
   A --> C[update anchors in balances.py]
   C --> V[rerun pipeline, diff every week]
@@ -97,7 +97,7 @@ class A at 2026-09-20: 400,433,949   class B 19,640,250   awards 3,950,554
 5. Update `method.md` and `data.md` where they say "Q2 10-Q", with the date of the change (decision P9).
 6. Run `filing-verifier` on the new constants against the 10-Q.
 
-**Acceptance.** `.venv/bin/python -m pytest -q` passes; `.venv/bin/python -m dat.refresh` prints no MSTR `reanchor needed` line (needs network: the 9/30 10-Q is no longer after the anchor; another firm's new 10-Q or 10-K can still make it exit 2); `.venv/bin/python check.py` passes, with #1 and #2 inside 0.5%.
+**Acceptance.** `.venv/bin/python -m pytest -q` passes; `.venv/bin/python -m dat.refresh` prints no MSTR `reanchor needed` line (needs network: the 9/30 10-Q is no longer after the anchor; another firm's new 10-Q or 10-K can still be held); `.venv/bin/python check.py` passes, with #1 and #2 inside 0.5%.
 
 **The PR.** One imperative sentence as the title. The body pastes: an old vs new table for each constant with its 10-Q line, the per-week change in S and F for MSTR, the pytest, refresh and `check.py` output, and the filing-verifier verdict. Close the superseded refresh PR and the "Reanchor needed" issue when it merges.
 

@@ -2,7 +2,7 @@
   "questions": [
     {
       "stage": "pre",
-      "question": "Why does a new Strategy 10-Q stop the weekly refresh from merging instead of being parsed automatically?",
+      "question": "Why does a new Strategy 10-Q hold Strategy back instead of being parsed automatically?",
       "options": [
         "EDGAR blocks automated 10-Q downloads",
         "10-Qs are filed in PDF only",
@@ -10,7 +10,7 @@
         "Anchor counts come from filing sections the weekly parsers don't read, and a wrong anchor moves every week"
       ],
       "correct": 3,
-      "explanation": "Decision O4: refresh exits 2, the PR stays open and an issue asks a person to reanchor."
+      "explanation": "Decisions O4 and O15: Strategy is held at its last good week and an issue asks a person to reanchor."
     },
     {
       "stage": "pre",

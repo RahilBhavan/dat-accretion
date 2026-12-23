@@ -1,5 +1,11 @@
 # Sats per Share #15, "Q3 preview", v3 (draft, not published)
 
+> **Record only, not approved media (2026-12-23).** This was a draft for Oct 27, 2026 and had not passed design review when this folder was merged.
+>
+> The figures are from the data of October 2026. The November re-anchoring to Strategy's Q3 10-Q ([`docs/decisions.md`](../../docs/decisions.md), Q1) moved some of them: on the data of 2026-12-23, stock sales are +349 sats (thread: +332), buybacks plus stock sales +528 (+511), and dividends and interest −800 (−801). STRC retired, BTC trades and the dollar and BTC totals are unchanged.
+>
+> The card title and the first post ("ate", "cost shareholders") read as a verdict, which `.claude/rules/framing.md` rules out for the page and memo.
+
 Card, thread and alt text for the Tue Oct 27, 2026 9:30 AM ET X post (content package 563fe59e, plan revision
 7581e9a3). Nothing here is posted, scheduled or approved for posting. Grok Bot publishes only after Rahil's design
 review of the exact card bytes below; this file does not authorize posting. v3 replaces the v2 card (four-row table,
@@ -13,10 +19,10 @@ review of the exact card bytes below; this file does not authorize posting. v3 r
 | `alt.txt` | alt text for `card.png` |
 | `sources.csv` | 48 rows: every figure's underlying filed row with its 8-K accession number and `filing_url` (unchanged from PR #59) |
 
-Regenerate: `python -m dat.x_post --card DIR --fonts <rahil-design>/assets/fonts` rewrites `sources.csv`, checks the
+Regenerate (needs the October 2026 `data/`; on later data it lists the figures that moved and writes nothing): `python posts/sats-per-share-15/x_post.py --card DIR --fonts <rahil-design>/assets/fonts` rewrites `sources.csv`, checks the
 thread and alt text, and writes `DIR/card.html`. Render that file at 360x360 with device scale factor 3 in Firefox,
-then drop the alpha channel (`card.png` is RGB). v3.1 (hero minus fix) changes only the minus glyph in `card.html` and `card.png`; `thread.md`, `alt.txt` and `sources.csv` are byte-identical to v3. `tests/test_x_post.py` pins every figure, the thread text, the footer
-and its size, the U+2212 hero, the bar scale and the PNG size and colour type.
+then drop the alpha channel (`card.png` is RGB). v3.1 (hero minus fix) changes only the minus glyph in `card.html` and `card.png`; `thread.md`, `alt.txt` and `sources.csv` are byte-identical to v3. The tests that pinned
+these figures to the live data were removed on merge, because the data is re-anchored each quarter and the card is not.
 
 ## Where each number comes from
 

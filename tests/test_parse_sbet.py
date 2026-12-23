@@ -125,12 +125,18 @@ def test_build_rows_per_filed_date():
     assert all(a['filing_url'] for a in acts)
 
 
-def test_action_after_last_holdings_date_raises():
+def test_action_after_last_holdings_date_is_pending_not_a_row():
+    """L11: an action after SharpLink's last filed holdings date gets no row (nothing is carried forward) and is
+    listed as PENDING; the rows for filed dates are unchanged."""
+    base_acts, base_stated, _ = build(docs(), [], PRICES)
     d = docs()
     late = REPO.replace('June 24', 'August 24').replace('June 26', 'August 26')
     d.append(({'accession': 'a-9', 'filed': '2026-09-01'}, 'u9', parse(p(late), {'accession': 'a-9'}, 'u9')))
-    with pytest.raises(ValueError, match='after the last stated holdings date'):
-        build(d, [], PRICES)
+    acts, stated, notes = build(d, [], PRICES)
+    assert (acts, stated) == (base_acts, base_stated)
+    assert [n for n in notes if n.startswith('PENDING')] == [
+        'PENDING: repurchase of 2132773 shares dated 2026-08-26 is after the last stated holdings date 2026-08-03; '
+        'no row until SharpLink files a later holdings date (L11)']
 
 
 def test_site_check_staleness_is_against_own_last_filing():
@@ -179,3 +185,34 @@ def test_same_sentence_under_801_raises(s):
     f = {'accession': '0001493152-26-099999', 'filed': '2026-09-15', 'items': '8.01,9.01'}
     with pytest.raises(ValueError, match='unknown number'):
         parse_filing(f, ['u'], lambda u: p(s))
+
+
+# 8-K 0001493152-26-053652 (filed 2026-11-23), Item 7.01/8.01 and ex99-1, verbatim.
+REPO_1123 = ('On November 23, 2026, Sharplink, Inc. (the “Company”) issued a press release announcing the repurchase of '
+             'shares of its common stock, par value $0.0001 per share (the “Common Stock”), for an aggregate purchase price '
+             'of approximately $10.0 million pursuant to the Company’s previously announced share repurchase program (the '
+             '“2025 Repurchase Program”).',
+             'During the period from November 19, 2026 through November 20, 2026, the Company repurchased an aggregate of '
+             '2,060,801 shares of Common Stock at a cumulative weighted average price of $4.8525 per share pursuant to the '
+             '2025 Repurchase Program.')
+RELEASE_1123 = ('Sharplink Repurchases $10 Million of Common Stock Under Share Repurchase Program',
+                'MIAMI, FL – November 23, 2026 – Sharplink, Inc. (Nasdaq: SBET) (“Sharplink” or the “Company”) today '
+                'announced that it has repurchased 2,060,801 shares of its common stock at a cumulative weighted average '
+                'price of $4.8525 per share.',
+                'Acquired in the open market between November 19-20, 2026, the repurchases were executed under Sharplink’s '
+                '$1.5 billion share repurchase program authorized by its Board of Directors in August 2025.')
+
+
+def test_1123_cumulative_weighted_average_repurchase():
+    f = {'accession': '0001493152-26-053652', 'filed': '2026-11-23'}
+    r = parse(p(*REPO_1123), f, URL)
+    assert r['repos'] == [('2026-11-19', '2026-11-20', 2_060_801, Decimal('4.8525'))]
+    s = parse(p(*RELEASE_1123), f, 'https://example/ex99-1.htm')
+    assert s['sums']['repo'] == [2_060_801]
+    check_summaries([(f, URL, r), (f, 'x', s)])
+
+
+def test_1123_dollar_size_without_share_detail_raises():
+    with pytest.raises(ValueError, match='unknown number'):
+        parse(p('The Company repurchased shares of its common stock for an aggregate purchase price of approximately '
+                '$10.0 million.'), F, URL)

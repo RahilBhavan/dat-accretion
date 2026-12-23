@@ -1,16 +1,17 @@
-"""`python -m dat.x_post`: figures for the Sats per Share #15 "Q3 preview" X post, each traced to filed rows.
+"""`python posts/sats-per-share-15/x_post.py`: figures for the Sats per Share #15 "Q3 preview" X post, each traced to filed rows.
 
 Reads data/actions.csv and data/attribution.csv, sums Strategy's Q3 2026 (Jul 1 to Sep 30) actions, and writes
 posts/sats-per-share-15/sources.csv: one line per underlying row with the 8-K accession number. It then checks that
 every number in the card, thread and alt text is one of those figures. `--card OUT_DIR` also writes the card HTML
 (fonts embedded from --fonts); render it to 1080x1080 with the design skill's Firefox renderer (see README.md there).
-stdlib only. The post text lives in posts/sats-per-share-15/; framing.md governs it.
+stdlib only. Kept as the record of how the card was made: it reads the current data/, so running it now lists
+the figures that have moved since the card and writes nothing. The post text lives in posts/sats-per-share-15/; framing.md governs it.
 """
 import argparse, base64, csv, html, re, sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-POST = ROOT / 'posts' / 'sats-per-share-15'
+POST = Path(__file__).resolve().parent
+ROOT = POST.parents[1]
 START, END = '2026-06-30', '2026-09-30'  # week_end after START through END: Strategy's Q3
 SATS = 1e8
 MINUS = '−'
@@ -176,18 +177,20 @@ def main():
     ap.add_argument('--fonts', type=Path, help='directory with Anton-Regular.ttf and IBMPlexSans-{Regular,SemiBold,Bold}.ttf')
     args = ap.parse_args()
     figs, sources = figures()
-    write_sources(sources)
-    print(f'{len(sources)} source rows -> {POST / "sources.csv"}')
     for k, val in figs.items():
         if k != '_values':
             print(f'  {k}: {val}')
-    if args.card:
-        args.card.mkdir(parents=True, exist_ok=True)
-        (args.card / 'card.html').write_text(card_html(figs, args.fonts))
     problems = check_thread() + check_text(figs) if (POST / 'thread.md').exists() else []
     for p in problems:
         print('FAIL', p)
-    return 1 if problems else 0
+    if problems:
+        return 1  # nothing written: the saved sources and card stay as they were
+    write_sources(sources)
+    print(f'{len(sources)} source rows -> {POST / "sources.csv"}')
+    if args.card:
+        args.card.mkdir(parents=True, exist_ok=True)
+        (args.card / 'card.html').write_text(card_html(figs, args.fonts))
+    return 0
 
 
 if __name__ == '__main__':
