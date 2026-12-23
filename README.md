@@ -88,7 +88,7 @@ GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `mai
 - SEC EDGAR: Strategy 8-Ks and Q2 and Q3 10-Qs (CIK 1050446), BitMine 8-K releases, 10-Q and FY-end 10-K (CIK 1829311), SharpLink 8-Ks and Q2 and Q3 10-Qs (CIK 1981535). Filings dated from 2026-06-01. Requests send an identifying User-Agent and stay under EDGAR's rate limit.
 - Strategy's KPI API (`api.strategy.com/btc/bitcoinKpis`): current value only, saved daily to the `data` branch.
 - Yahoo Finance daily closes for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET, from 2026-05-25. CoinGecko BTC and ETH daily closes.
-- strategicethreserve.xyz: was the independent check of BitMine's and SharpLink's ETH holdings. Its page said on 2026-10-25 that it is winding down and no longer lists holdings, so `check.py` labels the check RETIRED and passes; the 8-Ks are the only source for ETH holdings after its last snapshot (2026-08-23).
+- strategicethreserve.xyz: was the independent check of BitMine's and SharpLink's ETH holdings. Its page said on 2026-10-25 that it is winding down and no longer lists holdings, so `check.py` prints the check as SKIP and leaves it out of the pass count; the 8-Ks are the only source for ETH holdings after its last snapshot (2026-08-23).
 
 Every number traces to a filing through `filing_url`. The CSVs in `data/` are committed. Raw filings are cached in `data/raw/` (gitignored) and can be fetched again from EDGAR.
 

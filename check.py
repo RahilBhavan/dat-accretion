@@ -30,7 +30,8 @@ def result(name, compared, ok):
 
 
 def skipped(r):
-    """Not run because Strategy is held: does not fail the check, and is not counted as a pass."""
+    """Nothing was tested (Strategy is held, the outside source is retired, or the figure is report only): does not
+    fail the check, and is not counted as a pass."""
     return r['compared'].startswith('NOT COMPARED')
 
 
@@ -84,6 +85,12 @@ def kpi(data_dir):
     return out
 
 
+def eth_result(name, printed, code):
+    """The parser check's last printed line. A retired source compared nothing."""
+    line = printed.strip().splitlines()[-1]
+    return result(name, 'NOT COMPARED: ' + line if code == 0 and ' RETIRED' in line else line, code == 0)
+
+
 def bmnr_eth(data_dir):
     """#3 rolled ETH (first stated + cumulative buy_coin units, as parse_bmnr rolls it) vs strategicethreserve.xyz."""
     from dat.parse_bmnr import check
@@ -97,7 +104,7 @@ def bmnr_eth(data_dir):
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         code = check(parsed, {})
-    return [result('BitMine ETH vs strategicethreserve.xyz', buf.getvalue().strip().splitlines()[-1], code == 0)]
+    return [eth_result('BitMine ETH vs strategicethreserve.xyz', buf.getvalue(), code)]
 
 
 def sbet_eth(data_dir):
@@ -108,18 +115,18 @@ def sbet_eth(data_dir):
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         code = check(parsed, actions)
-    return [result('SharpLink ETH vs strategicethreserve.xyz', buf.getvalue().strip().splitlines()[-1], code == 0)]
+    return [eth_result('SharpLink ETH vs strategicethreserve.xyz', buf.getvalue(), code)]
 
 
 def sbet_residuals(data_dir):
-    """#4b SharpLink residual per filed date, reported (always ok: no R check exists to test it against)."""
+    """#4b SharpLink residual per filed date, reported (never tested: no R check exists to test it against)."""
     from dat.engine import states, state_net, week_rows, attribute
     bal, weekly, stated, actions = load(data_dir, 'SBET')
     sts, weeks, out = states('SBET', bal, weekly, stated, actions), [b['date'] for b in bal], []
     for prev_w, w in zip(weeks, weeks[1:]):
         rows, obs = attribute(sts[prev_w], sts[w], week_rows('SBET', prev_w, w, sts[prev_w], sts[w], actions))
         usd = state_net(sts[w])['S'] * sts[w]['p']
-        out.append(result(f'residual SBET {w} (report only)', f'residual ${rows[-1]["dn_exact"] * usd / 1e6:+,.1f}M on '
+        out.append(result(f'residual SBET {w} (report only)', f'NOT COMPARED: residual ${rows[-1]["dn_exact"] * usd / 1e6:+,.1f}M on '
                                                                f'observed ${obs * usd / 1e6:+,.1f}M since {prev_w}; not tested', True))
     return out
 
@@ -194,7 +201,7 @@ def main(data_dir='data', checks=CHECKS):
             f.write('\n')
     skips = sum(map(skipped, d['checks']))
     print(f"{d['status'].upper()}: {sum(r['ok'] for r in d['checks']) - skips}/{len(d['checks']) - skips} checks pass"
-          + (f', {skips} not compared (Strategy is held)' if skips else ''))
+          + (f', {skips} not compared' if skips else ''))
     return 0 if d['status'] == 'pass' else 1
 
 
