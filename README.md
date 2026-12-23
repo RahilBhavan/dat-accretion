@@ -16,7 +16,7 @@ Figures are for the data in the repository at this commit: filings dated 2026-06
 - **Break-even, week ending 2026-11-29.** At net mNAV 0.968, Strategy's STRC rotation adds net sats per share while STRC trades below $96.84; STRC closed at $98.90. At net mNAV 0.863, BitMine's BMNP rotation adds net ETH per share while BMNP trades above $86.28; BMNP closed at $94.25. Source: `docs/memo.md`.
 - **Weekly counts.** STRC closed below its break-even in 28 of 29 filed weeks, and BMNP closed below its break-even in 18 of 25. SharpLink's m was below 1 on 6 of 6 filed dates. Source: `docs/memo.md`.
 - **SharpLink coverage.** SharpLink is measured only on the four dates its filings state ETH holdings (2026-06-16, 2026-06-28, 2026-06-30, 2026-08-03). Nothing is carried forward between them.
-- **Checks.** 209 pytest cases pass offline. On 2026-11-30 the live done check, `check.py`, passed 28 of 28 checks. One of them fetched the 61 unique filing URLs in `data/actions.csv`, and all 61 returned HTTP 200.
+- **Checks.** The offline pytest suite runs on every PR and push to `main` (the `ci` badge above); the count is not typed here, so it cannot go stale. On 2026-11-30 the live done check, `check.py`, passed 28 of 28 checks. One of them fetched the 61 unique filing URLs in `data/actions.csv`, and all 61 returned HTTP 200.
 
 ## How it works
 
@@ -33,11 +33,11 @@ Figures are for the data in the repository at this commit: filings dated 2026-06
 Prerequisites: Python 3.12 or later, [uv](https://docs.astral.sh/uv/), and Node 24 only to rebuild the balance figure. The tests need no network and no credentials.
 
 ```bash
-uv venv && uv pip install -e '.[dev]'
+uv venv && uv pip install -r requirements-dev.txt
 .venv/bin/python -m pytest -q
 ```
 
-Observed on 2026-10-28: `199 passed`.
+`requirements-dev.txt` pins every dependency CI installs on Linux, direct and transitive. It is compiled from `pyproject.toml`; to change a dependency, edit `pyproject.toml` and run `uv pip compile pyproject.toml --extra dev --python-version 3.12 -o requirements-dev.txt`. A test fails if the file and `pyproject.toml` disagree.
 
 Rebuild the memo and the page data from the committed CSVs (offline):
 
