@@ -296,6 +296,20 @@ def test_verify_published_waits_out_the_cdns_ten_minute_cache():
     assert int(publish.group(1)) * 60 >= (retries - 1) * wait + 10 * 60   # Pages run (<= 10 min) + the retry window
 
 
+def test_refresh_runs_the_slow_checks_only_when_there_is_something_to_publish():
+    yml = (ROOT / '.github' / 'workflows' / 'refresh.yml').read_text()
+    steps = re.split(r'\n {6}- (?=name: |uses: |run: )', yml)
+    at = lambda text: next(i for i, s in enumerate(steps) if text in s)
+    diff = at('id: diff\n')
+    assert at('python -m dat.refresh') < diff
+    for text in ('google-chrome --headless', 'id: tests\n', 'id: check\n'):
+        assert at(text) > diff
+        assert "\n        if: steps.diff.outputs.changed == 'true'\n" in steps[at(text)], text
+    # a run that publishes still needs both to have passed; a skipped step is not a success
+    merge = steps[at('id: merge\n')]
+    assert "steps.tests.outcome == 'success'" in merge and "steps.check.outcome == 'success'" in merge
+
+
 def test_refresh_step_timeouts_fit_inside_the_job_timeout():
     yml = (ROOT / '.github' / 'workflows' / 'refresh.yml').read_text()
     steps = sum(int(m) for m in re.findall(r'^        timeout-minutes: (\d+)', yml, re.M))
