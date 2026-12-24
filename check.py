@@ -8,7 +8,7 @@
      ETH vs the same site at its snapshot date, staleness measured against SharpLink's last filed date (dat.parse_sbet.check).
 4.   Residual test for every in-scope week (dat.engine.residual_test; MSTR from 2026-08-02). SharpLink residuals
      are reported per filed date, not tested (method.md).
-5.   Every unique actions.csv filing_url fetches from EDGAR (dat.edgar client: UA, 0.6s throttle; not cached).
+5.   Every unique actions.csv filing_url fetches from EDGAR (dat.edgar client: UA, 0.2s throttle; not cached).
 Network failures are failures. Writes <data_dir>/check.json {status, run_at, checks: [{name, compared, ok}]}.
 """
 import contextlib, datetime as dt, io, json, os, signal, sys
