@@ -1,25 +1,25 @@
 {
  "status": "pass",
- "run_at": "2026-12-23T01:30:24Z",
+ "run_at": "2026-12-24T01:36:49Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
-   "compared": "rebuilt 126,395.7251 vs API 126,638.5329: -0.192% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $47,340.00 (API latestPrice), MSTR $61.51 (Yahoo)",
+   "compared": "rebuilt 126,040.5372 vs API 126,285.7629: -0.194% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $47,069.00 (API latestPrice), MSTR $61.41 (Yahoo)",
    "ok": true
   },
   {
    "name": "amplification vs API",
-   "compared": "rebuilt 1.4881 vs API 1.4849: +0.214% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $47,340.00 (API latestPrice), MSTR $61.51 (Yahoo)",
+   "compared": "rebuilt 1.4923 vs API 1.4890: +0.220% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $47,069.00 (API latestPrice), MSTR $61.41 (Yahoo)",
    "ok": true
   },
   {
    "name": "BitMine ETH vs strategicethreserve.xyz",
-   "compared": "strategicethreserve.xyz RETIRED, no independent ETH check: https://www.strategicethreserve.xyz/ says it is winding down and lists no BMNR holdings or snapshotDate; rolled ETH after the last site snapshot is not independently checked (stated holdings in the 8-Ks remain the source)",
+   "compared": "NOT COMPARED: strategicethreserve.xyz RETIRED, no independent ETH check: https://www.strategicethreserve.xyz/ says it is winding down and lists no BMNR holdings or snapshotDate; rolled ETH after the last site snapshot is not independently checked (stated holdings in the 8-Ks remain the source)",
    "ok": true
   },
   {
    "name": "SharpLink ETH vs strategicethreserve.xyz",
-   "compared": "strategicethreserve.xyz RETIRED, no independent ETH check: https://www.strategicethreserve.xyz/ says it is winding down and lists no SBET holdings or snapshotDate; stated SharpLink ETH is not independently checked (stated holdings in the 8-Ks remain the source)",
+   "compared": "NOT COMPARED: strategicethreserve.xyz RETIRED, no independent ETH check: https://www.strategicethreserve.xyz/ says it is winding down and lists no SBET holdings or snapshotDate; stated SharpLink ETH is not independently checked (stated holdings in the 8-Ks remain the source)",
    "ok": true
   },
   {
@@ -129,27 +129,27 @@
   },
   {
    "name": "residual SBET 2026-06-28 (report only)",
-   "compared": "residual $+0.0M on observed $+13.5M since 2026-06-16; not tested",
+   "compared": "NOT COMPARED: residual $+0.0M on observed $+13.5M since 2026-06-16; not tested",
    "ok": true
   },
   {
    "name": "residual SBET 2026-06-30 (report only)",
-   "compared": "residual $-0.3M on observed $+0.2M since 2026-06-28; not tested",
+   "compared": "NOT COMPARED: residual $-0.3M on observed $+0.2M since 2026-06-28; not tested",
    "ok": true
   },
   {
    "name": "residual SBET 2026-08-03 (report only)",
-   "compared": "residual $-18.8M on observed $-36.4M since 2026-06-30; not tested",
+   "compared": "NOT COMPARED: residual $-18.8M on observed $-36.4M since 2026-06-30; not tested",
    "ok": true
   },
   {
    "name": "residual SBET 2026-09-30 (report only)",
-   "compared": "residual $-1.1M on observed $-180.3M since 2026-08-03; not tested",
+   "compared": "NOT COMPARED: residual $-1.1M on observed $-180.3M since 2026-08-03; not tested",
    "ok": true
   },
   {
    "name": "residual SBET 2026-11-02 (report only)",
-   "compared": "residual $+0.0M on observed $+141.9M since 2026-09-30; not tested",
+   "compared": "NOT COMPARED: residual $+0.0M on observed $+141.9M since 2026-09-30; not tested",
    "ok": true
   },
   {
