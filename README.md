@@ -6,7 +6,7 @@
 
 <img src="docs/map.svg" width="240" alt="Break-even map of net mNAV m against preferred price q, one mark per firm-week from June to October 2026. Every Strategy and BitMine week sits above the m = q line. SharpLink, which has no preferred, sits at q = 1 with m below 1.">
 
-This project measures every capital action by Strategy (BTC), BitMine (ETH) and SharpLink (ETH) since 2026-06-01 on one ruler: Strategy's own net coins per share definition, applied to all three firms. Python parsers read SEC 8-K and 10-Q filings into a ledger where each row links to its filing. A numpy engine gives each action's per-share effect at disclosed prices and the price at which that effect changes sign. The output is a static page, a one-page memo, and the CSVs behind them.
+This project measures every capital action by Strategy (BTC), BitMine (ETH) and SharpLink (ETH) since 2026-06-01 on one ruler: Strategy's own net coins per share definition, applied to all three firms. Python parsers read SEC 8-K and 10-Q filings into a ledger where each row links to its filing. A standard-library engine gives each action's per-share effect at disclosed prices and the price at which that effect changes sign. The output is a static page, a one-page memo, and the CSVs behind them.
 
 ## Results
 
