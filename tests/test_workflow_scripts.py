@@ -151,6 +151,15 @@ def test_refresh_closes_the_hold_alert_only_when_no_firm_is_held():
     assert '[ "${{ steps.refresh.outputs.code }}" != 0 ] || .github/scripts/resolve_issue.sh "Firm held back"' in text
 
 
+def test_pages_runs_only_when_a_deploy_is_possible_and_the_page_could_change():
+    yml = (ROOT / '.github' / 'workflows' / 'pages.yml').read_text()
+    assert "    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'\n" in yml
+    paths = re.search(r'^    paths: \[(.*)\]$', yml, re.M).group(1)
+    for needed in ("'site/**'", "'dat/**'", "'data/**'", 'pyproject.toml', 'requirements-dev.txt', '.github/workflows/pages.yml'):
+        assert needed in paths, needed
+    assert '["status"] == "pass"' in yml   # the gate itself stays
+
+
 # supersede_prs.sh: one open refresh PR at a time
 
 def test_supersede_closes_only_the_bots_older_refresh_prs(tmp_path):
