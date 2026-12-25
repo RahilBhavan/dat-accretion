@@ -14,7 +14,7 @@
 :root {
   /* Chart grays are at least 3:1 against --bg and keep their order: --gray2 lightest, then --neutral, --gray1, --ink2. */
   --bg: #fbfbf9; --fg: #15171b; --muted: #5d6470; --rule: #dcdfe3; --grid: #eceef1; --axis: #8a919c; --link: #1f5bbf;
-  --accent: #1f6fd1; --ink2: #3b4250; --gray1: #707884; --gray2: #8b919c; --neutral: #7d8693; --wash: #eff1f3;
+  --accent: #1f6fd1; --ink2: #3b4250; --gray1: #707884; --gray2: #8b919c; --neutral: #7d8693;
   --band: #d0dff1;
   --f1: #2a78d6; --f2: #eb6834; --f3: #4a3aa7;
   --serif: "Source Serif 4", "Serif Fallback G", "Serif Fallback T", Georgia, serif;
@@ -29,7 +29,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0f1216; --fg: #eef1f4; --muted: #a3acb8; --rule: #2b323c; --grid: #20262e; --axis: #67717e; --link: #8eb4ff;
-    --accent: #5c9ef0; --ink2: #c9d0d9; --gray1: #7b8592; --gray2: #5b6470; --neutral: #9aa3ae; --wash: #171b21;
+    --accent: #5c9ef0; --ink2: #c9d0d9; --gray1: #7b8592; --gray2: #5b6470; --neutral: #9aa3ae;
     --band: #1d2b3c;
     --f1: #2f73cc; --f2: #d95926; --f3: #9f73ff;
     color-scheme: dark;
@@ -37,7 +37,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #0f1216; --fg: #eef1f4; --muted: #a3acb8; --rule: #2b323c; --grid: #20262e; --axis: #67717e; --link: #8eb4ff;
-  --accent: #5c9ef0; --ink2: #c9d0d9; --gray1: #7b8592; --gray2: #5b6470; --neutral: #9aa3ae; --wash: #171b21;
+  --accent: #5c9ef0; --ink2: #c9d0d9; --gray1: #7b8592; --gray2: #5b6470; --neutral: #9aa3ae;
   --band: #1d2b3c;
   --f1: #2f73cc; --f2: #d95926; --f3: #9f73ff;
   color-scheme: dark;
@@ -60,7 +60,6 @@ h2 { font-size: var(--fs-h2); margin: 0 0 10px; }
 h3 { font-size: var(--fs-h3); }
 p { margin-bottom: 14px; text-wrap: pretty; }
 b, strong { font-weight: 650; }
-.nw { white-space: nowrap; }
 .num-m { font-family: var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .tk { font: 500 var(--fs-small) var(--mono); letter-spacing: .02em; color: var(--muted); vertical-align: .08em; margin-left: 4px; }
 .muted { color: var(--muted); font-size: var(--fs-small); }
@@ -107,8 +106,6 @@ section { border-top: 1px solid var(--rule); padding-block: clamp(44px, 5vw, 72p
 .eyebrow { margin: 0 0 18px; font: 500 var(--fs-label) var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .hero h1 { font-size: clamp(34px, 3.6vw, 48px); line-height: 1.04; letter-spacing: -.022em; margin-bottom: 22px; max-width: 26ch; font-weight: 640; }
 .dek { font-size: var(--fs-lead); line-height: 1.5; margin-bottom: 20px; max-width: 32em; }
-.dek strong, .dek .fig { font: 600 var(--fs-body) var(--mono); letter-spacing: -.02em; white-space: nowrap; }
-.dek .fig { font-weight: 400; }
 /* Meta and notes: the serif at the small size; figures inside them in the monospace (M25). */
 .meta { font: var(--fs-small)/1.6 var(--serif); color: var(--muted); max-width: 46em; margin: 0; }
 .meta a { color: inherit; }
@@ -180,7 +177,6 @@ table.plain-num tr.hl td:first-child { box-shadow: inset 3px 0 0 var(--accent); 
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart text { fill: var(--muted); font: var(--fs-label) var(--mono); font-variant-numeric: tabular-nums; }
 .chart text.label { fill: var(--fg); font-weight: 600; }
-.chart text.adds { fill: var(--ink2); }
 .chart .band { fill: var(--band); pointer-events: none; }
 .chart .axis { stroke: var(--axis); stroke-width: 1; }
 .chart .tick { stroke: var(--axis); stroke-width: 1; }

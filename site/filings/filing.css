@@ -50,7 +50,6 @@ table.data th { font: 500 var(--fs-label)/1.35 var(--mono); color: var(--muted);
   padding: 6px 10px 6px 0; border-bottom: 1px solid var(--axis); }
 table.data td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
 table.data .n { text-align: right; white-space: nowrap; }
-table.data th.n { text-align: right; }
 table.data tr.sub td { font: italic var(--fs-label)/1.4 var(--serif); color: var(--muted); padding-top: 0; }
 table.data tr:has(+ tr.sub) td { border-bottom: 0; padding-bottom: 2px; }
 table.layout { font-size: var(--fs-small); }
@@ -103,8 +102,7 @@ table.data tr.nil td { color: var(--gray2); }
 .ruler-fig .ink { stroke: var(--ink2); fill: var(--ink2); }
 .ruler-fig .g { stroke: var(--gray2); fill: var(--gray2); }
 .ruler-fig path.acc, .ruler-fig path.ink, .ruler-fig path.g { fill: none; }
-.ruler-fig .zero { stroke: var(--axis); stroke-width: 1; }
-.ruler-fig .frame { stroke: var(--axis); stroke-width: 1; }
+.ruler-fig .zero, .ruler-fig .frame { stroke: var(--axis); stroke-width: 1; }
 .ruler-fig text { font: 11px var(--mono); fill: var(--muted); }
 .ruler-fig text.lbl { font-size: 12px; fill: var(--ink2); }
 .ruler-fig text.lbl.g { fill: var(--muted); }

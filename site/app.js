@@ -21,7 +21,6 @@ const CAT = {
 const GROUP = { common: ['Common', '--ink2'], pref: ['Preferred', '--accent'], coins: ['Coin trades', '--gray1'],
   carry: ['Carry (dividends, interest, staking)', '--gray2'], residual: ['Residual', '--neutral'] };
 const EST = 'Estimated issuance (BitMine)';
-const RESID_FILL = id => 'url(#' + id + ')';
 // Hatches, one direction each everywhere (bars, legend, tooltip swatch, totals strip): residual "\", estimated issuance "/".
 // In SVG's y-down space, rotate(45) turns the pattern's vertical line into "/" and rotate(-45) into "\".
 function hatchPattern(id, color, angle) {
@@ -216,8 +215,13 @@ function dek() {
 
 // Break-even table: nine numbers, so a table (Tufte: tables beat graphics for small data), with a sparkline per row on
 // the shared percent-of-break-even ruler.
-// Percent of break-even. Within 2 points of 100, one decimal, so rounding never hides which side of the line a close is on.
-const pct = r => (Math.abs(r - 100) < 2 ? r.toFixed(1) : r.toFixed(0)) + '%';
+// Percent of break-even. Within 2 points of 100, one decimal, or as many as it takes, so rounding never hides which side of
+// the line a close is on.
+const pct = r => {
+  let d = Math.abs(r - 100) < 2 ? 1 : 0;
+  while (d && d < 6 && r !== 100 && +r.toFixed(d) === 100) d++;
+  return r.toFixed(d) + '%';
+};
 
 function headline() {
   asof();
@@ -520,8 +524,10 @@ function drawMap() {
 // The h2 says what the map shows; the standfirst under it carries the latest m and q (M18).
 function mapTitle() {
   const h = Object.fromEntries(DATA.headline.map(x => [x.firm, x])), a = h.MSTR, b = h.BMNR;
-  document.getElementById('map-standfirst').textContent = 'Week ending ' + nice_date(a.week_end) + ': Strategy at m ' + a.m.toFixed(3) + ', q ' + a.q.toFixed(3)
-    + '; BitMine at m ' + b.m.toFixed(3) + ', q ' + b.q.toFixed(3) + '. Select a mark to open its filing.';
+  const own = x => a.week_end === b.week_end ? '' : ' (week ending ' + nice_date(x.week_end) + ')';  // one firm held back
+  document.getElementById('map-standfirst').textContent = (own(a) ? '' : 'Week ending ' + nice_date(a.week_end) + ': ')
+    + 'Strategy at m ' + a.m.toFixed(3) + ', q ' + a.q.toFixed(3) + own(a)
+    + '; BitMine at m ' + b.m.toFixed(3) + ', q ' + b.q.toFixed(3) + own(b) + '. Select a mark to open its filing.';
 }
 
 function mapLegend() {
@@ -628,7 +634,7 @@ function drawBars(firm) {
     st.forEach(d => {
       const v = d[3] * k, a = v > 0 ? up : dn, b = a + v;
       if (v > 0) up = b; else dn = b;
-      const fill = d[0] === 'residual' ? RESID_FILL(resid) : d[4] ? 'url(#' + hatch + ')' : 'var(' + d[2] + ')';
+      const fill = d[0] === 'residual' ? 'url(#' + resid + ')' : d[4] ? 'url(#' + hatch + ')' : 'var(' + d[2] + ')';
       s += '<path class="seg' + (bw < 8 ? ' thin' : '') + '" data-cat="' + d[0] + '" d="' + segPath(x, Y(a), Y(b), bw) + '" style="fill:' + fill + '"/>';
       if (!big || Math.abs(v) > Math.abs(big.v)) big = { v, label: d[1], x, w: bw, y: v < 0 ? Math.max(Y(a), Y(b)) - 4 : Math.min(Y(a), Y(b)) + 12, week: w.week_end };
     });
@@ -717,14 +723,14 @@ function table() {
   document.getElementById('week-table').innerHTML = h + '</tbody>';
 }
 
-// ---- 4b. BitMine gross ETH per 1,000 basic shares: the weekly estimate dashed, the filed 10-Q counts as open marks ----
+// ---- 4b. BitMine gross ETH per 1,000 basic shares: the weekly estimate dashed, the filed counts as open marks ----
 // The releases state ETH held but no share count, so the line rests on dat-accretion's estimated count. The filed counts
-// (5/31 on the same date as a release; 7/09 between two releases, so a range) are the check, in the accent.
+// (5/31 on the same date as a release; the others between two releases, so a range) are the check, in the accent.
 const f4 = x => x.toFixed(2);
 function ethRows(r) {
   const E = DATA.eth_per_share, f = E.filed.find(x => x.eth_weeks.includes(r.week_end));
   return '<div class="row"><span>ETH held</span><span>' + r.eth.toLocaleString('en-US') + '</span></div>'
-    + '<div class="row"><span>Basic shares (' + (r.estimated ? 'estimated' : 'set to 10-Q') + ')</span><span>' + r.basic.toLocaleString('en-US') + '</span></div>'
+    + '<div class="row"><span>Basic shares (' + (r.estimated ? 'estimated' : 'set to filed count') + ')</span><span>' + r.basic.toLocaleString('en-US') + '</span></div>'
     + '<div class="row on"><span>ETH per 1,000 shares</span><span>' + r.per_1000.toFixed(4) + '</span></div>'
     + (f ? '<div class="row"><span>Filed ' + esc(f.what) + ', ' + short_date(f.date) + '</span><span>' + f.shares.toLocaleString('en-US') + '</span></div>' : '');
 }
@@ -741,7 +747,7 @@ function drawEth() {
   const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
   const X = t => M.l + (t - t0) / (t1 - t0 || 1) * (W - M.l - M.r), Y = v => M.t + (hi - v) / (hi - lo) * (H - M.t - M.b);
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="BitMine: ETH held per 1,000 basic shares by week, on an estimated share count, '
-    + 'with filed 10-Q counts marked. Left and Right arrow keys move between weeks; each opens its filing.">';
+    + 'with filed 10-Q and 10-K counts marked. Left and Right arrow keys move between weeks; each opens its filing.">';
   // Range frame on y: the line spans the domain, labeled at every 0.1. The axis does not start at zero (no bars here).
   s += '<line class="axis" x1="' + (M.l - 8) + '" x2="' + (M.l - 8) + '" y1="' + Y(hi) + '" y2="' + Y(lo) + '"/>';
   for (let k = Math.round(lo * 10); k <= Math.round(hi * 10); k++) { const v = k / 10; s += '<text x="' + (M.l - 12) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v.toFixed(1) + '</text>'; }
@@ -765,7 +771,8 @@ function drawEth() {
   // No filed count after the last one: say so in the empty span, under the line.
   const last = E.filed[E.filed.length - 1], xl = X(Date.parse(last.date));
   s += '<line class="tick" x1="' + xl + '" x2="' + xl + '" y1="' + (H - M.b - 6) + '" y2="' + (H - M.b) + '"/>';
-  s += '<text x="' + (xl + 6) + '" y="' + (H - M.b - 8) + '">No filed ' + (narrow ? '' : 'share ') + 'count after ' + short_date(last.date) + '</text>';
+  const side = W - xl > 200 ? 'x="' + (xl + 6) + '"' : 'x="' + (xl - 6) + '" text-anchor="end"';  // left of the tick when the right has no room
+  s += '<text ' + side + ' y="' + (H - M.b - 8) + '">' + (narrow ? 'None filed' : 'No filed share count') + ' after ' + short_date(last.date) + '</text>';
   s += '<path class="est" d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(p.t).toFixed(1) + ',' + Y(p.r.per_1000).toFixed(1)).join('') + '"/>';
   s += pts.map(p => '<circle class="wk" cx="' + X(p.t).toFixed(1) + '" cy="' + Y(p.r.per_1000).toFixed(1) + '" r="1.8"/>').join('');
   // Filed counts: an open dot where a release and a 10-Q share a date, an open range where the count falls between two releases.
@@ -773,9 +780,10 @@ function drawEth() {
     const x = X(Date.parse(f.date)), ys = f.per_1000.map(Y);
     if (ys.length === 1) s += '<circle class="filed" cx="' + x + '" cy="' + ys[0] + '" r="5"/>';
     else s += '<path class="filed" d="M' + (x - 4) + ',' + ys[0] + 'h8M' + x + ',' + ys[0] + 'V' + ys[1] + 'M' + (x - 4) + ',' + ys[1] + 'h8"/>';
-    // The line rises left to right through both marks, so the space below and to the right of each is clear.
+    // The clear space to a mark's right is below it where the line has been rising, above it where the line has been falling.
     const txt = f.per_1000.map(f4).join(' to ') + (narrow ? '' : ', ' + f.what), one = ys.length === 1;
-    s += '<text class="filed-l" x="' + (x + (one ? 9 : 7)) + '" y="' + (one ? ys[0] + 4 : Math.max(...ys) + 16) + '">' + esc(txt) + '</text>';
+    const k = pts.findIndex(p => p.t >= Date.parse(f.date)), falling = k > 1 && pts[k - 2].r.per_1000 > pts[k].r.per_1000;
+    s += '<text class="filed-l" x="' + (x + (one ? 9 : 7)) + '" y="' + (one ? ys[0] + 4 : falling ? Math.min(...ys) - 10 : Math.max(...ys) + 16) + '">' + esc(txt) + '</text>';
   }
   const l = pts[pts.length - 1];
   s += '<circle class="pt" cx="' + X(l.t) + '" cy="' + Y(l.r.per_1000) + '" r="3"/>';
@@ -790,22 +798,23 @@ function drawEth() {
 function ethText() {
   const E = DATA.eth_per_share, a = E.weeks[0], z = E.weeks[E.weeks.length - 1], c = E.check;
   document.getElementById('eth-standfirst').textContent = f4(a.per_1000) + ' on ' + nice_date(a.week_end) + ' and ' + f4(z.per_1000) + ' in the week ending '
-    + nice_date(z.week_end) + ', on an estimated share count; the filed 10-Q counts are the check.';
+    + nice_date(z.week_end) + ', on an estimated share count; the filed 10-Q and 10-K counts are the check.';
   document.getElementById('eth-legend').innerHTML =
     '<span>' + swatch('<line x1="1" y1="7" x2="13" y2="7" style="stroke:var(--fg);stroke-width:1.75;stroke-dasharray:4 2"/>') + 'Weekly, on the estimated share count</span>'
     + '<span>' + swatch('<circle cx="7" cy="7" r="4.5" style="fill:var(--bg);stroke:var(--accent);stroke-width:1.75"/>') + 'Filed 10-Q count, same date as a release</span>'
     + '<span>' + swatch('<path d="M4,2h6M7,2V12M4,12h6" style="fill:none;stroke:var(--accent);stroke-width:1.75"/>') + 'Filed count between two releases</span>';
-  const tenq = E.filed[0].share_url, n = E.weeks.length;
+  const first = E.filed[0].share_url, later = E.filed[E.filed.length - 1].share_url, n = E.weeks.length;
   document.getElementById('src-eth').innerHTML = 'Last: ' + z.per_1000.toFixed(4) + ' (' + z.eth.toLocaleString('en-US') + ' ETH ÷ '
     + z.basic.toLocaleString('en-US') + ' estimated basic shares). ' + n + ' BitMine releases; share counts from the '
-    + '<a href="' + esc(tenq) + '" target="_blank" rel="noopener">10-Q for the quarter ended May 31</a>. Unscaled error at '
+    + '<a href="' + esc(first) + '" target="_blank" rel="noopener">10-Q for the quarter ended May 31</a> and the '
+    + '<a href="' + esc(later) + '" target="_blank" rel="noopener">10-K for the year ended August 31</a>. Unscaled error at '
     + short_date(c.to) + ': ' + (c.error < 0 ? MINUS : '+') + Math.abs(c.error_pct).toFixed(2) + '%.';
   document.getElementById('eth-note').textContent = E.note;
   document.getElementById('eth-edgar').href = E.edgar_url;
   const filedOn = w => E.filed.find(f => f.eth_weeks.includes(w));
   document.getElementById('eth-table').innerHTML = '<thead><tr><th>week ending</th><th>ETH held</th><th>basic shares</th><th>count</th><th>ETH per 1,000</th><th>filed check</th><th>filing</th></tr></thead><tbody>'
     + E.weeks.map(r => { const f = filedOn(r.week_end);
-      return '<tr><td>' + r.week_end + '</td><td>' + r.eth.toLocaleString('en-US') + '</td><td>' + r.basic.toLocaleString('en-US') + '</td><td>' + (r.estimated ? 'estimated' : 'set to 10-Q')
+      return '<tr><td>' + r.week_end + '</td><td>' + r.eth.toLocaleString('en-US') + '</td><td>' + r.basic.toLocaleString('en-US') + '</td><td>' + (r.estimated ? 'estimated' : 'set to filed count')
         + '</td><td>' + r.per_1000.toFixed(4) + '</td><td>' + (f ? esc(f.what) + ' ' + f.date + ': ' + f.shares.toLocaleString('en-US') : '') + '</td><td><a href="' + esc(r.filing_url)
         + '" target="_blank" rel="noopener">' + esc(fileName(r.filing_url)) + '</a></td></tr>'; }).join('') + '</tbody>';
 }
@@ -894,7 +903,7 @@ function segControls() {
 
 // ---- section links: the current section is marked in the top links and the phone tab bar ----
 function sectionNav() {
-  const links = [...document.querySelectorAll('[data-sec]')], ids = [...new Set(links.map(a => a.dataset.sec))];
+  const links = [...document.querySelectorAll('[data-sec]')];
   // The tab bar's "Map" stands for everything from the map down.
   const group = id => ['bars-section', 'eth-section', 'method', 'built', 'downloads'].includes(id) ? 'map-section' : id;
   const secs = [...document.querySelectorAll('main > section')];
@@ -910,7 +919,6 @@ function sectionNav() {
   let raf = 0;
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; mark(); }); }, { passive: true });
   mark();
-  return ids;
 }
 
 // Panels hidden by the phone's firm switch have no width: skip them, and draw them when selected.
@@ -925,8 +933,8 @@ function draw() {
 function theme() {
   const btn = document.getElementById('theme'), root = document.documentElement;
   const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  const saved = localStorage.getItem('theme');
-  if (saved) root.dataset.theme = saved;
+  // Storage can be blocked (browser settings): the theme then follows the system and lasts for the visit.
+  try { const saved = localStorage.getItem('theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
   const label = () => {
     root.classList.toggle('is-dark', dark());
     btn.setAttribute('aria-label', dark() ? 'Switch to light theme' : 'Switch to dark theme');
@@ -936,7 +944,7 @@ function theme() {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
   btn.addEventListener('click', () => {
     root.dataset.theme = dark() ? 'light' : 'dark';
-    localStorage.setItem('theme', root.dataset.theme);
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
     label();
   });
 }
@@ -955,9 +963,8 @@ fetch('data.json').then(r => r.json()).then(d => {
   method();
   built();
   sheetUi();
-  segControls();
+  segControls();  // also makes the first draw
   sectionNav();
-  draw();
   // The page was empty when the browser looked for the hash target; go there now that it has content.
   if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   let lastW = innerWidth;

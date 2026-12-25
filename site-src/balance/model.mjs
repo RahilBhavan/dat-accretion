@@ -11,7 +11,6 @@ export const RANGES = {
 export const RAISE = 120;
 export const TILT_MAX = 12;
 export const TILT_SCALE = 0.25;
-export const DISC = 0.1;
 
 const MINUS = "−";
 
@@ -59,9 +58,6 @@ export function balance(m, price) {
   const gap = (Math.round(m * 1e6) - Math.round(q * 1e6)) / 1e6;
   const tilt = TILT_MAX * Math.tanh(gap / TILT_SCALE);
   return {
-    m,
-    price,
-    q,
     breakEven,
     fromCommon,
     fromPreferred,
@@ -77,10 +73,8 @@ export function balance(m, price) {
       sale: shown.a,
       retirement: shown.b,
       total: shown.total,
-      word,
       m: m.toFixed(3),
       price: money2(price),
-      q: q.toFixed(3),
     },
   };
 }
