@@ -366,10 +366,13 @@ function colKeys(el) {
   };
 }
 
+// A box can be a few pixels wide for a moment during layout; under 160 the plot area would be negative.
+const chartWidth = (el, fallback) => Math.max(el.clientWidth || fallback, 160);
+
 function drawPref(firm) {
   const el = document.getElementById('pref-' + firm), sbet = firm === 'SBET', h = DATA.headline.find(x => x.firm === firm);
   const pts = ratioPts(firm);
-  const W = el.clientWidth || 360, H = 200, M = { l: 40, r: 10, t: 22, b: 26 };
+  const W = chartWidth(el, 360), H = 200, M = { l: 40, r: 10, t: 22, b: 26 };
   const X = t => M.l + (t - RULER.t0) / (RULER.t1 - RULER.t0 || 1) * (W - M.l - M.r), Y = v => M.t + (RULER.hi - v) / (RULER.hi - RULER.lo) * (H - M.t - M.b);
   const label = sbet ? '1 ÷ m' : h.pref + ' close ÷ break-even';
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="' + esc(FIRM[firm].name + ': ' + label + ' by '
@@ -431,7 +434,7 @@ function mapPoints() {
 function drawMap() {
   const el = document.getElementById('map');
   const pts = mapPoints();
-  const W = el.clientWidth || 640, M = { l: 48, r: 14, t: 12, b: 40 };
+  const W = chartWidth(el, 640), M = { l: 48, r: 14, t: 12, b: 40 };
   const H = W - M.l - M.r + M.t + M.b;  // a square plot: one range on both axes makes m = q a true 45° line (M7)
   const vals = pts.flatMap(w => [w.m, w.qx]);
   // One domain for both axes so m = q is a true diagonal: [min − 0.05, max + 0.05] rounded out to 0.05.
@@ -592,7 +595,7 @@ function weekTip(w, on) {
 function drawBars(firm) {
   const el = document.getElementById('bars-' + firm);
   const weeks = DATA.weeks.filter(w => w.firm === firm && w.value);
-  const W = el.clientWidth || 640, H = W < 500 ? 220 : 250, M = { l: 52, r: 8, t: 16, b: 28 };
+  const W = chartWidth(el, 640), H = W < 500 ? 220 : 250, M = { l: 52, r: 8, t: 16, b: 28 };
   const { lo, hi, ticks, t0, t1 } = BARS;
   const Y = v => M.t + (hi - v) / (hi - lo) * (H - M.t - M.b);
   // Bars sit on the real time axis, shared by the three firms (M24): a full week is 62% of seven days wide; rows a few
@@ -741,7 +744,7 @@ function ethUrls(r) {
 
 function drawEth() {
   const el = document.getElementById('eth'), E = DATA.eth_per_share, pts = E.weeks.map(r => ({ r, t: Date.parse(r.week_end) }));
-  const W = el.clientWidth || 640, narrow = W < 500, H = narrow ? 240 : 280, M = { l: 44, r: narrow ? 40 : 56, t: 34, b: 28 };
+  const W = chartWidth(el, 640), narrow = W < 500, H = narrow ? 240 : 280, M = { l: 44, r: narrow ? 40 : 56, t: 34, b: 28 };
   const vals = pts.map(p => p.r.per_1000).concat(...E.filed.map(f => f.per_1000));
   const lo = Math.floor((Math.min(...vals) - 0.02) * 10) / 10, hi = Math.ceil((Math.max(...vals) + 0.02) * 10) / 10;
   const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
