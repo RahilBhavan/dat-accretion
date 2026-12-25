@@ -46,6 +46,12 @@ Rebuild the memo and the page data from the committed CSVs (offline):
 node site-src/balance/build.mjs      # site/balance.js
 ```
 
+Share card (only after changing `site-src/og/og.html`):
+
+```bash
+chromium --headless --hide-scrollbars --allow-file-access-from-files --window-size=1200,630 --screenshot=site/og.png site-src/og/og.html
+```
+
 These commands need the network:
 
 ```bash
@@ -64,7 +70,7 @@ GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `mai
 - `data/`: the committed CSVs (actions, stated, balances, weekly, prices, attribution, staking).
 - `docs/`: memo, methodology, decisions, build notes and a course.
 - `site/`: the static page, self-hosted fonts and restyled filing copies.
-- `site-src/`: Node source for the balance figure in the mechanism section.
+- `site-src/`: Node source for the balance figure, and the share card's HTML.
 - `tests/`: pytest suite, offline.
 - `check.py`: the live done check.
 - `.claude/rules/`: the method, data and framing rules the code follows.

@@ -2,7 +2,7 @@
 
 Each figure stands in for a `widget` block that GitHub shows as plain text. Graphics follow framing.md (Tufte):
 bars from zero on one scale per figure, one accent for the lesson's subject, grays for context, labels on the data,
-toy numbers labeled as an illustration. Colors are the site's tokens (site/style.css), so the course matches the page.
+toy numbers labeled as an illustration. Colors are the page's tokens from before the Proofline redesign (M46); the course keeps them.
 """
 import html, math, os, sys
 from dat.balances import read

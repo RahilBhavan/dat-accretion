@@ -1,27 +1,39 @@
 <!doctype html>
+<!-- design-owner: rahil-design because this is Rahil's public research page (Proofline: ink, citrus, paper) -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbfbf9">
-<title>Net coins per share: Strategy, BitMine and SharpLink</title>
-<meta name="description" content="Every capital action by Strategy, BitMine and SharpLink since 2026-06-01, measured in net coins per share, and the preferred price where each rotation stops adding.">
-<link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261016b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315171b'/%3E%3Cpath d='M8 7v17h17' fill='none' stroke='%23fbfbf9' stroke-width='2'/%3E%3Cpath d='M8 24L24 8' stroke='%235c9ef0' stroke-width='2.4'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F4F5EF"><!-- design-lint: allow Proofline paper colour -->
+<title>What each week's filings did to coins per share: Strategy, BitMine, SharpLink</title>
+<meta name="description" content="Every stock sale, buyback and coin purchase by Strategy, BitMine and SharpLink since June 2026, measured by its effect on net coins per share and linked to its SEC filing.">
+<link rel="canonical" href="https://rahilbhavan.github.io/dat-accretion/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rahilbhavan.github.io/dat-accretion/">
+<meta property="og:title" content="What each week's filings did to coins per share">
+<meta property="og:description" content="Strategy, BitMine and SharpLink since June 2026: every filed trade, its effect on net coins per share, and its SEC filing.">
+<meta property="og:image" content="https://rahilbhavan.github.io/dat-accretion/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What each week's filings did to coins per share. Strategy, BitMine and SharpLink, from SEC filings.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261225a"><!-- design-lint: allow static site stylesheet -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-bar">
   <div class="site-bar-inner">
     <a class="brand" href="#top" aria-label="DAT Accretion, back to top">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path class="frame" d="M8 7v17h17"/><path class="diag" d="M8 24L24 8"/></svg>
-      <span>DAT <strong>Accretion</strong></span>
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path class="frame" d="M8 7v17h17"/><path class="diag" d="M8 24L24 8"/></svg>
+      <span>DAT Accretion</span>
     </a>
     <nav class="top-nav" aria-label="Sections">
-      <a href="#top" data-sec="top">Break-even</a><a href="#why" data-sec="why">Why it adds</a><a href="#pref-section" data-sec="pref-section">By week</a><a href="#map-section" data-sec="map-section">Map</a><a href="#bars-section" data-sec="bars-section">Attribution</a><a href="#eth-section" data-sec="eth-section">ETH per share</a><a href="#method" data-sec="method">Method</a>
+      <a href="#week" data-sec="week">Week</a><a href="#history" data-sec="history">History</a><a href="#try" data-sec="try">Try it</a><a href="#method" data-sec="method">Method</a>
     </nav>
     <button type="button" id="theme" class="icon-btn" aria-label="Switch to dark theme">
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
@@ -33,197 +45,190 @@
 <main id="main">
 <section id="top" class="hero" aria-labelledby="title">
   <div class="hero-text">
-    <p class="eyebrow">Rebuilt weekly from SEC filings</p>
-    <h1 id="title">The preferred stock price where each rotation stops adding coins per share</h1>
-    <p class="dek" id="dek">Loading the latest filed week.</p>
-    <p class="meta" id="asof"></p>
+    <h1 id="title">What each week's filings did to coins per share</h1>
+    <p class="dek">Strategy, BitMine and SharpLink sell stock, buy it back, and hold bitcoin or ether. This page measures every filed trade by how much it changed the net coins behind one common share.</p>
+    <p class="meta" id="asof">Loading the latest filed week.</p>
   </div>
-  <div class="hero-ledger" id="headline-text" aria-live="polite"><div class="ledger"><div class="ledger-head" aria-hidden="true"><span>&nbsp;</span></div><article class="lr ph" aria-hidden="true"><div class="lr-name"><h3 class="lr-firm">&nbsp;</h3><p class="lr-when">&nbsp;</p></div><p class="lr-fig"><span class="lbl">&nbsp;</span>&nbsp;</p><p class="lr-fig"><span class="lbl">&nbsp;</span>&nbsp;</p><p class="lr-fig"><span class="lbl">&nbsp;</span>&nbsp;</p><p class="lr-cond"><span>&nbsp;</span><svg class="spark" width="156" height="32" aria-hidden="true"></svg></p></article><article class="lr ph" aria-hidden="true"><div class="lr-name"><h3 class="lr-firm">&nbsp;</h3><p class="lr-when">&nbsp;</p></div><p class="lr-fig"><span class="lbl">&nbsp;</span>&nbsp;</p><p class="lr-fig"><span class="lbl">&nbsp;</span>&nbsp;</p><p class="lr-fig"><span class="lbl">&nbsp;</span>&nbsp;</p><p class="lr-cond"><span>&nbsp;</span><svg class="spark" width="156" height="32" aria-hidden="true"></svg></p></article><article class="lr ph" aria-hidden="true"><div class="lr-name"><h3 class="lr-firm">&nbsp;</h3><p class="lr-when">&nbsp;</p></div><p class="lr-fig"><span class="lbl">&nbsp;</span>&nbsp;</p><p class="lr-fig"><span class="lbl">&nbsp;</span>&nbsp;</p><p class="lr-fig"><span class="lbl">&nbsp;</span>&nbsp;</p><p class="lr-cond"><span>&nbsp;</span><svg class="spark" width="156" height="32" aria-hidden="true"></svg></p></article></div><p class="caption">&nbsp;<br>&nbsp;<br>&nbsp;</p></div>
+  <div class="overview" id="overview" aria-label="Latest filed week for each firm"></div>
 </section>
 
-<section id="why" aria-labelledby="why-title">
-  <header class="section-heading">
-    <p class="kicker">1 · Why it adds</p>
-    <h2 id="why-title">Why retiring preferred below its $100 notional adds coins per share</h2>
-    <p class="standfirst">The intuition first, with toy numbers labeled as an illustration; then Strategy's filed trade.</p>
-  </header>
-  <div id="example"></div>
-</section>
-
-<section id="pref-section" aria-labelledby="pref-title">
-  <header class="section-heading">
-    <p class="kicker">2 · By week</p>
-    <h2 id="pref-title">How has the distance to break-even changed?</h2>
-    <p class="standfirst">One shared percentage scale. For the preferred stocks, 100% means the close equals break-even. SharpLink shows 1 ÷ net mNAV because it has no preferred.</p>
-  </header>
-  <p class="counts" id="counts"></p>
-  <div class="seg-control" role="tablist" aria-label="Firm" data-for="multiples">
-    <button role="tab" type="button" id="tab-pref-MSTR" aria-controls="panel-pref-MSTR" data-firm="MSTR" aria-selected="true">Strategy</button><button role="tab" type="button" id="tab-pref-BMNR" aria-controls="panel-pref-BMNR" data-firm="BMNR" aria-selected="false">BitMine</button><button role="tab" type="button" id="tab-pref-SBET" aria-controls="panel-pref-SBET" data-firm="SBET" aria-selected="false">SharpLink</button>
-  </div>
-  <div class="multiples" id="multiples">
-    <div class="chart-panel firm-panel" role="tabpanel" data-firm="MSTR" id="panel-pref-MSTR" aria-labelledby="tab-pref-MSTR"><h3 class="firm-heading">Strategy <span class="tk">STRC</span></h3><p class="chart-reading" id="reading-MSTR"></p><div class="chart-wrap"><div id="pref-MSTR" class="chart"></div><div class="tip" role="status" hidden></div></div><p class="source" id="src-MSTR"></p></div>
-    <div class="chart-panel firm-panel" role="tabpanel" data-firm="BMNR" id="panel-pref-BMNR" aria-labelledby="tab-pref-BMNR"><h3 class="firm-heading">BitMine <span class="tk">BMNP</span></h3><p class="chart-reading" id="reading-BMNR"></p><div class="chart-wrap"><div id="pref-BMNR" class="chart"></div><div class="tip" role="status" hidden></div></div><p class="source" id="src-BMNR"></p></div>
-    <div class="chart-panel firm-panel" role="tabpanel" data-firm="SBET" id="panel-pref-SBET" aria-labelledby="tab-pref-SBET"><h3 class="firm-heading">SharpLink <span class="tk">1 ÷ m</span> <span class="firm-note">filed dates only</span></h3><p class="chart-reading" id="reading-SBET"></p><div class="chart-wrap"><div id="pref-SBET" class="chart"></div><div class="tip" role="status" hidden></div></div><p class="source" id="src-SBET"></p></div>
-  </div>
-  <p class="explain after">Each panel divides the preferred close by break-even ($100 × net mNAV). The scale and dates are the same in all three panels. Strategy's rotation adds below the line; BitMine's adds above it; the shaded side is where each adds. SharpLink has no preferred, so its panel shows 1 ÷ m, and buying back adds above the line (m below 1). Dollar closes are in each point's details.</p>
-  <p class="dl">Data: <a href="data/attribution.csv">attribution.csv</a> · <a href="data/actions.csv">actions.csv</a> · <a href="data/balances.csv">balances.csv</a></p>
-</section>
-
-<div class="divider" role="separator"><span>Detail for analysts</span></div>
-
-<section id="map-section" aria-labelledby="map-title">
-  <header class="section-heading">
-    <p class="kicker">3 · Map</p>
-    <h2 id="map-title">Where do the filed observations sit against break-even?</h2>
-    <p class="standfirst" id="map-standfirst">One mark per firm and reporting week. Select a mark to open its filing.</p>
-  </header>
-  <div class="map-grid">
-    <div class="map-plot chart-panel"><div class="chart-wrap"><div id="map" class="chart"></div><div class="tip" role="status" hidden></div></div></div>
-    <div class="map-side">
-      <div class="legend legend-col" id="map-legend"></div>
-      <p class="explain">x is q, y is m: one mark per firm-week (SharpLink: per filed holdings date, at q = 1). Both axes share one range, so the diagonal m = q is a true 45° line; Strategy's rotation adds above it and BitMine's below it. Each axis line spans only the range of the data, labeled at its ends.</p>
+<div class="linked">
+  <div class="picker" id="picker" role="group" aria-label="Firm and week shown in the sections below">
+    <div class="firms" id="firms" role="group" aria-label="Firm"></div>
+    <div class="stepper">
+      <button type="button" id="prev" class="step" aria-label="Previous filed week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <label class="week-pick"><span class="sr">Filed week</span><select id="week-select"></select></label>
+      <button type="button" id="next" class="step" aria-label="Next filed week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" id="copy" class="btn">Copy link</button>
     </div>
   </div>
-  <p class="dl">Data: <a href="data/attribution.csv">attribution.csv</a> · <a href="data/actions.csv">actions.csv</a></p>
-</section>
 
-<section id="bars-section" aria-labelledby="bars-title">
-  <header class="section-heading">
-    <p class="kicker">4 · Attribution</p>
-    <h2 id="bars-title">What caused the change in net coins per share?</h2>
-    <p class="standfirst">Three firms on one scale, in basis points of that week's net coins per share.</p>
-  </header>
-  <p class="explain">Each bar splits a week's change in n by cause, as basis points of that week's n (1 bp = 0.01%), so firms of different size share one scale. Bars above zero add to the metric; bars below zero subtract. The black tick marks the net of the stacked causes. A residual is the amount the filings leave unexplained, not a separate trade. Coin price moves and in-the-money flips are left out of the bars and listed in the details, the strip under each chart and the table. Dollars ("value to common" = Δn × S × p) are in the details, the strips and the table.</p>
-  <div class="legend" id="bars-legend"></div>
-  <div class="seg-control" role="tablist" aria-label="Firm" data-for="bars">
-    <button role="tab" type="button" id="tab-bars-MSTR" aria-controls="panel-bars-MSTR" data-firm="MSTR" aria-selected="true">Strategy</button><button role="tab" type="button" id="tab-bars-BMNR" aria-controls="panel-bars-BMNR" data-firm="BMNR" aria-selected="false">BitMine</button><button role="tab" type="button" id="tab-bars-SBET" aria-controls="panel-bars-SBET" data-firm="SBET" aria-selected="false">SharpLink</button>
-  </div>
-  <div id="bars">
-    <div class="chart-panel firm-panel" role="tabpanel" data-firm="MSTR" id="panel-bars-MSTR" aria-labelledby="tab-bars-MSTR"><h3 class="firm-heading">Strategy</h3><div class="chart-wrap"><div id="bars-MSTR" class="chart"></div><div class="tip" role="status" hidden></div></div></div>
-    <div class="chart-panel firm-panel" role="tabpanel" data-firm="BMNR" id="panel-bars-BMNR" aria-labelledby="tab-bars-BMNR"><h3 class="firm-heading">BitMine</h3><div class="chart-wrap"><div id="bars-BMNR" class="chart"></div><div class="tip" role="status" hidden></div></div></div>
-    <div class="chart-panel firm-panel" role="tabpanel" data-firm="SBET" id="panel-bars-SBET" aria-labelledby="tab-bars-SBET"><h3 class="firm-heading">SharpLink <span class="firm-note">filed holdings dates only</span></h3><div class="chart-wrap"><div id="bars-SBET" class="chart"></div><div class="tip" role="status" hidden></div></div></div>
-  </div>
-  <details class="fold">
-    <summary>Table: every week, every cause, in millions of dollars</summary>
-    <p class="muted">Value to common per week in millions of dollars, $M (for SharpLink, per filed holdings date). Estimated issuance is part of issue common (BitMine). Observed = change in n × S × p.</p>
-    <div class="scroll-x week-scroll"><table id="week-table"></table></div>
-  </details>
-  <p class="dl">Data: <a href="data/attribution.csv">attribution.csv</a> · <a href="data/actions.csv">actions.csv</a> · <a href="data/balances.csv">balances.csv</a></p>
-</section>
+  <section id="week" aria-labelledby="week-title">
+    <p class="when" id="week-when">&nbsp;</p>
+    <h2 id="week-title" class="statement" aria-live="polite">&nbsp;</h2>
+    <div class="week-grid">
+      <div class="receipt-side">
+        <p class="answer" id="answer"></p>
+        <div id="receipt"></div>
+      </div>
+      <div class="gauge-side">
+        <h3 id="gauge-title">&nbsp;</h3>
+        <div id="gauge" class="chart"></div>
+        <p id="gauge-note" class="note"></p>
+      </div>
+    </div>
+  </section>
 
-<section id="eth-section" aria-labelledby="eth-title">
-  <header class="section-heading">
-    <p class="kicker">5 · BitMine ETH per share</p>
-    <h2 id="eth-title">BitMine's ETH held per 1,000 basic shares, by week</h2>
-    <p class="standfirst" id="eth-standfirst">Weekly on an estimated share count, with the filed 10-Q counts as the check.</p>
-  </header>
-  <div class="legend" id="eth-legend"></div>
-  <div class="chart-panel"><div class="chart-wrap"><div id="eth" class="chart"></div><div class="tip" role="status" hidden></div></div><p class="source" id="src-eth"></p></div>
-  <p class="explain after" id="eth-note"></p>
+  <section id="history" aria-labelledby="history-title">
+    <h2 id="history-title">Every filed week since June</h2>
+    <p class="lead">Select a week in any chart. The week above and the other charts follow.</p>
+
+    <article class="figure" aria-labelledby="bars-title">
+      <h3 id="bars-title">What changed coins per share, by cause</h3>
+      <p class="note">Basis points of each week's net coins per share. One scale for all three firms. Bars above zero add; bars below subtract; the short line marks the net. Coin price moves are not drawn.</p>
+      <div class="legend" id="bars-legend"></div>
+      <div class="bars" id="bars">
+        <div class="bar-row" data-firm="MSTR"><h4>Strategy</h4><div id="bars-MSTR" class="chart scrub"></div></div>
+        <div class="bar-row" data-firm="BMNR"><h4>BitMine</h4><div id="bars-BMNR" class="chart scrub"></div></div>
+        <div class="bar-row" data-firm="SBET"><h4>SharpLink</h4><div id="bars-SBET" class="chart scrub"></div></div>
+      </div>
+      <p class="readout" id="bars-read"></p>
+    </article>
+
+    <article class="figure" aria-labelledby="price-title">
+      <h3 id="price-title">&nbsp;</h3>
+      <p class="note" id="price-sub"></p>
+      <div id="price" class="chart scrub"></div>
+      <p class="readout" id="price-read"></p>
+    </article>
+
+    <article class="figure two" aria-labelledby="total-title">
+      <div>
+        <h3 id="total-title">&nbsp;</h3>
+        <p class="note" id="total-note"></p>
+      </div>
+      <div id="total" class="strip"></div>
+    </article>
+
+    <article class="figure" id="eth-section" aria-labelledby="eth-title">
+      <h3 id="eth-title">BitMine's ETH held per 1,000 basic shares</h3>
+      <p class="note" id="eth-standfirst"></p>
+      <div id="eth" class="chart scrub"></div>
+      <p class="readout" id="eth-read"></p>
+      <details class="fold"><summary>How the share count is estimated, and its error</summary><p class="note" id="eth-note"></p></details>
+    </article>
+
+    <details class="fold" id="map-fold">
+      <summary>Map: net mNAV against preferred price, every week</summary>
+      <p class="note">One mark per firm-week: q (preferred close ÷ $100) across, m (net mNAV) up, on equal scales. Strategy's rotation adds above the diagonal m = q and BitMine's below it. SharpLink has no preferred, so its marks sit at q = 1. The selected firm is drawn in ink.</p>
+      <div id="map" class="chart"></div>
+      <p class="readout" id="map-read"></p>
+    </details>
+    <details class="fold">
+      <summary>Table: every week, every cause, in millions of dollars</summary>
+      <p class="note">Value to common in $M: change in n × S × p (for SharpLink, per filed holdings date). Estimated issuance is part of issue common (BitMine).</p>
+      <div class="scroll-x week-scroll" tabindex="0" role="region" aria-label="Every week, every cause"><table id="week-table"></table></div>
+    </details>
+    <details class="fold">
+      <summary>Table: BitMine ETH held and the share count behind it</summary>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="BitMine ETH held by week"><table id="eth-table"></table></div>
+    </details>
+  </section>
+</div>
+
+<section id="try" aria-labelledby="try-title">
+  <h2 id="try-title">Set the preferred price and see when the trade adds</h2>
+  <p class="lead">Net mNAV (m) is the share price over the net coin value behind the share. The beam is level where the preferred trades at $100 × m: break-even.</p>
+  <div class="try-grid">
+    <div id="balance"></div>
+    <div class="result" id="result">
+      <div class="seg" role="group" aria-label="Rotation" id="programs">
+        <button type="button" data-program="MSTR">Strategy's trade</button><button type="button" data-program="BMNR">BitMine's trade</button>
+      </div>
+      <p class="result-label" id="result-label"></p>
+      <p class="result-num" id="result-num" aria-live="polite">&nbsp;</p>
+      <p class="result-unit">to existing common holders, per $100 raised</p>
+      <dl id="result-parts"></dl>
+      <p id="result-be"></p>
+      <div class="result-actions"><button type="button" class="btn" id="try-latest">Use the latest filed week</button><button type="button" class="btn" id="try-copy">Copy link</button></div>
+    </div>
+  </div>
+  <p class="note">Illustration: first-order formulas at the values you set, before fees. The latest filed week supplies the starting values.</p>
   <details class="fold">
-    <summary>Table: every week, ETH held and the share count behind it</summary>
-    <div class="scroll-x"><table id="eth-table"></table></div>
+    <summary>Why buying back a $100 claim for less adds coins per share</summary>
+    <div id="example"></div>
   </details>
-  <p class="dl">Data: <a href="data/stated.csv">stated.csv</a> · <a href="data/balances.csv">balances.csv</a> · <a id="eth-edgar" href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=1829311&amp;type=8-K" target="_blank" rel="noopener">BitMine 8-Ks on EDGAR</a></p>
 </section>
 
 <section id="method" aria-labelledby="method-title">
-  <header class="section-heading">
-    <p class="kicker">6 · Method</p>
-    <h2 id="method-title">One definition for all three firms</h2>
-    <p class="standfirst">Strategy's own net coins per share, applied to BitMine and SharpLink.</p>
-  </header>
-  <p>The metric is Strategy's own net coins per share definition, applied to all three firms, taken from the glossary in Strategy's <a href="https://www.sec.gov/Archives/edgar/data/1050446/000119312526363557/d431748dfwp.htm" target="_blank" rel="noopener">2026-08-24 FWP</a>. Full note: <a href="https://github.com/RahilBhavan/dat-accretion/blob/main/docs/methodology.md" target="_blank" rel="noopener">methodology</a>.</p>
-  <div class="formula">
-    <p><span>N = C + (R − D − F) / p</span> <span>n = N / S</span> <span>m = s·S / (p·N) = s / (p·n)</span></p>
-  </div>
-  <details class="fold">
-    <summary>Symbols</summary>
-  <dl class="symbols">
-    <dt>C</dt><dd>coins held (BTC or ETH; SharpLink includes LsETH and weETH as-if redeemed)</dd>
-    <dt>R</dt><dd>USD assets: USD Reserve plus USD Cash (Strategy); cash and marketable securities (BitMine); balance-sheet cash (SharpLink)</dd>
-    <dt>D</dt><dd>notional of out-of-the-money converts and other debt</dd>
-    <dt>F</dt><dd>notional of perpetual preferred</dd>
-    <dt>S</dt><dd>fully diluted shares: common, awards, in-the-money converts</dd>
-    <dt>p, s</dt><dd>coin close and common close</dd>
-    <dt>q</dt><dd>preferred close / $100 notional (STRC for Strategy, BMNP for BitMine; SharpLink has no preferred)</dd>
+  <h2 id="method-title">One definition for all three firms</h2>
+  <p class="lead">Strategy's own net coins per share definition, applied to all three firms, from the glossary in its <a href="https://www.sec.gov/Archives/edgar/data/1050446/000119312526363557/d431748dfwp.htm" target="_blank" rel="noopener">2026-08-24 FWP</a>.</p>
+  <dl class="plain-formula">
+    <div><dt>Net coins</dt><dd>coins + (cash − debt − preferred) ÷ coin price</dd></div>
+    <div><dt>Net coins per share</dt><dd>net coins ÷ diluted shares</dd></div>
+    <div><dt>Net mNAV (m)</dt><dd>share price ÷ (coin price × net coins per share)</dd></div>
+    <div><dt>Break-even</dt><dd>$100 × m</dd></div>
   </dl>
-  </details>
+  <div class="evidence" id="built-grid"></div>
+  <h3 id="estimated">Estimated figures</h3>
+  <ul class="notes" id="notes-estimate"></ul>
+  <details class="fold"><summary>What is in, what is out, where data is missing</summary><ul class="notes" id="notes-coverage"></ul></details>
+  <details class="fold"><summary>Conventions</summary><ul class="notes" id="notes-convention"></ul></details>
   <details class="fold">
-    <summary>The five formulas</summary>
-  <p>Each action moves x dollars. With k = x / (p·S), the first-order change in n is:</p>
-  <div class="scroll-x"><table class="plain formulas">
-    <thead><tr><th>#</th><th>action</th><th>Δn</th><th>adds when</th></tr></thead>
-    <tbody>
-      <tr><td>1</td><td>issue common</td><td>k·(1 − 1/m)</td><td>m &gt; 1</td></tr>
-      <tr><td>2</td><td>buy back common</td><td>k·(1/m − 1)</td><td>m &lt; 1</td></tr>
-      <tr><td>3</td><td>issue preferred</td><td>k·(1 − 1/q)</td><td>q &gt; 1</td></tr>
-      <tr><td>4</td><td>retire preferred</td><td>k·(1/q − 1)</td><td>q &lt; 1</td></tr>
-      <tr><td>5</td><td>buy or sell coins</td><td>0</td><td>neutral on day one</td></tr>
-    </tbody>
-  </table></div>
+    <summary>Symbols and the five formulas</summary>
+    <p class="formula">N = C + (R − D − F) / p &nbsp;&nbsp; n = N / S &nbsp;&nbsp; m = s·S / (p·N) = s / (p·n)</p>
+    <dl class="symbols">
+      <dt>C</dt><dd>coins held (BTC or ETH; SharpLink includes LsETH and weETH as-if redeemed)</dd>
+      <dt>R</dt><dd>USD assets: USD Reserve plus USD Cash (Strategy); cash and marketable securities (BitMine); balance-sheet cash (SharpLink)</dd>
+      <dt>D</dt><dd>notional of out-of-the-money converts and other debt</dd>
+      <dt>F</dt><dd>notional of perpetual preferred</dd>
+      <dt>S</dt><dd>fully diluted shares: common, awards, in-the-money converts</dd>
+      <dt>p, s</dt><dd>coin close and common close</dd>
+      <dt>q</dt><dd>preferred close / $100 notional (STRC for Strategy, BMNP for BitMine; SharpLink has no preferred)</dd>
+    </dl>
+    <p>Each action moves x dollars. With k = x / (p·S), the first-order change in n is:</p>
+    <div class="scroll-x"><table class="plain">
+      <thead><tr><th>action</th><th>Δn</th><th>adds when</th></tr></thead>
+      <tbody>
+        <tr><td>1. issue common</td><td>k·(1 − 1/m)</td><td>m &gt; 1</td></tr>
+        <tr><td>2. buy back common</td><td>k·(1/m − 1)</td><td>m &lt; 1</td></tr>
+        <tr><td>3. issue preferred</td><td>k·(1 − 1/q)</td><td>q &gt; 1</td></tr>
+        <tr><td>4. retire preferred</td><td>k·(1/q − 1)</td><td>q &lt; 1</td></tr>
+        <tr><td>5. buy or sell coins</td><td>0</td><td>neutral on day one</td></tr>
+      </tbody>
+    </table></div>
+    <p>The page uses exact values: each week's change in n is split in order into coin price, in-the-money flips, each action at its own disclosed price, carry (preferred dividends and convert interest; for SharpLink, inferred staking and LST accrual) and a residual. Each step recomputes n. The residual is what the filings leave unexplained. Full note: <a href="https://github.com/RahilBhavan/dat-accretion/blob/main/docs/methodology.md" target="_blank" rel="noopener">methodology</a>.</p>
   </details>
-  <p>The break-even line is m = q. Strategy's rotation (1 and 4: issue common, retire preferred) adds while m &gt; q, so it stops when STRC trades above $100 × m. BitMine's rotation (3 and 2: issue preferred, buy back common) adds while m &lt; q, so it stops when BMNP trades below its liquidation preference × m. SharpLink has no preferred, so no rotation line applies: issuing common adds while m &gt; 1 and buying back common adds while m &lt; 1.</p>
-  <p>The bars use exact values, not the first-order formulas: each week's observed change in n is split in order into coin price, in-the-money flips, each action at its own disclosed price, carry (preferred dividends and convert interest; for SharpLink, inferred staking and LST accrual), and a residual. Each step recomputes n. The residual is what the filings leave unexplained.</p>
-  <h3>Labeled caveats</h3>
-  <ul id="notes"></ul>
   <details class="fold">
     <summary>Data sources</summary>
-  <div class="scroll-x"><table class="plain">
-    <thead><tr><th>source</th><th>use</th></tr></thead>
-    <tbody>
-      <tr><td><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=1050446&amp;type=8-K" target="_blank" rel="noopener">Strategy filings, EDGAR CIK 1050446</a></td><td>weekly 8-Ks (actions, holdings, USD Reserve and Cash); Q2 10-Q (shares, preferred, converts)</td></tr>
-      <tr><td><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=1829311&amp;type=8-K" target="_blank" rel="noopener">BitMine filings, EDGAR CIK 1829311</a></td><td>weekly 8-K releases (ETH held, buybacks, BMNP); 10-Q (shares, balance sheet)</td></tr>
-      <tr><td><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=1981535&amp;type=8-K" target="_blank" rel="noopener">SharpLink filings, EDGAR CIK 1981535</a></td><td>8-K releases on the dates they state ETH held (offering, buybacks, ETH purchases); Q2 10-Q (shares, cash, net proceeds)</td></tr>
-      <tr><td><a href="https://api.strategy.com/btc/bitcoinKpis" target="_blank" rel="noopener">Strategy KPI API</a></td><td>netSatsPerShare, mNAV; the done check compares against it</td></tr>
-      <tr><td><a href="https://finance.yahoo.com/quote/STRC/" target="_blank" rel="noopener">Yahoo Finance</a></td><td>daily closes: MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP, SBET</td></tr>
-      <tr><td><a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a></td><td>BTC and ETH daily closes</td></tr>
-      <tr><td><a href="https://www.strategicethreserve.xyz/" target="_blank" rel="noopener">strategicethreserve.xyz</a></td><td>independent check of BitMine and SharpLink ETH holdings</td></tr>
-    </tbody>
-  </table></div>
+    <ul class="notes">
+      <li><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=1050446&amp;type=8-K" target="_blank" rel="noopener">Strategy filings, CIK 1050446</a>: weekly 8-Ks for actions, holdings and cash; 10-Qs for shares, preferred and converts.</li>
+      <li><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=1829311&amp;type=8-K" target="_blank" rel="noopener">BitMine filings, CIK 1829311</a>: weekly 8-K releases for ETH held, buybacks and BMNP; 10-Q and 10-K for shares and the balance sheet.</li>
+      <li><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=1981535&amp;type=8-K" target="_blank" rel="noopener">SharpLink filings, CIK 1981535</a>: 8-K releases on the dates they state ETH held; 10-Qs for shares, cash and net proceeds.</li>
+      <li><a href="https://api.strategy.com/btc/bitcoinKpis" target="_blank" rel="noopener">Strategy KPI API</a>: net sats per share and mNAV, which the checks compare against.</li>
+      <li><a href="https://finance.yahoo.com/quote/STRC/" target="_blank" rel="noopener">Yahoo Finance</a>: daily closes for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET. <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a>: BTC and ETH daily closes.</li>
+    </ul>
   </details>
-  <h3>Done check</h3>
-  <div id="check"></div>
-</section>
-
-<section id="built" aria-labelledby="built-title">
-  <header class="section-heading">
-    <p class="kicker">7 · How this is built</p>
-    <h2 id="built-title">Python and plain JavaScript; no framework, no database</h2>
-  </header>
-  <div class="built-grid" id="built-grid"></div>
-  <p class="muted">By Rahil Bhavan. Code, data and tests: <a href="https://github.com/RahilBhavan/dat-accretion" target="_blank" rel="noopener">github.com/RahilBhavan/dat-accretion</a>.</p>
-</section>
-
-<section id="downloads" aria-labelledby="dl-title">
-  <header class="section-heading">
-    <p class="kicker">8 · Downloads</p>
-    <h2 id="dl-title">The CSVs behind every figure on this page</h2>
-  </header>
-  <ul>
-    <li><a href="data/actions.csv">actions.csv</a>every capital action with its filing</li>
-    <li><a href="data/balances.csv">balances.csv</a>weekly C, R, D, F, S per firm</li>
-    <li><a href="data/attribution.csv">attribution.csv</a>weekly change in n by cause</li>
+  <details class="fold"><summary id="check-summary">Data checks</summary><ul class="notes checks" id="check"></ul></details>
+  <h3 id="downloads">Download the data</h3>
+  <ul class="downloads">
+    <li><a href="data/actions.csv">actions.csv</a> every capital action with its filing</li>
+    <li><a href="data/attribution.csv">attribution.csv</a> weekly change in n by cause</li>
+    <li><a href="data/balances.csv">balances.csv</a> weekly C, R, D, F and S per firm</li>
+    <li><a href="data/stated.csv">stated.csv</a> the holdings and cash each filing states</li>
+    <li><a href="filings/index.html">All filings</a> restyled for reading, text unedited</li>
   </ul>
 </section>
 </main>
 
-<footer class="muted" id="footer"></footer>
+<footer><p id="footer"></p><p>By Rahil Bhavan. <a href="https://github.com/RahilBhavan/dat-accretion" target="_blank" rel="noopener">Code, data and tests</a>.</p></footer>
 
 <nav class="tab-bar" aria-label="Sections">
-  <a href="#top" data-sec="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M4 19V5M4 19L19 6"/></svg><span>Break-even</span></a>
-  <a href="#why" data-sec="why"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5zM8 19h8"/></svg><span>Why</span></a>
-  <a href="#pref-section" data-sec="pref-section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18" stroke-dasharray="2 2"/><path d="M3 15l4-2 4 1 4-5 6 1"/></svg><span>By week</span></a>
-  <a href="#map-section" data-sec="map-section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M4 20L20 4"/><circle cx="9" cy="10" r="1.6"/><circle cx="15" cy="16" r="1.6"/></svg><span>Map</span></a>
+  <a href="#week" data-sec="week">Week</a><a href="#history" data-sec="history">History</a><a href="#try" data-sec="try">Try it</a><a href="#method" data-sec="method">Method</a>
 </nav>
-
-<div id="sheet" class="sheet" popover role="dialog" aria-labelledby="sheet-title" tabindex="-1">
-  <div class="sheet-grip" aria-hidden="true"></div>
-  <div class="sheet-body"></div>
-  <button type="button" class="sheet-close" popovertarget="sheet" popovertargetaction="hide">Close</button>
-</div>
-
-<script src="balance.js"></script>
-<script src="app.js?v=20261223a"></script>
+<div class="toast" id="toast" role="status"></div>
+<noscript><p class="noscript">This page draws its figures with JavaScript. The same data is in <a href="data/actions.csv">actions.csv</a> and <a href="data/attribution.csv">attribution.csv</a>.</p></noscript>
+<script src="balance.js?v=20261225a"></script>
+<script src="app.js?v=20261225a"></script>
 </body>
 </html>
