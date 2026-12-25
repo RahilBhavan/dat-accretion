@@ -11,7 +11,7 @@ def test_steps_order():
     # reads the engine's output
     assert refresh.INPUTS + refresh.MODEL + refresh.OUTPUTS == [
         'dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet', 'dat.balances', 'dat.engine', 'dat.memo',
-        'dat.filings', 'dat.build_site']
+        'dat.supply_share', 'dat.filings', 'dat.build_site']
     assert set(refresh.PARSERS) <= set(refresh.INPUTS)
 
 
@@ -112,7 +112,7 @@ def test_nothing_held_exits_0(monkeypatch, data):
 def test_unreadable_filing_holds_that_firm_and_the_others_update(monkeypatch, data):
     old = [r for r in read(data / 'actions.csv') if r['firm'] == 'MSTR']
     code, ran = run(monkeypatch, data, {'dat.parse_mstr': unreadable, 'dat.parse_bmnr': lambda d: add_week(d, 'BMNR')})
-    assert code == 2 and ran[-3:] == refresh.OUTPUTS
+    assert code == 2 and ran[-len(refresh.OUTPUTS):] == refresh.OUTPUTS
     assert week(data, 'BMNR') == NEW and week(data, 'MSTR') != NEW
     assert [r for r in read(data / 'actions.csv') if r['firm'] == 'MSTR'] == old
     [b] = read(data / 'behind.csv')

@@ -15,7 +15,7 @@ from dat.parse_mstr import ACTION_FIELDS, STATED_FIELDS
 PARSERS = {'dat.parse_mstr': 'MSTR', 'dat.parse_bmnr': 'BMNR', 'dat.parse_sbet': 'SBET'}
 INPUTS = ['dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet']  # a new firm's parser goes here
 MODEL = ['dat.balances', 'dat.engine']  # their failure may trace to one firm's new rows
-OUTPUTS = ['dat.memo', 'dat.filings', 'dat.build_site']
+OUTPUTS = ['dat.memo', 'dat.supply_share', 'dat.filings', 'dat.build_site']
 FILES = {'actions.csv': ACTION_FIELDS, 'stated.csv': STATED_FIELDS}
 ROW_CLOSES = {'BMNR': ('BMNR', 'ETH'), 'SBET': ('SBET',)}  # closes a parser writes into its rows (undisclosed prices)
 # (firm, CIK, period of the 10-Q the anchors come from: Strategy Q3 10-Q (9/30; class A cover, awards, preferred check); BitMine FY-end 10-K (8/31; its balance sheet and 11/04 cover give the S counts);
