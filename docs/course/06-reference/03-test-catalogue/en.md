@@ -60,6 +60,8 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_eth_per_share_weekly_line` | BitMine's ETH per share panel missing a stated week, a point that is not 1,000 × ETH held ÷ basic shares, or a point without its release link (decision M38) |
 | `test_eth_per_share_filed_checks` | the filed checks drifting from the 10-Q: 9.3451 at 5/31, 9.5192 to 9.5653 at the 7/09 cover count, and the 7/12 week not set to that count |
 | `test_eth_per_share_error_and_note` | the printed error drifting from the unscaled rebuild of the 7/09 count (601,675,391 vs 603,226,394 filed, −0.257%), or a note that drops it, the staking bias, or picks up an em dash |
+| `test_week_items_carry_the_filed_rows_and_sum_to_the_bars` | the page's filed rows not adding up to that week's bars, or lacking a filing link (decision M45) |
+| `test_week_items_raise_when_a_filed_row_is_missing` | an attribution row and its actions.csv row not pairing up |
 | `test_sharplink_residual_note_names_every_date_with_a_residual` | a new SharpLink date with a residual that the page note does not explain |
 
 ## test_check.py
@@ -109,7 +111,7 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_map_has_equal_units_and_a_45_degree_diagonal` | a map whose axes use different units, so m = q is not a 45° line, or labels that print under 7pt |
 | `test_memo_font_path_resolves_from_docs` | memo fonts that fail to load from `docs/` and fall back to a system font (decision M25) |
 | `test_memo_text_has_one_bias_wording_and_no_em_dash` | the S bias worded differently from the page notes, an em dash, or the rule restated after the counts |
-| `test_week_already_below_q_is_not_a_bias_flip` | a week already below the line being reported as within the bias (decision M46) |
+| `test_week_already_below_q_is_not_a_bias_flip` | a week already below the line being reported as within the bias (decision M51) |
 | `test_causes_match_site_totals` | a by-cause table that drifts from the page's totals |
 
 ## test_parse_bmnr.py
@@ -285,7 +287,7 @@ Seeded random states, stdlib only. The exact recompute is the reference for ever
 | test | guards against |
 |---|---|
 | `test_parse_reads_the_filings_own_percentage_and_supply` | misreading the stated share or supply |
-| `test_parse_returns_the_finer_print_when_headline_and_body_round_differently` | "5.00%" and "5%" being read as a disagreement (decision M47) |
+| `test_parse_returns_the_finer_print_when_headline_and_body_round_differently` | "5.00%" and "5%" being read as a disagreement (decision M52) |
 | `test_missing_sentence_or_disagreeing_headline_raises` | figures that really disagree being accepted |
 | `test_rows_use_stated_weeks_and_never_carry_forward` | a missing figure being filled from another week |
 | `test_table_links_every_row_to_its_filing` | a row without its filing link |

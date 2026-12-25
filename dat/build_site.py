@@ -150,6 +150,31 @@ def behind_sentence(b):
     return f"{b['name']} is shown as of {b['last_week']}: a later filing is not yet included."
 
 
+def week_items(acts, attr, n):
+    """One firm-week's filed rows for the page's itemised list, in attribution order: what the filing says (usd, units,
+    average price) from actions.csv, and the effect from attribution.csv in basis points of that week's n.
+    Attribution writes one row per actions.csv row, in order (method.md), so rows pair up by action and ticker."""
+    left = {}
+    for a in acts:
+        left.setdefault((a['action'], a['ticker']), []).append(a)
+    out = []
+    for r in attr:
+        rows = left.get((r['action'], r['ticker']))
+        if not rows:
+            if r['filing_url']:
+                raise ValueError(f"{r['firm']} {r['week_end']}: attribution row {r['action']} {r['ticker']} has no actions.csv row")
+            continue  # price, itm_flip, est_issuance and residual are not filed rows
+        a = rows.pop(0)
+        if abs(float(a['usd']) - float(r['usd'])) > 1:
+            raise ValueError(f"{r['firm']} {r['week_end']}: {r['action']} usd {a['usd']} differs from attribution {r['usd']}")
+        out.append({'action': r['action'], 'ticker': r['ticker'], 'usd': float(a['usd']), 'units': float(a['units']),
+                    'price': fnum(a['avg_price']), 'm': fnum(r['m']), 'q': fnum(r['q']),
+                    'bp': round(float(r['dn_exact']) / n * 1e4, 4), 'url': a['filing_url'], 'note': a['note'] or None})
+    if any(left.values()):
+        raise ValueError(f'actions.csv rows without attribution: {[k for k, v in left.items() if v]}')
+    return out
+
+
 def fnum(x):
     return None if x in ('', None) else float(x)
 
@@ -337,7 +362,7 @@ def build(data_dir='data', online=False, site_dir='site'):
                    'n': fnum(r['n']), 'p': p, 's': float(r['s']), 'S': round(S),
                    'dollars_moved': cents(math.fsum(abs(float(a['usd'])) for a in acts)), 'filing_urls': urls,
                    'value': None, 'est_issuance': None, 'price': None, 'itm_flip': None, 'actions_value': None,
-                   'observed': None}
+                   'observed': None, 'items': []}
             if attr:  # the anchor week has none
                 usd = lambda a: float(a['dn_exact']) * S * p
                 val = {c: math.fsum(usd(a) for a in attr if GROUP.get(a['action'], a['action']) == c) for c in CATEGORIES}
@@ -346,7 +371,8 @@ def build(data_dir='data', online=False, site_dir='site'):
                            price=cents(math.fsum(usd(a) for a in attr if a['action'] == 'price')),
                            itm_flip=cents(math.fsum(usd(a) for a in attr if a['action'] == 'itm_flip')),
                            actions_value=cents(math.fsum(v for c, v in val.items() if c != 'residual')),
-                           observed=cents((cur['n'] - prev['n']) * S * p))
+                           observed=cents((cur['n'] - prev['n']) * S * p),
+                           items=week_items([a for a in pick(all_act) if a['week_end'] == w], attr, cur['n']))
             weeks.append(row)
             prev = cur
         last = wk[-1]

@@ -84,24 +84,15 @@ line for both rotations.
 
 ## What it produces
 
-1. **A public page** (https://rahilbhavan.github.io/dat-accretion/). A plain-language heading identifies the preferred-stock price threshold
-   for the two rotations. The sentence below it gives both rotations' break-even prices and closes, using
-   the same figures as the memo. Beside it is a break-even table (close, break-even, close as a percent of
-   break-even, the condition) with a sparkline per firm on one shared scale. The page then shows:
-   - three key terms defining rotation, break-even and net mNAV;
-   - the mechanism before the formulas: a toy before/after balance sheet, the rotation at m = 1.2 as a
-     small table, then Strategy's filed July 26 STRC retirement, linked to its filing;
-   - preferred close as a percent of break-even by week, as three small multiples on one shared scale
-     (SharpLink: 1 ÷ m on its filed dates);
-   - a break-even map with equal-size marks, paths joining each firm's dates and a solid latest mark.
-     Every mark links to its SEC filing;
-   - attribution bars in basis points of net coins per share on one scale shared by the three firms,
-     with a net-change tick, a hatched residual, and USD totals for filed actions, carry, estimated
-     issuance (BitMine only) and residual;
-   - a "How this is built" strip with figures from the current build: filings, firm-weeks, KPI comparison
-     and checks, plus the author's name and source-code link;
-   - the method, grouped caveats, done check and CSV downloads. Symbols, formulas and sources fold;
-     caveats and the done check stay open.
+1. **A public page** (https://rahilbhavan.github.io/dat-accretion/), organised around one firm and week, which
+   the address bar keeps so a view can be shared (M45). It has four sections:
+   - Week: what the firm filed, in a sentence built from actions.csv; each filed row with its price, its effect
+     in basis points and its filing link; the coin price and the unexplained part; the preferred close against
+     its break-even;
+   - History: weekly bars by cause, the preferred close against break-even in dollars, totals to common,
+     BitMine's ETH per 1,000 basic shares, the break-even map, and tables. Selecting a mark changes the week;
+   - Try it: a calculator for either rotation that starts at the latest filed week, with the balance drawing;
+   - Method: terms, formulas, caveats, the done check and CSV downloads.
 2. **A one-page memo** (`docs/memo.md`, `docs/memo.pdf`): the finding as counts, the ruler, the line, and
    where each firm sits in its latest filed week.
 3. **The data and the engine**: CSVs under `data/`, the Python that builds them, and `check.py`, which
@@ -118,7 +109,7 @@ instead of taking anyone's view of it.
 
 | reader | start at | what they get |
 |---|---|---|
-| holders and analysts of MSTR, BMNR, SBET | the firm cards and the break-even map | the preferred price at which each rotation stops adding net coins per share, and where the latest filed week sits against it |
+| holders and analysts of MSTR, BMNR, SBET | the Week section and the break-even map | the preferred price at which each rotation stops adding net coins per share, and where the latest filed week sits against it |
 | finance teams at the three firms | `actions.csv` and `attribution.csv` | their own filings measured with Strategy's own definition, one row per action, each linked to its filing, so a wrong number can be pointed to a line |
 | journalists and researchers | the memo and the CSVs | a weekly series since 2026-06-01 in which every number traces to a filing URL, and a done check that says when the page last passed |
 | engineers working with SEC filings | `dat/` and `tests/` | a worked pattern: parse prose filings by row label and fail loudly, roll quarterly anchors forward inside stated tolerances, split each week's change into parts and report what is left |

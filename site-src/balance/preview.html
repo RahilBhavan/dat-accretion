@@ -12,12 +12,14 @@
   main { width: min(var(--w, 760px), 100% - 32px); margin: 24px auto 64px; }
   .bar { display: flex; gap: 8px; margin-bottom: 16px; font: 12px ui-monospace, monospace; }
   .bar button { font: inherit; }
+  #log { font: 11px ui-monospace, monospace; opacity: .6; margin-top: 12px; }
 </style>
 </head>
 <body>
 <main>
   <div class="bar"><button data-set="light">light</button><button data-set="dark">dark</button><button data-set="">system</button></div>
   <div id="fig"></div>
+  <div id="log"></div>
 </main>
 <script src="../../site/balance.js"></script>
 <script>
@@ -28,6 +30,10 @@
     if (b.dataset.set) document.documentElement.dataset.theme = b.dataset.set; else delete document.documentElement.dataset.theme;
   }));
   const el = document.getElementById("fig");
+  el.addEventListener("balancechange", (e) => {
+    const d = e.detail;
+    document.getElementById("log").textContent = `balancechange ${d.source}: m ${d.m}, price ${d.price}, breakEven ${d.breakEven.toFixed(2)}, perRaise ${d.perRaise.toFixed(2)}, ${d.word}`;
+  });
   const opts = { today: { m: 1.191, price: 99.65, label: "week ending Oct 11" } };
   if (q.get("m")) opts.m = Number(q.get("m"));
   if (q.get("price")) opts.price = Number(q.get("price"));

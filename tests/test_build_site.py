@@ -1,7 +1,7 @@
 import json
 import pytest
 from dat.balances import read
-from dat.build_site import build, bmnr_r_note, excluded_sentence, BMNR_R_NOTE
+from dat.build_site import build, week_items, bmnr_r_note, excluded_sentence, BMNR_R_NOTE
 from dat.parse_bmnr import excluded_holdings
 
 
@@ -49,6 +49,28 @@ def test_bars_sum_to_observed(site):
         assert set(w['value']) == set(site['categories'])
         total = sum(w['value'].values()) + w['price'] + w['itm_flip']
         assert total == pytest.approx(w['observed'], abs=1), (w['firm'], w['week_end'])
+
+
+def test_week_items_carry_the_filed_rows_and_sum_to_the_bars(site):
+    weeks = [w for w in site['weeks'] if w['value'] is not None]
+    assert all(w['items'] == [] for w in site['weeks'] if w['value'] is None)
+    for w in weeks:
+        k = w['n'] * w['S'] * w['p'] / 1e4  # dollars per basis point of that week's n
+        filed = sum(v for c, v in w['value'].items() if c != 'residual') - w['est_issuance']
+        assert sum(i['bp'] for i in w['items']) * k == pytest.approx(filed, abs=0.0002 * k * (len(w['items']) + 1) + 1), (w['firm'], w['week_end'])
+        assert all(i['url'].startswith('https://www.sec.gov/') for i in w['items'])
+
+
+def test_week_items_raise_when_a_filed_row_is_missing():
+    act = {'action': 'issue_common', 'ticker': 'MSTR', 'usd': '10', 'units': '1', 'avg_price': '10', 'filing_url': 'u', 'note': ''}
+    att = {'firm': 'MSTR', 'week_end': 'w', 'action': 'issue_common', 'ticker': 'MSTR', 'usd': '10', 'm': '1.1', 'q': '', 'dn_exact': '1e-9', 'filing_url': 'u'}
+    assert week_items([act], [att], 1e-3)[0]['bp'] == 0.01
+    with pytest.raises(ValueError):
+        week_items([], [att], 1e-3)
+    with pytest.raises(ValueError):
+        week_items([act, act], [att], 1e-3)
+    with pytest.raises(ValueError):
+        week_items([{**act, 'usd': '12'}], [att], 1e-3)
 
 
 def test_totals_sum_to_observed(site):

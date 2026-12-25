@@ -5,12 +5,13 @@
 // Together, per $x raised: x(1/q - 1/m), which is positive exactly while m > q, i.e. STRC below $100 x m.
 
 export const RANGES = {
-  price: { min: 80, max: 140, step: 0.5 },
-  m: { min: 0.8, max: 1.5, step: 0.005 },
+  price: { min: 60, max: 140, step: 0.5 },
+  m: { min: 0.6, max: 1.5, step: 0.005 },
 };
 export const RAISE = 120;
 export const TILT_MAX = 12;
 export const TILT_SCALE = 0.25;
+export const DISC = 0.1;
 
 const MINUS = "−";
 
@@ -58,6 +59,9 @@ export function balance(m, price) {
   const gap = (Math.round(m * 1e6) - Math.round(q * 1e6)) / 1e6;
   const tilt = TILT_MAX * Math.tanh(gap / TILT_SCALE);
   return {
+    m,
+    price,
+    q,
     breakEven,
     fromCommon,
     fromPreferred,
@@ -73,8 +77,10 @@ export function balance(m, price) {
       sale: shown.a,
       retirement: shown.b,
       total: shown.total,
+      word,
       m: m.toFixed(3),
       price: money2(price),
+      q: q.toFixed(3),
     },
   };
 }

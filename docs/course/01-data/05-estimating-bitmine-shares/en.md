@@ -162,7 +162,7 @@ The 34 ETH gap is the three weeks where "acquired" and the stated change differ:
 ## Use It
 
 - The page draws `est_issuance` bars hatched as estimated issuance and states the 0.43% bias in its notes.
-- The memo footnote puts BitMine's closest week next to the bias and names any week that removing the bias would move across the line (decision M46).
+- The memo footnote puts BitMine's closest week next to the bias and names any week that removing the bias would move across the line (decision M51).
 - `check.py` check 3 reruns the strategicethreserve.xyz comparison live.
 
 ## Ship It

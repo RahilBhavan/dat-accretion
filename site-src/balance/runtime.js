@@ -1,6 +1,6 @@
 // Page runtime for the rotation balance. build.mjs inlines this after the kit subset, model.mjs and
 // geometry.mjs, with STATIC (prebuilt SVG strings) and CSS defined, all inside one closure.
-const STYLE_ID = "balance-style-v2";
+const STYLE_ID = "balance-style-v3";
 const TOUR_DELAY = 1.4;
 const HIT_PX = 48; // knob hit area, CSS px, both ways (44 minimum plus margin)
 const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -42,7 +42,7 @@ function tourPrice(t, m) {
 }
 
 const LABEL =
-  "An assay balance on a bench base. The left pan holds a stack of discs as tall as m, net mNAV; the right pan a stack as tall as q, the STRC price over $100; each disc is 0.1. The beam tips down on the taller side and is level when m equals q. The knob on the left sets m, the knob on the right sets the STRC price; the two sliders below the drawing set the same values.";
+  "An assay balance on a bench base. The left pan holds a stack of discs as tall as m, net mNAV; the right pan a stack as tall as q, the preferred price over $100; each disc is 0.1. The beam tips down on the taller side and is level when m equals q. The knob on the left sets m, the knob on the right sets the preferred price; the two sliders below the drawing set the same values.";
 
 // Knobs are pointer only: the range inputs below the card are the accessible controls (one tab stop each).
 function knobMarkup(name) {
@@ -84,8 +84,6 @@ function mount(el, opts) {
   const target = { m: clampTo("m", num(opts.m, 1.2)), price: clampTo("price", num(opts.price, TOUR_LOW)) };
   const shown = { m: target.m, price: target.price };
   const today = opts.today && Number.isFinite(Number(opts.today.m)) && Number.isFinite(Number(opts.today.price)) ? opts.today : null;
-  // The dials clamp, so a week outside them gets no button: it would show figures the filing does not.
-  const reach = today && ["m", "price"].every((k) => Number(today[k]) >= RANGES[k].min && Number(today[k]) <= RANGES[k].max);
 
   const root = document.createElement("div");
   root.className = "balance";
@@ -94,12 +92,11 @@ function mount(el, opts) {
     `<figure class="balance-figure"><div class="balance-card iso-plate">` +
     `<div class="balance-head"><span class="balance-fig">Fig 1 <span class="balance-tag">Illustration</span></span><span class="balance-title">The rotation balance</span></div>` +
     `<div class="balance-stage">${svgMarkup()}</div>` +
-    `<div class="balance-foot"><span class="balance-hint"><span class="balance-hint-wide">Drag a knob or slider, or use the arrow keys</span><span class="balance-hint-narrow">Drag a knob or slider</span></span><span class="balance-readout" data-readout><span data-line="1"></span><span data-line="2"></span></span></div>` +
+    (opts.bare ? "" : `<div class="balance-foot"><span class="balance-hint"><span class="balance-hint-wide">Drag a knob or slider, or use the arrow keys</span><span class="balance-hint-narrow">Drag a knob or slider</span></span><span class="balance-readout" data-readout><span data-line="1"></span><span data-line="2"></span></span></div>`) +
     `</div>` +
-    `<div class="balance-controls">${controlMarkup("m", "net mNAV (m)")}${controlMarkup("price", "STRC price")}</div>` +
-    (today ? `<div class="balance-today">${reach ? '<button type="button" data-today>Set to the latest filed week</button>' : ""}` +
-      `<span>${esc((reach ? "" : "Latest filed week, off these dials: ") + todayText(today))}</span></div>` : "") +
-    (opts.caption === false ? "" : `<figcaption class="balance-caption">Illustration with toy numbers, not filed figures. Left pan: m, the price common sells at per $1 of net coins. Right pan: q, the price paid per $1 of preferred claim (STRC price ÷ $100). Each disc is 0.1. The beam is level at m = q, where STRC trades at $100 × m, and tips down on the m side while the rotation adds coins per share. The dot on the price dial marks break-even.</figcaption>`) +
+    `<div class="balance-controls">${controlMarkup("m", "net mNAV (m)")}${controlMarkup("price", opts.priceLabel || "STRC price")}</div>` +
+    (today ? `<div class="balance-today"><button type="button" data-today>Set to the latest filed week</button><span>${esc(todayText(today))}</span></div>` : "") +
+    (opts.caption === false || opts.bare ? "" : `<figcaption class="balance-caption">Illustration with toy numbers, not filed figures. Left pan: m, the price common sells at per $1 of net coins. Right pan: q, the price paid per $1 of preferred claim (STRC price ÷ $100). Each disc is 0.1. The beam is level at m = q, where STRC trades at $100 × m, and tips down on the m side while the rotation adds coins per share. The dot on the price dial marks break-even.</figcaption>`) +
     `</figure>`;
   el.textContent = "";
   el.appendChild(root);
@@ -120,8 +117,9 @@ function mount(el, opts) {
 
   const still = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   const beam = { x: balance(shown.m, shown.price).tilt, v: 0 };
-  let touring = !still.matches, tourClock = 0, tau = 0.3, frame = 0, last = 0, visible = false;
+  let touring = opts.tour !== false && !still.matches, tourClock = 0, tau = 0.3, frame = 0, last = 0, visible = false, alive = true;
   const drawn = { tilt: NaN, l: NaN, r: NaN, m: NaN, price: NaN, be: NaN };
+  let lastEmit = "";
 
   function render() {
     const b = balance(shown.m, shown.price);
@@ -164,8 +162,8 @@ function mount(el, opts) {
     }
     const one = b.text.breakEven;
     const two = b.text.perRaise;
-    if (lines[0].textContent !== one) lines[0].textContent = one;
-    if (lines[1].textContent !== two) lines[1].textContent = two;
+    if (lines[0] && lines[0].textContent !== one) lines[0].textContent = one;
+    if (lines[1] && lines[1].textContent !== two) lines[1].textContent = two;
     return b;
   }
 
@@ -179,9 +177,23 @@ function mount(el, opts) {
   function describe() {
     const b = balance(target.m, target.price);
     const t = b.text;
+    if (opts.describe) {
+      const said = opts.describe(target.m, target.price);
+      ranges.m.setAttribute("aria-valuetext", `m ${t.m}; ${said}`);
+      ranges.price.setAttribute("aria-valuetext", `${t.price}; ${said}`);
+      return;
+    }
     const tail = `break-even STRC ${t.breakEvenValue}; sale ${t.sale}, retirement ${t.retirement}, ${t.total} per $120 raised`;
     ranges.m.setAttribute("aria-valuetext", `m ${t.m}; ${tail}`);
     ranges.price.setAttribute("aria-valuetext", `STRC ${t.price}; ${tail}`);
+  }
+
+  function emit(source, m, price) {
+    const key = m.toFixed(4) + "|" + price.toFixed(3);
+    if (key === lastEmit) return;
+    lastEmit = key;
+    const b = balance(m, price);
+    el.dispatchEvent(new CustomEvent("balancechange", { detail: { m, price, breakEven: b.breakEven, perRaise: b.perRaise, word: b.word, source } }));
   }
 
   function stopTour() {
@@ -190,18 +202,20 @@ function mount(el, opts) {
     target.price = snapTo(shown.price, RANGES.price);
   }
 
-  function steer(next, how) {
+  function steer(next, how, source) {
     stopTour();
     tau = how;
     if (next.m !== undefined) target.m = clampTo("m", num(next.m, target.m));
     if (next.price !== undefined) target.price = clampTo("price", num(next.price, target.price));
     syncInputs();
+    emit(source, target.m, target.price);
     describe();
     run();
   }
 
   function tick(now) {
     frame = 0;
+    if (!alive) return;
     const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
     last = now;
     const calm = still.matches;
@@ -212,6 +226,7 @@ function mount(el, opts) {
         const p = tourPrice(tourClock - TOUR_DELAY, target.m);
         target.price = p;
         shown.price = p;
+        emit("tour", target.m, snapTo(p, RANGES.price));
       }
     }
     for (const name of ["m", "price"]) {
@@ -243,7 +258,7 @@ function mount(el, opts) {
   }
 
   function run() {
-    if (!frame && visible) {
+    if (!frame && visible && alive) {
       last = 0;
       frame = requestAnimationFrame(tick);
     }
@@ -272,7 +287,7 @@ function mount(el, opts) {
       if (!drag || event.pointerId !== drag.id) return;
       const moved = event.clientX - drag.x - (event.clientY - drag.y);
       const next = snapTo(drag.from + (moved / 180) * (r.max - r.min), r);
-      if (next !== target[name]) steer({ [name]: next }, 0.1);
+      if (next !== target[name]) steer({ [name]: next }, 0.1, "user");
     });
     const release = (event) => {
       if (drag && event.pointerId === drag.id) {
@@ -283,10 +298,10 @@ function mount(el, opts) {
     knob.addEventListener("pointerup", release);
     knob.addEventListener("pointercancel", release);
     ranges[name].addEventListener("focus", stopTour);
-    ranges[name].addEventListener("input", () => steer({ [name]: Number(ranges[name].value) }, 0.12));
+    ranges[name].addEventListener("input", () => steer({ [name]: Number(ranges[name].value) }, 0.12, "user"));
   }
   const todayButton = root.querySelector("[data-today]");
-  if (todayButton) todayButton.addEventListener("click", () => steer({ m: Number(today.m), price: Number(today.price) }, 0.4));
+  if (todayButton) todayButton.addEventListener("click", () => steer({ m: Number(today.m), price: Number(today.price) }, 0.4, "today"));
   card.addEventListener("pointerdown", stopTour);
 
   // theme follows the page, live
@@ -328,11 +343,22 @@ function mount(el, opts) {
   syncInputs();
   describe();
   render();
+  queueMicrotask(() => emit("mount", target.m, target.price));
 
   return {
     set(next) {
       next = next || {};
-      steer({ m: next.m, price: next.price }, 0.4);
+      steer({ m: next.m, price: next.price }, 0.4, "set");
+    },
+    destroy() {
+      alive = false;
+      if (frame) cancelAnimationFrame(frame);
+      seen.disconnect();
+      if (sized) sized.disconnect();
+      themeWatch.disconnect();
+      if (scheme && scheme.removeEventListener) scheme.removeEventListener("change", followTheme);
+      if (still.removeEventListener) still.removeEventListener("change", onStill);
+      root.remove();
     },
   };
 }

@@ -141,7 +141,7 @@ decisions M1,M2,M3,M4,M5
 
 ## What Went Wrong
 
-Build note #11: the build's starting hypothesis was that both rotations add. The data gave 18 of 18 for Strategy and 0 of 15 for BitMine, with BitMine's closest week 0.53% from the line, near the 0.43% bias. The title became counts and the footnote stated the margin. At first `dat/memo.py` failed the build if removing the bias would move a week across the line. Once weeks landed inside the bias, the footnote named them instead (decision M46). The bias is computed per week rather than hardcoded.
+Build note #11: the build's starting hypothesis was that both rotations add. The data gave 18 of 18 for Strategy and 0 of 15 for BitMine, with BitMine's closest week 0.53% from the line, near the 0.43% bias. The title became counts and the footnote stated the margin. At first `dat/memo.py` failed the build if removing the bias would move a week across the line. Once weeks landed inside the bias, the footnote named them instead (decision M51). The bias is computed per week rather than hardcoded.
 
 ## Exercises
 

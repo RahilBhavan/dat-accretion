@@ -1,17 +1,18 @@
+/* design-owner: rahil-design because this figure sits on Rahil's research page, in the Proofline palette */
 .balance{container-type:inline-size;font-family:inherit;
-  --anatomy-weight:.6px;--b-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  --anatomy-weight:.8px;--b-mono:inherit}
 .balance[data-theme="light"]{
-  --anatomy-paper:#fbfbf9;--anatomy-top:#ffffff;
-  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
-  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#1f6fd1;
-  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.26;--anatomy-dot:#3a3a3e;
-  --b-text:#4a4d55;--b-strong:#16181c;--b-muted:#5f646d;--b-line:#cdd3da;color-scheme:light}
+  --anatomy-paper:#F4F5EF;--anatomy-face:#FFFFFF;--anatomy-top:#FFFFFF;
+  --anatomy-shade-0:#C3CCC2;--anatomy-shade-1:#D5DCD2;--anatomy-shade-2:#E3E8DF;--anatomy-shade-3:#EEF1EA;
+  --anatomy-hi:#142E28;--anatomy-mid:#466357;--anatomy-lo:#8C9B92;--anatomy-faint:#CBD2C8;--anatomy-lit:#142E28;
+  --anatomy-halo:#8C9B92;--anatomy-halo-opacity:.26;--anatomy-dot:#142E28;
+  --b-text:#466357;--b-strong:#142E28;--b-muted:#466357;--b-line:#CBD2C8;color-scheme:light}
 .balance[data-theme="dark"]{
-  --anatomy-paper:#0f1216;--anatomy-top:#20252c;
-  --anatomy-shade-0:#07090c;--anatomy-shade-1:#0d1015;--anatomy-shade-2:#13171d;--anatomy-shade-3:#1a1e25;
-  --anatomy-hi:#d5d9df;--anatomy-mid:#6d757f;--anatomy-lo:#434a53;--anatomy-faint:#2c323a;--anatomy-lit:#5c9ef0;
-  --anatomy-halo:#020304;--anatomy-halo-opacity:.85;--anatomy-dot:#e6e9ee;
-  --b-text:#b3bac4;--b-strong:#e9ecf0;--b-muted:#98a0aa;--b-line:#3f4855;color-scheme:dark}
+  --anatomy-paper:#142E28;--anatomy-face:#24463E;--anatomy-top:#2C5047;
+  --anatomy-shade-0:#0C211C;--anatomy-shade-1:#112822;--anatomy-shade-2:#1A3730;--anatomy-shade-3:#24463E;
+  --anatomy-hi:#F4F5EF;--anatomy-mid:#B9C6BD;--anatomy-lo:#7C9187;--anatomy-faint:#35524A;--anatomy-lit:#DFFF5E;
+  --anatomy-halo:#0C211C;--anatomy-halo-opacity:.85;--anatomy-dot:#F4F5EF;
+  --b-text:#B9C6BD;--b-strong:#F4F5EF;--b-muted:#B9C6BD;--b-line:#35524A;color-scheme:dark}
 .balance .iso-svg{display:block;width:100%;height:auto;overflow:visible}
 .balance .iso-svg path,.balance .iso-svg circle{vector-effect:non-scaling-stroke}
 .balance .iso-fill{fill:var(--anatomy-paper);stroke:none}
@@ -31,15 +32,16 @@
 .balance .iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
 .balance .iso-dots[data-tone="hi"] circle{opacity:.85}
 .balance .iso-dots[data-tone="mid"] circle{opacity:.45}
+.balance .iso-dots[data-tone="lo"] circle{opacity:.22}
 .balance .iso-face-text{fill:var(--anatomy-mid);font-family:var(--b-mono);letter-spacing:.04em}
 .balance .iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
 .balance .balance-figure{margin:0}
-.balance .balance-card{position:relative;padding:14px 16px;border:1px solid var(--b-line);border-radius:4px;font-family:var(--b-mono);font-size:12px;line-height:1.4;color:var(--b-text)}
+.balance .balance-card{position:relative;padding:14px 16px;border:1px solid var(--b-line);border-radius:12px;font-family:var(--b-mono);font-size:14px;line-height:1.4;color:var(--b-text)}
 .balance .balance-head,.balance .balance-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:4px 16px;letter-spacing:.02em}
 .balance .balance-fig{color:var(--b-strong)}
-.balance .balance-tag{margin-left:8px;color:var(--b-muted);text-transform:uppercase;letter-spacing:.1em}
-.balance .balance-title{text-transform:uppercase;letter-spacing:.1em;color:var(--b-muted);margin-left:auto}
-.balance .balance-hint{text-transform:uppercase;letter-spacing:.08em;color:var(--b-muted)}
+.balance .balance-tag{margin-left:8px;color:var(--b-muted);letter-spacing:0}
+.balance .balance-title{letter-spacing:0;color:var(--b-muted);margin-left:auto}
+.balance .balance-hint{letter-spacing:0;color:var(--b-muted)}
 .balance .balance-readout{margin-left:auto;text-align:right;color:var(--b-strong);font-variant-numeric:tabular-nums}
 .balance .balance-readout span{display:block}
 .balance .balance-stage{margin:6px 0 8px}
@@ -47,19 +49,19 @@
 .balance .balance-knob:active{cursor:grabbing}
 .balance .balance-hit{fill:transparent;stroke:none;touch-action:none}
 .balance .balance-hint-narrow{display:none}
-.balance .balance-controls{display:grid;grid-template-columns:1fr 1fr;gap:2px 28px;margin-top:10px;font-family:var(--b-mono);font-size:12px;color:var(--b-text)}
+.balance .balance-controls{display:grid;grid-template-columns:1fr 1fr;gap:2px 28px;margin-top:10px;font-family:var(--b-mono);font-size:14px;color:var(--b-text)}
 .balance .balance-control{display:flex;flex-direction:column;min-width:0}
 .balance .balance-control-row{display:flex;justify-content:space-between;gap:8px}
 .balance .balance-control output{color:var(--b-strong);font-variant-numeric:tabular-nums}
-.balance .balance-control input{width:100%;height:44px;margin:0;accent-color:var(--anatomy-hi);cursor:pointer;background:transparent;border-radius:3px}
+.balance .balance-control input{width:100%;height:44px;margin:0;accent-color:var(--anatomy-hi);cursor:pointer;background:transparent;border-radius:8px}
 .balance .balance-control input:focus{outline:none}
 .balance .balance-control input:focus-visible{outline:2px solid var(--anatomy-lit);outline-offset:-2px}
-.balance .balance-today{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px;font-family:var(--b-mono);font-size:12px;color:var(--b-text)}
-.balance .balance-today button{min-height:44px;padding:0 14px;font:inherit;color:var(--b-strong);background:transparent;border:1px solid var(--b-line);border-radius:3px;cursor:pointer}
+.balance .balance-today{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px;font-family:var(--b-mono);font-size:14px;color:var(--b-text)}
+.balance .balance-today button{min-height:44px;padding:0 14px;font:inherit;color:var(--b-strong);background:transparent;border:1px solid var(--b-line);border-radius:8px;cursor:pointer}
 .balance .balance-today button:focus-visible{outline:2px solid var(--anatomy-lit);outline-offset:2px}
-.balance .balance-caption{margin-top:8px;font-size:13px;line-height:1.55;color:var(--b-text)}
+.balance .balance-caption{margin-top:8px;font-size:14px;line-height:1.55;color:var(--b-text)}
 @container (max-width:500px){
-  .balance .balance-card,.balance .balance-controls,.balance .balance-today{font-size:11px}
+  .balance .balance-card,.balance .balance-controls,.balance .balance-today{font-size:14px}
   .balance .balance-card{padding:12px}
   .balance .balance-hint-wide{display:none}
   .balance .balance-hint-narrow{display:inline}

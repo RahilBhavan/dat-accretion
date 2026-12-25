@@ -1,7 +1,7 @@
 // Shared geometry for the rotation balance: the camera, the world layout, and the parts that move.
 // build.mjs uses it for the static art; balance.js inlines it (imports and exports stripped) to rebuild
 // the beam, the pans and the knob pointers in the page.
-import { iso, towardViewer, pathOf, circleRing, roundedPlan, lineOnTop, segment, ring, fitProjection, boxCorners, cameraOf, solidSvg, lineSvg, dotsSvg, translateAlong } from "../anatomy-kit/iso-kit.mjs";
+import { iso, depthOf, pathOf, circleRing, roundedPlan, lineOnTop, segment, ring, fitProjection, boxCorners, cameraOf, solidSvg, lineSvg, dotsSvg, translateAlong } from "../anatomy-kit/iso-kit.mjs";
 
 export const VIEW_W = 600;
 export const VIEW_H = 330;
@@ -52,7 +52,10 @@ const LIGHT = (() => {
   const { sinA, cosA } = cameraOf(P);
   return [-sinA, cosA];
 })();
-const VIEW_FLOOR = towardViewer(P);
+const VIEW_FLOOR = (() => {
+  const { sinA, cosA } = cameraOf(P);
+  return [cosA, sinA];
+})();
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -349,6 +352,7 @@ export function dialPoint(name, share, radius) {
   return iso([at[0] + Math.sin(angle) * radius, at[1] - Math.cos(angle) * radius, 0.8], P);
 }
 
+export const knobDepth = (name) => depthOf([KNOBS[name].at[0], KNOBS[name].at[1], 0], P);
 // Pointer hit area: the dial's footprint plus the knob body, grown to at least minW x minH viewBox units.
 // The runtime passes 48 CSS px converted to viewBox units, so a thumb finds the knob at any width.
 export function knobHit(name, minW = 0, minH = 0) {
