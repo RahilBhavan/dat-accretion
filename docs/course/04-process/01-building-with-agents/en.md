@@ -81,7 +81,7 @@ Step 3 of `.claude/skills/build-step/SKILL.md` is the contract in practice:
    - the acceptance check as a command or observable outcome, copied from the build plan,
    - style anchor: existing `dat/` modules; for patterns not yet here, `~/projects/spine`
      (`spine/*.py` for modules, `site/` for the page),
-   - constraints: stdlib + numpy only, `python -m dat.<module>` entry, parse by label and fail
+   - constraints: stdlib only, `python -m dat.<module>` entry, parse by label and fail
      loudly, every row keeps `filing_url`.
 ```
 

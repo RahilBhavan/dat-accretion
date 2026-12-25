@@ -133,7 +133,7 @@ def test_resolve_fails_the_step_when_the_close_fails(tmp_path):
 
 
 def test_workflows_resolve_only_on_success():
-    # text, not YAML: CI installs only pytest and numpy. Steps are split on their "- name:" lines.
+    # text, not YAML: CI installs only pytest. Steps are split on their "- name:" lines.
     for name, title in (('refresh', 'Weekly refresh failed'), ('snapshot', 'KPI snapshot failed')):
         text = (ROOT / '.github' / 'workflows' / f'{name}.yml').read_text()
         steps = re.split(r'\n\s*- name: ', text)
