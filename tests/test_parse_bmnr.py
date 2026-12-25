@@ -1,7 +1,7 @@
 import pytest
 from decimal import Decimal
 from dat.parse_mstr import blocks
-from dat.parse_bmnr import parse, build, check, dividends, ser_bmnr, Skip, SourceRetired
+from dat.parse_bmnr import parse, build, check, dividends, ser, Skip, SourceRetired
 
 # Snippets reproduce BitMine's weekly EX-99.1 prose (8-K 0001493152-26-043486 and earlier releases).
 F = {'accession': '0000000000-26-000001', 'filed': '2026-09-21'}
@@ -96,6 +96,32 @@ def rel(week, coins, acquired, **kw):
                  'yield': Decimal('2.60'), 'buyback': None, 'pref': []}, **kw)
 
 
+CLOSED = ('On {}, Bitmine closed its offering (the “Offering”) of 3,500,000 shares of 9.50% Series A Perpetual Preferred Stock '
+          'at a public offering price of $80.00 per share. Bitmine received net proceeds from the offering of approximately '
+          '$273.8 million.')  # synthetic wording on the PREF_CLOSED and PREF_NET phrases
+
+
+@pytest.mark.parametrize('day, want', [('June 10', '2026-06-10'), ('September 21', '2026-09-21'), ('December 10', '2025-12-10')])
+def test_offering_closing_takes_the_last_past_year(day, want):
+    # the sentence gives no year; F is filed 2026-09-21 for the week ending 9/20
+    [(d, shares, price, net)] = parse(p(HOLD, CLOSED.format(day)), F, URL)['pref']
+    assert (d, shares, price, net) == (want, 3_500_000, 80, 273_800_000)
+
+
+def test_restated_closing_books_once_and_an_unbooked_one_raises():
+    prices = [(d, t, c) for d in ('2026-06-12', '2026-06-18', '2027-06-11') for t, c in (('BMNR', 30.0), ('ETH', 2000.0))]
+    deal = (3_500_000, 80, 273_800_000)
+    f = {'filed': '2026-06-15'}
+    rels = [(f, URL, rel('2026-06-14', 100, 10, pref=[('2026-06-10', *deal)])),
+            (f, URL, rel('2026-06-21', 100, 0, pref=[('2026-06-10', *deal)])),
+            (f, URL, rel('2027-06-13', 100, 0, pref=[('2027-06-10', *deal)]))]  # a year on, "June 10" reads as 2027
+    acts, _, _, _ = build(rels, [], prices)
+    assert [a['week_end'] for a in acts if a['action'] == 'issue_pref'] == ['2026-06-14']
+    late = [rels[0], (f, URL, rel('2026-06-21', 100, 0, pref=[('2026-06-11', *deal)]))]
+    with pytest.raises(ValueError, match='never booked'):
+        build(late, [], prices)
+
+
 def test_build_rows():
     prices = [('2026-06-12', 'BMNR', 30.0), ('2026-06-12', 'ETH', 2000.0), ('2026-06-19', 'BMNR', 31.0),
               ('2026-06-19', 'ETH', 2100.0)]
@@ -115,9 +141,9 @@ def test_build_rows():
     assert any('BMNR close 2026-06-19' in n for n in notes)
 
 
-def test_ser_bmnr_reads_escaped_page_data():
+def test_ser_reads_escaped_page_data():
     html = r'x{\"ticker\":\"BMNR\",\"currentReserve\":5847611,\"logo\":\"a\",\"snapshotDate\":\"$D2026-08-23T00:00:00.000Z\"}'
-    assert ser_bmnr(html) == (5_847_611, '2026-08-23')
+    assert ser('BMNR', html) == (5_847_611, '2026-08-23')
 
 
 WOUND_DOWN = '<p>The Strategic ETH Reserve is winding down soon.</p><span>6,041,481</span>'  # page as fetched 2026-10-25
@@ -125,15 +151,15 @@ WOUND_DOWN = '<p>The Strategic ETH Reserve is winding down soon.</p><span>6,041,
 
 def test_ser_names_a_retired_site_and_still_fails_on_other_changes():
     with pytest.raises(SourceRetired):
-        ser_bmnr(WOUND_DOWN)
+        ser('BMNR', WOUND_DOWN)
     with pytest.raises(LookupError) as e:
-        ser_bmnr('<p>a redesigned page with no holdings data</p>')
+        ser('BMNR', '<p>a redesigned page with no holdings data</p>')
     assert not isinstance(e.value, SourceRetired)
 
 
 def test_check_labels_a_retired_site_and_passes(monkeypatch, capsys):
     import dat.parse_bmnr as m
-    monkeypatch.setattr(m, 'ser_bmnr', lambda: ser_bmnr(WOUND_DOWN))
+    monkeypatch.setattr(m, 'ser', lambda t: ser(t, WOUND_DOWN))
     parsed = [rel('2026-08-16', 1000, 0), rel('2026-08-23', 1010, 10)]
     assert check(parsed, {}) == 0
     assert 'RETIRED' in capsys.readouterr().out.strip().splitlines()[-1]

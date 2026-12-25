@@ -1,4 +1,4 @@
-import io, urllib.error
+import http.client, io, urllib.error
 import pytest
 from dat import edgar
 
@@ -42,6 +42,22 @@ def test_requests_start_a_fixed_gap_apart_at_half_of_edgars_limit(monkeypatch):
         c.get('https://www.sec.gov/x')
     assert waits == pytest.approx([c.MIN_GAP] * 2)
     assert 1 / c.MIN_GAP <= 5
+
+
+class CutShort(io.BytesIO):
+    length = 7  # http.client.HTTPResponse.length: Content-Length bytes still to come after a short read
+
+
+class Dropped(io.BytesIO):
+    def read(self, n=-1):
+        raise http.client.IncompleteRead(b'par', 7)
+
+
+@pytest.mark.parametrize('response, match', [(CutShort(b'par'), '7 bytes missing'), (Dropped(), 'IncompleteRead')])
+def test_a_truncated_download_raises(monkeypatch, response, match):
+    monkeypatch.setattr(edgar.urllib.request, 'urlopen', lambda req, timeout: response)
+    with pytest.raises(RuntimeError, match=match):
+        edgar.SECClient(edgar.UA).get('https://www.sec.gov/x')
 
 
 def test_404_fails_at_once(monkeypatch):

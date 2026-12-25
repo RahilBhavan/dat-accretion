@@ -2,23 +2,17 @@
 
 Yahoo uses quote close, not adjclose: preferred dividends would distort q.
 """
-import csv, json, os, sys, urllib.request, datetime as dt
+import csv, os, sys, datetime as dt
 from zoneinfo import ZoneInfo
+from dat.snapshot_kpi import get_json
 
 START = dt.date(2026, 5, 25)
 YAHOO = ['MSTR', 'STRC', 'STRK', 'STRF', 'STRD', 'BMNR', 'BMNP', 'SBET']
 GECKO = {'BTC': 'bitcoin', 'ETH': 'ethereum'}
 YAHOO_URL = 'https://query1.finance.yahoo.com/v8/finance/chart/{}?period1={}&period2={}&interval=1d'
 GECKO_URL = 'https://api.coingecko.com/api/v3/coins/{}/market_chart/range?vs_currency=usd&from={}&to={}'
-UA = 'dat-accretion rbhavanzim@gmail.com'
 FIELDS = ['date', 'ticker', 'close']
 DAY = 86400
-
-
-def get_json(url):
-    req = urllib.request.Request(url, headers={'User-Agent': UA})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
 
 
 def yahoo_rows(j, ticker, now=None):
@@ -99,12 +93,12 @@ def main(data_dir='data', *only):
     if only:
         rows = sorted([(r['date'], r['ticker'], r['close']) for r in load(path) if r['ticker'] not in only] + rows,
                       key=lambda r: (r[0], r[1]))
-    save(path, rows)
     for t in only or YAHOO + list(GECKO):
         ds = [r[0] for r in rows if r[1] == t]
-        if not ds:
+        if not ds:  # before the save, so a source that returned nothing leaves the old file whole
             raise SystemExit(f'{t}: no rows')
         print(f'{t:5} {len(ds):4} rows {ds[0]} .. {ds[-1]}')
+    save(path, rows)
     print(f'wrote {len(rows)} rows to {path}')
     return 0
 

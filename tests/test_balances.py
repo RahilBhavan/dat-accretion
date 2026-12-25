@@ -1,6 +1,6 @@
 import pytest
 from decimal import Decimal
-from dat.balances import net, CONVERTS, pref_notional, class_a, reserve_checks, PREF_ANCHOR, bmnr_flows, bmnr_basic, BMNR_A0, BMNR_A1, build_bmnr
+from dat.balances import net, CONVERTS, pref_notional, class_a, reserve_checks, PREF_ANCHOR, bmnr_flows, bmnr_segments, BMNR_A0, BMNR_A1, build_bmnr
 
 # 8-K filed 2026-09-21 (acc 0001193125-26-396093; file named mstr-20260914.htm)
 COINS = 846_000  # https://www.sec.gov/Archives/edgar/data/1050446/000119312526396093/mstr-20260914.htm
@@ -110,7 +110,7 @@ def test_bmnr_flows_unexplained():
     assert (d, flow, un) == (255_000_000, 145_000_000, 110_000_000)
 
 
-def test_bmnr_basic_scales_to_anchor_then_accumulates():
+def test_bmnr_segments_scale_to_anchor_then_accumulate():
     weeks = ['2026-05-31', '2026-06-07', '2026-07-12', '2026-07-19', '2026-07-26']
     gap = BMNR_A1[1] - BMNR_A0[1]
     # unexplained dR: $100 then $300 before the anchor (close $10 -> 10 and 30 shares, scaled to the gap);
@@ -118,16 +118,16 @@ def test_bmnr_basic_scales_to_anchor_then_accumulates():
     flows = {'2026-06-07': (0, 0, 100), '2026-07-12': (0, 0, 300), '2026-07-19': (0, 0, -50), '2026-07-26': (0, 0, 200)}
     closes = dict.fromkeys(weeks, 10.0) | {'2026-07-26': 20.0}
     acts = [act('2026-07-19', 'buyback_common', 'BMNR', units='5')]
-    out, scale, between = bmnr_basic(weeks, flows, closes, acts)
+    out, scales, between = bmnr_segments(weeks, flows, closes, acts)
     assert out['2026-05-31'][0] == BMNR_A0[1]
-    assert scale == pytest.approx(gap / 40)
+    assert scales[0][1] == pytest.approx(gap / 40)
     assert out['2026-06-07'][0] == pytest.approx(BMNR_A0[1] + gap / 4)
     assert out['2026-07-12'][0] == BMNR_A1[1] and 'anchored' in out['2026-07-12'][2]
     assert out['2026-07-19'][0] == BMNR_A1[1] - 5 and out['2026-07-19'][1] == 0
     assert out['2026-07-26'][0] == BMNR_A1[1] - 5 + 10 and 'estimated' in out['2026-07-26'][2]
 
 
-def test_bmnr_basic_scales_each_segment_to_the_next_filed_count(monkeypatch):
+def test_bmnr_segments_scale_each_to_the_next_filed_count(monkeypatch):
     from dat import balances
     monkeypatch.setattr(balances, 'BMNR_LATER', [('2026-08-31', 613_267_022, '2026-08-30', '10-K balance sheet'),
                                                  ('2026-11-04', 626_451_021, '2026-11-08', '10-K cover')])
@@ -162,8 +162,8 @@ def test_bmnr_rsu_switches_to_the_10k_count_after_8_31():
 def test_bmnr_buyback_in_anchor_week_raises():
     weeks = ['2026-05-31', '2026-07-12']
     with pytest.raises(ValueError, match='holds the 2026-07-09 anchor'):
-        bmnr_basic(weeks, {'2026-07-12': (0, 0, 100)}, dict.fromkeys(weeks, 10.0),
-                   [act('2026-07-12', 'buyback_common', 'BMNR', units='5')])
+        bmnr_segments(weeks, {'2026-07-12': (0, 0, 100)}, dict.fromkeys(weeks, 10.0),
+                      [act('2026-07-12', 'buyback_common', 'BMNR', units='5')])
 
 
 def test_bmnr_follow_on_bmnp_sale_raises():

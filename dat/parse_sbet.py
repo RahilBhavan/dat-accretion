@@ -7,14 +7,13 @@ Holdings totals must equal their stated native + LsETH + weETH parts. Issue and 
 10-Q equity statement when it covers them. The stated ETH change not explained by stated purchases is a `carry`
 row (inferred staking/LST accrual), unlike BitMine, whose "acquired" already includes staking.
 """
-import csv, os, re, sys, datetime as dt
+import os, re, sys, datetime as dt
 from decimal import Decimal
 from dat.parse_mstr import blocks, iso, fmt, num as cell, ACTION_FIELDS, STATED_FIELDS, DATE
-from dat.parse_bmnr import paragraphs, sentences, one, num, merge_write, NUMBER, SourceRetired
+from dat.parse_bmnr import paragraphs, check_near, one, num, merge_write, exhibits, ser, SourceRetired, AP, SITE_MAX_AGE
 
 CIK = 1981535
 START = '2026-06-01'
-AP = "[’']"
 N = r'([\d,]+)'
 
 # Holdings, each -> {date: coins}; parts -> {date: (native, LsETH, weETH[, wstETH])}.
@@ -80,19 +79,6 @@ CASH_ROW = 'Cash'  # balance sheet row label (in thousands)
 CAPITAL_ITEMS = {'1.01', '2.02', '2.03', '3.02', '3.03', '7.01', '8.01'}
 
 
-def check_near(paras, where):
-    for para in paras:
-        if re.search(r'forward-looking statements', para, re.I):
-            continue
-        for s in sentences(para):
-            if not re.search(NEAR, s, re.I):
-                continue
-            known = [m.span() for rx in KNOWN for m in re.finditer(rx, s)]
-            for m in re.finditer(NUMBER, s):
-                if not any(a <= m.start() < b for a, b in known):
-                    raise ValueError(f'{where}: unknown number {m.group(0)!r} near holdings/repurchase/offering/purchase: {s!r}')
-
-
 def cash_table(bs, where):
     """{date: Decimal USD} from a balance sheet table whose 'Cash' row follows a date header, in thousands."""
     out, thousands = {}, False
@@ -107,14 +93,8 @@ def cash_table(bs, where):
             elif r and r[0] == CASH_ROW and dates:
                 if not thousands:
                     raise ValueError(f'{where}: balance sheet Cash row without an "(In thousands" heading')
-                vals = r[1:1 + len(dates)]
-                out[dates[0]] = num(vals[0].replace(',', '')) * 1000
+                out[dates[0]] = num(r[1]) * 1000
     return out
-
-
-# Holdings dates that contradict the filing sequence, corrected with the evidence cited (parse_bmnr pattern).
-# None found in SharpLink's filings as of 2026-09-26.
-KNOWN_DATE_ERRATA = {}
 
 
 def parse(html, filing, url):
@@ -123,15 +103,12 @@ def parse(html, filing, url):
     where = f"{filing['accession']} ({url})"
     bs = blocks(html)
     paras = paragraphs(bs)
-    check_near(paras, where)
+    check_near(paras, where, NEAR, KNOWN, 'holdings/repurchase/offering/purchase')
     text = ' '.join(paras)
     hold, parts = {}, {}
 
     def put(d, coins):
         d = iso(d)
-        if filing['accession'] in KNOWN_DATE_ERRATA:
-            stated, fixed, _ = KNOWN_DATE_ERRATA[filing['accession']]
-            d = fixed if d == stated else d
         if hold.setdefault(d, coins) != coins:
             raise ValueError(f'{where}: conflicting ETH holdings for {d}: {hold[d]} vs {coins}')
         return d
@@ -340,7 +317,6 @@ def build(docs, eqs, prices):
 
 def main(data_dir='data'):
     from dat import edgar
-    from dat.parse_bmnr import exhibits
     from dat.prices import load
     docs = []
     for f in edgar.filings(CIK, since=START):
@@ -365,31 +341,21 @@ def main(data_dir='data'):
     return check(parsed, acts, [r for _, _, r in docs])
 
 
-def ser_sbet(html=None):
-    from dat.parse_bmnr import ser
-    return ser('SBET', html)
-
-
-SITE_MAX_AGE = 42  # days before SBET's own last filed date (not the calendar): SharpLink files holdings rarely
-
-
 def check(parsed, acts, docs=(), site=None):
-    """Print rolled (first stated + stated purchases) vs stated per filed date, the inferred carry, and the
-    parts check; compare stated ETH at the site's snapshot date. -> exit code."""
+    """Print each filed date's ETH change as stated purchases plus the inferred carry (they sum to it by construction), and
+    the parts check; compare stated ETH at the site's snapshot date, whose age is measured against SharpLink's own last
+    filed date (it files holdings rarely). -> exit code."""
     first = parsed[0]
-    rolled = first['coins']
     print(f"{first['week_end']} anchor stated={first['coins']}")
     for prev, r in zip(parsed, parsed[1:]):
         w = r['week_end']
         bought = sum(Decimal(a['units']) for a in acts if a['action'] == 'buy_coin' and prev['week_end'] < a['week_end'] <= w)
         carry = sum(Decimal(a['units']) for a in acts if a['action'] == 'carry' and a['week_end'] == w)
-        rolled += bought + carry
-        print(f"{w} dstated={r['coins'] - prev['coins']} purchases={bought} inferred_carry={carry} "
-              f"rolled={rolled} stated={r['coins']} rolled-stated={rolled - r['coins']:+}")
+        print(f"{w} stated={r['coins']} dstated={r['coins'] - prev['coins']} purchases={bought} inferred_carry={carry}")
     for d, ps in sorted({(d, ps) for r in docs for d, ps in r['parts'].items()}):
         print(f'{d} parts native+LsETH+weETH = {sum(ps)} = stated total (parse raises otherwise)')
     try:
-        site, snap = site or ser_sbet()
+        site, snap = site or ser('SBET')
     except SourceRetired as e:
         print(f'strategicethreserve.xyz RETIRED, no independent ETH check: {e}; stated SharpLink ETH is '
               f'not independently checked (stated holdings in the 8-Ks remain the source)')
