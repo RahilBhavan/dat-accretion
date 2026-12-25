@@ -133,7 +133,7 @@ def test_resolve_fails_the_step_when_the_close_fails(tmp_path):
 
 
 def test_workflows_resolve_only_on_success():
-    # text, not YAML: CI installs only pytest and numpy. Steps are split on their "- name:" lines.
+    # text, not YAML: CI installs only pytest. Steps are split on their "- name:" lines.
     for name, title in (('refresh', 'Weekly refresh failed'), ('snapshot', 'KPI snapshot failed')):
         text = (ROOT / '.github' / 'workflows' / f'{name}.yml').read_text()
         steps = re.split(r'\n\s*- name: ', text)
@@ -149,6 +149,15 @@ def test_workflows_resolve_only_on_success():
 def test_refresh_closes_the_hold_alert_only_when_no_firm_is_held():
     text = (ROOT / '.github' / 'workflows' / 'refresh.yml').read_text()
     assert '[ "${{ steps.refresh.outputs.code }}" != 0 ] || .github/scripts/resolve_issue.sh "Firm held back"' in text
+
+
+def test_pages_runs_only_when_a_deploy_is_possible_and_the_page_could_change():
+    yml = (ROOT / '.github' / 'workflows' / 'pages.yml').read_text()
+    assert "    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'\n" in yml
+    paths = re.search(r'^    paths: \[(.*)\]$', yml, re.M).group(1)
+    for needed in ("'site/**'", "'dat/**'", "'data/**'", 'pyproject.toml', 'requirements-dev.txt', '.github/workflows/pages.yml'):
+        assert needed in paths, needed
+    assert '["status"] == "pass"' in yml   # the gate itself stays
 
 
 # supersede_prs.sh: one open refresh PR at a time
