@@ -133,7 +133,7 @@ def test_resolve_fails_the_step_when_the_close_fails(tmp_path):
 
 
 def test_workflows_resolve_only_on_success():
-    # text, not YAML: CI installs only pytest and numpy. Steps are split on their "- name:" lines.
+    # text, not YAML: CI installs only pytest. Steps are split on their "- name:" lines.
     for name, title in (('refresh', 'Weekly refresh failed'), ('snapshot', 'KPI snapshot failed')):
         text = (ROOT / '.github' / 'workflows' / f'{name}.yml').read_text()
         steps = re.split(r'\n\s*- name: ', text)
@@ -149,6 +149,15 @@ def test_workflows_resolve_only_on_success():
 def test_refresh_closes_the_hold_alert_only_when_no_firm_is_held():
     text = (ROOT / '.github' / 'workflows' / 'refresh.yml').read_text()
     assert '[ "${{ steps.refresh.outputs.code }}" != 0 ] || .github/scripts/resolve_issue.sh "Firm held back"' in text
+
+
+def test_pages_runs_only_when_a_deploy_is_possible_and_the_page_could_change():
+    yml = (ROOT / '.github' / 'workflows' / 'pages.yml').read_text()
+    assert "    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'\n" in yml
+    paths = re.search(r'^    paths: \[(.*)\]$', yml, re.M).group(1)
+    for needed in ("'site/**'", "'dat/**'", "'data/**'", 'pyproject.toml', 'requirements-dev.txt', '.github/workflows/pages.yml'):
+        assert needed in paths, needed
+    assert '["status"] == "pass"' in yml   # the gate itself stays
 
 
 # supersede_prs.sh: one open refresh PR at a time
@@ -294,6 +303,20 @@ def test_verify_published_waits_out_the_cdns_ten_minute_cache():
     yml = (ROOT / '.github' / 'workflows' / 'refresh.yml').read_text()
     publish = re.search(r'id: publish\n(?:.*\n)*?\s+timeout-minutes: (\d+)', yml)
     assert int(publish.group(1)) * 60 >= (retries - 1) * wait + 10 * 60   # Pages run (<= 10 min) + the retry window
+
+
+def test_refresh_runs_the_slow_checks_only_when_there_is_something_to_publish():
+    yml = (ROOT / '.github' / 'workflows' / 'refresh.yml').read_text()
+    steps = re.split(r'\n {6}- (?=name: |uses: |run: )', yml)
+    at = lambda text: next(i for i, s in enumerate(steps) if text in s)
+    diff = at('id: diff\n')
+    assert at('python -m dat.refresh') < diff
+    for text in ('google-chrome --headless', 'id: tests\n', 'id: check\n'):
+        assert at(text) > diff
+        assert "\n        if: steps.diff.outputs.changed == 'true'\n" in steps[at(text)], text
+    # a run that publishes still needs both to have passed; a skipped step is not a success
+    merge = steps[at('id: merge\n')]
+    assert "steps.tests.outcome == 'success'" in merge and "steps.check.outcome == 'success'" in merge
 
 
 def test_refresh_step_timeouts_fit_inside_the_job_timeout():

@@ -16,7 +16,7 @@ description: Run one dat-accretion build step (0-6) end to end - branch, delegat
    - the acceptance check as a command or observable outcome, copied from the build plan,
    - style anchor: existing `dat/` modules; for patterns not yet here, `~/projects/spine`
      (`spine/*.py` for modules, `site/` for the page),
-   - constraints: stdlib + numpy only, `python -m dat.<module>` entry, parse by label and fail
+   - constraints: stdlib only, `python -m dat.<module>` entry, parse by label and fail
      loudly, every row keeps `filing_url`.
 
 4. **Verify.** Dispatch in parallel:

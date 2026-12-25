@@ -44,29 +44,11 @@ jobs:
           code=${PIPESTATUS[0]}
           echo "code=$code" >> "$GITHUB_OUTPUT"
           [ "$code" = 0 ] || [ "$code" = 2 ]
-      - name: memo PDF (Chrome is preinstalled on ubuntu-latest)
-        timeout-minutes: 3
-        run: |   # test -s: Chrome can exit 0 without writing the file
-          google-chrome --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=docs/memo.pdf file://$PWD/docs/memo.html
-          test -s docs/memo.pdf
-      - name: tests
-        id: tests
-        timeout-minutes: 5
-        continue-on-error: true
-        run: python -m pytest -q tests
-      # Same 5-minute step timeout as snapshot.yml: a hang ends this step, not the job, so the alert still runs.
-      - name: done check
-        id: check
-        timeout-minutes: 5
-        continue-on-error: true
-        run: |
-          set +e
-          python check.py 2>&1 | tee "$RUNNER_TEMP/check.log"
-          exit ${PIPESTATUS[0]}
       # memo.pdf differs on every build (Chrome stamps the creation time), so it alone is not a change; it rides
       # along in the commit below when something else changed. data/check.json is gitignored (the data branch has it).
       # A scheduled run publishes only when a filing changed the rows or a hold started or ended: prices move every day,
       # and a week's figures use that week's closes. A run started by hand publishes any change.
+      # Asked before the PDF, pytest and check.py: with nothing to publish, those three are skipped (decision O18).
       - name: anything changed?
         id: diff
         run: |
@@ -78,6 +60,28 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"; git status --porcelain -- "${paths[@]}"
           fi
+      - name: memo PDF (Chrome is preinstalled on ubuntu-latest)
+        if: steps.diff.outputs.changed == 'true'
+        timeout-minutes: 3
+        run: |   # test -s: Chrome can exit 0 without writing the file
+          google-chrome --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=docs/memo.pdf file://$PWD/docs/memo.html
+          test -s docs/memo.pdf
+      - name: tests
+        id: tests
+        if: steps.diff.outputs.changed == 'true'
+        timeout-minutes: 5
+        continue-on-error: true
+        run: python -m pytest -q tests
+      # Same 5-minute step timeout as snapshot.yml: a hang ends this step, not the job, so the alert still runs.
+      - name: done check
+        id: check
+        if: steps.diff.outputs.changed == 'true'
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          set +e
+          python check.py 2>&1 | tee "$RUNNER_TEMP/check.log"
+          exit ${PIPESTATUS[0]}
       - name: commit to refresh/<date>-<run>, push, open the PR (body pastes the real check.py output)
         id: pr
         if: steps.diff.outputs.changed == 'true'
