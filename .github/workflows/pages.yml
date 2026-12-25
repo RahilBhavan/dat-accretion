@@ -16,7 +16,8 @@ permissions:
 concurrency: pages
 jobs:
   build:
-    # A failed snapshot has just recorded a failing check.json, which this job would refuse to deploy (decision O19).
+    # After a failed snapshot, wait for the next passing one. Usually its check.json says fail, and this job would
+    # refuse to deploy anyway (decision O19).
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
