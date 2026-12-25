@@ -42,7 +42,7 @@ function tourPrice(t, m) {
 }
 
 const LABEL =
-  "An assay balance on a bench base. The left pan holds a stack of discs as tall as m, net mNAV; the right pan a stack as tall as q, the STRC price over $100; each disc is 0.1. The beam tips down on the taller side and is level when m equals q. The knob on the left sets m, the knob on the right sets the STRC price; the two sliders below the drawing set the same values.";
+  "An assay balance on a bench base. The left pan holds a stack of discs as tall as m, net mNAV; the right pan a stack as tall as q, the preferred price over $100; each disc is 0.1. The beam tips down on the taller side and is level when m equals q. The knob on the left sets m, the knob on the right sets the preferred price; the two sliders below the drawing set the same values.";
 
 // Knobs are pointer only: the range inputs below the card are the accessible controls (one tab stop each).
 function knobMarkup(name) {

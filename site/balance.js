@@ -148,8 +148,8 @@ const dots = points
 return `<g class="iso-dots" data-tone="${tone}">${dots}</g>`;
 }
 const RANGES = {
-price: { min: 80, max: 140, step: 0.5 },
-m: { min: 0.8, max: 1.5, step: 0.005 },
+price: { min: 60, max: 140, step: 0.5 },
+m: { min: 0.6, max: 1.5, step: 0.005 },
 };
 const RAISE = 120;
 const TILT_MAX = 12;
@@ -576,7 +576,7 @@ left -= span;
 return lo;
 }
 const LABEL =
-"An assay balance on a bench base. The left pan holds a stack of discs as tall as m, net mNAV; the right pan a stack as tall as q, the STRC price over $100; each disc is 0.1. The beam tips down on the taller side and is level when m equals q. The knob on the left sets m, the knob on the right sets the STRC price; the two sliders below the drawing set the same values.";
+"An assay balance on a bench base. The left pan holds a stack of discs as tall as m, net mNAV; the right pan a stack as tall as q, the preferred price over $100; each disc is 0.1. The beam tips down on the taller side and is level when m equals q. The knob on the left sets m, the knob on the right sets the preferred price; the two sliders below the drawing set the same values.";
 function knobMarkup(name) {
 return `<g class="balance-knob" data-knob="${name}" aria-hidden="true"><path class="balance-hit" d="${knobHit(name)}"/></g>`;
 }

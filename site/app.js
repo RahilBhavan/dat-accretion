@@ -40,6 +40,7 @@ const dateOf = (iso, o) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-U
 const longDate = iso => dateOf(iso, { month: 'short', day: 'numeric', year: 'numeric' });
 const shortDate = iso => dateOf(iso, { month: 'short', day: 'numeric' });
 const daysAgo = iso => Math.floor((Date.now() - Date.parse(iso + 'T00:00:00Z')) / 864e5);
+const cap = s => s[0].toUpperCase() + s.slice(1);
 const T = iso => Date.parse(iso + 'T00:00:00Z');
 const listed = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
 // The restyled copy of a filing (dat/filings.py) when built, else the document on sec.gov.
@@ -50,7 +51,10 @@ const link = (u, text, label) => '<a href="' + esc(doc(u)) + '" target="_blank" 
 const weeksOf = firm => DATA.weeks.filter(w => w.firm === firm);
 const latest = firm => weeksOf(firm).pop();
 const current = () => weeksOf(STATE.firm).find(w => w.week_end === STATE.week) || latest(STATE.firm);
-const whenText = w => (w.firm === 'SBET' ? 'filed for ' : 'week ending ') + longDate(w.week_end);
+// A row dated the last day of a quarter comes from a 10-Q or a split 8-K and covers part of a week.
+const partial = iso => /-(03-31|06-30|09-30|12-31)$/.test(iso) && new Date(iso + 'T00:00:00Z').getUTCDay() !== 0;
+const span = iso => partial(iso) ? 'part week to ' : 'week ending ';
+const whenText = w => (w.firm === 'SBET' ? 'filed for ' : span(w.week_end)) + longDate(w.week_end);
 const toBp = w => 1e4 / (w.n * w.S * w.p);  // dollars of value to common -> basis points of that week's n
 const breakEven = w => 100 * w.m;
 const close = w => w.q == null ? null : 100 * w.q;
@@ -64,15 +68,18 @@ function parts(w) {
 const addsAt = w => w.firm === 'SBET' ? w.m < 1 : w.q == null ? null : w.firm === 'MSTR' ? w.m > w.q : w.m < w.q;
 
 // ---- the week in words ----
+// actions.csv notes say where a row's dollars are not the 8-K's own: estimated at a close, or taken from the 10-Q.
+const isEst = i => /estimated/.test(i.note || '');
+const tenQ = i => ((i.note || '').match(/10-Q[^(]*\((https:[^)]+)\)/) || [])[1];
 function tradeWords(w) {
   const by = {};
   for (const i of trades(w)) {
-    const g = by[i.action + i.ticker] = by[i.action + i.ticker] || { ...i, usd: 0, units: 0 };
+    const g = by[i.action + i.ticker] = by[i.action + i.ticker] || { ...i, firm: w.firm, usd: 0, units: 0 };
     g.usd += i.usd; g.units += i.units;
   }
-  const say = { issue_common: g => 'sold ' + usd(g.usd) + ' of common stock', buyback_common: g => 'bought back ' + usd(g.usd) + ' of common stock',
+  const say = { issue_common: g => 'sold ' + usd(g.usd) + ' of common stock', buyback_common: g => 'bought back ' + (isEst(g) ? num(g.units) + ' shares of common stock (about ' + usd(g.usd) + ', estimated)' : usd(g.usd) + ' of common stock'),
     issue_pref: g => 'sold ' + usd(g.usd) + ' of ' + g.ticker + ' preferred', retire_pref: g => 'retired ' + usd(g.units) + ' of ' + g.ticker + ' preferred for ' + usd(g.usd),
-    buy_coin: g => 'bought ' + num(g.units) + ' ' + g.ticker, sell_coin: g => 'sold ' + num(g.units) + ' ' + g.ticker };
+    buy_coin: g => (g.firm === 'BMNR' ? 'acquired ' : 'bought ') + num(g.units) + ' ' + g.ticker, sell_coin: g => 'sold ' + num(g.units) + ' ' + g.ticker };
   return ['issue_common', 'issue_pref', 'buyback_common', 'retire_pref', 'buy_coin', 'sell_coin'].flatMap(a => Object.values(by).filter(g => g.action === a).map(say[a]));
 }
 function statement(w) {
@@ -82,15 +89,15 @@ function statement(w) {
 
 function rowsOf(w) {
   const rows = [], k = toBp(w), nm = FIRM[w.firm];
-  const what = { issue_common: 'Sold common stock', buyback_common: 'Bought back common', issue_pref: 'Sold ' + nm.pref, retire_pref: 'Retired ' + nm.pref, buy_coin: 'Bought ' + nm.coinName, sell_coin: 'Sold ' + nm.coinName };
+  const what = { issue_common: 'Sold common stock', buyback_common: 'Bought back common', issue_pref: 'Sold ' + nm.pref, retire_pref: 'Retired ' + nm.pref, buy_coin: (w.firm === 'BMNR' ? 'Acquired ' : 'Bought ') + nm.coinName, sell_coin: 'Sold ' + nm.coinName };
   const order = i => /common/.test(i.action) ? 0 : /pref/.test(i.action) ? 1 : 2;
   for (const i of trades(w).sort((a, b) => order(a) - order(b))) {
     const common = /common/.test(i.action), pref = /pref/.test(i.action);
     // Why the row adds or subtracts: what was paid or received per $1 of net coins, or per $100 of claim.
-    const how = common ? num(i.units) + ' shares at ' + price(i.price) + (i.m ? ', or $' + i.m.toFixed(2) + ' per $1 of net coins' : '')
+    const how = common ? num(i.units) + ' shares at ' + (isEst(i) ? 'the ' + price(i.price) + ' close (dollars estimated)' : price(i.price)) + (i.m ? ', or $' + i.m.toFixed(2) + ' per $1 of net coins' : '')
       : pref ? usd(i.units) + ' of claims at ' + price(i.price) + ' per $100'
-      : num(i.units) + ' ' + i.ticker + ' at ' + price(i.price) + (i.note && /estimated/.test(i.note) ? ' (estimated)' : '') + ', valued at the week\'s close';
-    rows.push({ what: what[i.action] + ' · ' + usd(i.usd), how, bp: i.bp, cls: common ? 'common' : pref ? 'pref' : 'coins', urls: [i.url] });
+      : num(i.units) + ' ' + i.ticker + ' at ' + price(i.price) + (isEst(i) ? ' (estimated)' : '') + ', valued at the week\'s close' + (w.firm === 'BMNR' ? '. Staking rewards are not separated' : '');
+    rows.push({ what: what[i.action] + ' · ' + usd(i.usd), how, bp: i.bp, cls: common ? 'common' : pref ? 'pref' : 'coins', urls: [i.url], tenQ: tenQ(i) });
   }
   if (Math.abs(w.est_issuance || 0) >= 0.5) rows.push({ what: 'Estimated share issuance', how: 'Not disclosed weekly; inferred from the change in cash', bp: w.est_issuance * k, cls: 'est', urls: [] });
   const carry = w.items.filter(i => i.action === 'carry');
@@ -119,9 +126,9 @@ function drawWeek() {
     + ' ' + f.unit + ', on ' + num(w.n * f.per, f.digits) + ' net.' : 'With no trades, the change came from the rows below.';
   const rows = rowsOf(w), lo = Math.min(0, ...rows.map(r => r.bp)), hi = Math.max(0, ...rows.map(r => r.bp)), span = hi - lo || 1;
   const pct = v => (v - lo) / span * 100, net = rows.reduce((a, r) => a + r.bp, 0), k = toBp(w);
-  const other = [['the ' + f.coinName + ' price move', w.price * k], ['converts crossing their conversion price', w.itm_flip * k]].filter(x => Math.abs(x[1]) >= 0.05);
+  const other = [['the ' + f.coinName + ' price move', w.price * k], [w.firm === 'MSTR' ? 'converts crossing their conversion price' : 'warrants and options crossing their exercise price', w.itm_flip * k]].filter(x => Math.abs(x[1]) >= 0.05);
   $('receipt').innerHTML = '<ul class="rc" style="--zero:' + pct(0).toFixed(2) + '%">' + rows.map(r => '<li><span class="what">' + esc(r.what) + '<span class="how">' + esc(r.how)
-    + r.urls.map((u, j) => ' · ' + link(u, 'filing' + (r.urls.length > 1 ? ' ' + (j + 1) : ''), 'Filing for: ' + r.what)).join('') + '</span></span><span class="bar" aria-hidden="true"><i class="fill-' + r.cls + '" style="left:' + pct(Math.min(0, r.bp)).toFixed(2)
+    + r.urls.map((u, j) => ' · ' + link(u, 'filing' + (r.urls.length > 1 ? ' ' + (j + 1) : ''), 'Filing for: ' + r.what)).join('') + (r.tenQ ? ' · dollars from the ' + link(r.tenQ, '10-Q', '10-Q for: ' + r.what) : '') + '</span></span><span class="bar" aria-hidden="true"><i class="fill-' + r.cls + '" style="left:' + pct(Math.min(0, r.bp)).toFixed(2)
     + '%;width:max(2px,' + (Math.abs(r.bp) / span * 100).toFixed(2) + '%)"></i></span><span class="bp">' + bps(r.bp) + '</span></li>').join('')
     + '<li class="sum"><span class="what">Net, before coin price</span><span class="bar"></span><span class="bp">' + bps(net) + '</span></li></ul>'
     + '<p class="after">' + (other.length ? 'Not drawn: ' + listed(other.map(x => x[0] + ' (' + bps(x[1]) + ')')) + '. ' : '') + 'Total change in net coins per share: <b>' + bps(w.observed * k) + '</b>. '
@@ -169,7 +176,7 @@ function overview() {
       const w = latest(firm), f = FIRM[firm], sbet = firm === 'SBET', n = trades(w).length;
       const where = sbet ? 'No preferred. A buyback adds while net mNAV is <b>below 1</b>; it was <b>' + w.m.toFixed(3) + '</b>.'
         : f.pref + ' closed at <b>' + price(close(w)) + '</b>. The rotation adds <b>' + f.side + ' ' + price(breakEven(w)) + '</b>.';
-      return '<button type="button" class="ov" data-firm="' + firm + '"><span class="ov-name">' + f.name + '<small>' + longDate(w.week_end) + (sbet ? ', last filed ' : ', ') + daysAgo(w.week_end) + ' days ago</small></span>'
+      return '<button type="button" class="ov" data-firm="' + firm + '"><span class="ov-name">' + f.name + '<small>' + longDate(w.week_end) + (sbet ? ', last filed holdings date, ' : ', ') + daysAgo(w.week_end) + ' days ago</small></span>'
         + '<span class="ov-bp">' + (n ? bps(tradesBp(w)) : 'None') + '</span><span class="ov-line">' + where + '</span></button>';
     }).join('') + '<p class="note">bp: hundredths of one percent of net coins per share. Net coins are coins plus cash, minus debt and preferred stock. BitMine\'s share count is <a href="#estimated">estimated</a> between filings.</p>';
   $('overview').onclick = ev => { const b = ev.target.closest('.ov'); if (b) { select(b.dataset.firm, latest(b.dataset.firm).week_end); $('picker').nextElementSibling.scrollIntoView(); } };
@@ -289,7 +296,7 @@ function drawPrice() {
   el.innerHTML = s + '</svg>';
   const say = w => whenText(w) + ': ' + (sbet ? 'net mNAV ' : f.pref + ' ') + show(at(w)) + ', break-even ' + (sbet ? '1' : show(be(w)));
   scrub(el, firm, ws, xs, $('price-title').textContent, say);
-  $('price-read').innerHTML = i < 0 ? 'No ' + f.pref + ' price for this week: it had not been issued.' : '<b>' + (sbet ? 'Filed for ' : 'Week ending ') + longDate(ws[i].week_end) + '.</b> '
+  $('price-read').innerHTML = i < 0 ? 'No ' + f.pref + ' price for this week: it had not been issued.' : '<b>' + cap(whenText(ws[i])) + '.</b> '
     + (sbet ? 'Net mNAV ' : 'Solid line: ' + f.pref + ' closed at ') + '<b>' + show(at(ws[i])) + '</b>. ' + (sbet ? '' : 'Dashed line: break-even <b>' + show(be(ws[i])) + '</b>. ') + link(ws[i].filing_urls[0], 'Open the filing');
 }
 
@@ -302,7 +309,7 @@ function drawTotal() {
     : STATE.firm === 'BMNR' ? 'BitMine\'s releases do not itemize cash flows, so no week is checked.' : 'It is mostly shares added on filed dates that no filing ties to an action.';
   $('total-note').innerHTML = 'Change in net coins per share × shares × coin price, added up by cause. The unexplained part is ' + nw(x.residual) + '. ' + why;
   const rows = [['Filed trades', x.actions, 'common'], ...(x.est_issuance ? [['Estimated issuance', x.est_issuance, 'est']] : []), [STATE.firm === 'SBET' ? 'Staking' : 'Dividends, interest', x.carry, 'carry'], ['Unexplained', x.residual, 'residual'],
-    ['Coin price', x.price, 'carry'], ['Convert crossings', x.itm_flip, 'carry'], ['Total change', x.observed, 'common']];
+    ['Coin price', x.price, 'carry'], [STATE.firm === 'MSTR' ? 'Convert crossings' : 'Warrant crossings', x.itm_flip, 'carry'], ['Total change', x.observed, 'common']];
   const lo = Math.min(0, ...rows.map(r => r[1])), hi = Math.max(0, ...rows.map(r => r[1])), pct = v => (v - lo) / (hi - lo || 1) * 100;
   $('total').style.setProperty('--zero', pct(0).toFixed(2) + '%');
   $('total').innerHTML = rows.map(([n, v, c], i) => '<div class="strip-row' + (i === rows.length - 1 ? ' obs' : '') + '"><span>' + n + '</span><span class="strip-bar" aria-hidden="true"><i class="fill-' + c + '" style="left:' + pct(Math.min(0, v)).toFixed(2) + '%;width:max(2px,' + (Math.abs(v) / (hi - lo || 1) * 100).toFixed(2) + '%)"></i></span><span>' + usd(v, true) + '</span></div>').join('');
@@ -333,9 +340,9 @@ function drawEth() {
   if (i >= 0) s += '<circle class="dot" cx="' + xs[i] + '" cy="' + Y(ws[i].per_1000) + '" r="6"/>';
   if (W >= 600) s += '<text class="strong" x="' + (xs[xs.length - 1] + 12) + '" y="' + (Y(z.per_1000) + 5) + '">' + z.per_1000.toFixed(2) + '</text>';
   el.innerHTML = s + months(X, base) + '</svg>';
-  scrub(el, 'BMNR', ws, xs, 'BitMine: ETH per 1,000 basic shares', r => 'week ending ' + longDate(r.week_end) + ': ' + r.per_1000.toFixed(2) + (r.estimated ? ', estimated share count' : ', filed share count'));
+  scrub(el, 'BMNR', ws, xs, 'BitMine: ETH per 1,000 basic shares', r => span(r.week_end) + longDate(r.week_end) + ': ' + r.per_1000.toFixed(2) + (r.estimated ? ', estimated share count' : ', filed share count'));
   const r = i >= 0 ? ws[i] : z;
-  $('eth-read').innerHTML = '<b>Week ending ' + longDate(r.week_end) + '.</b> ' + num(r.eth) + ' ETH ÷ ' + num(r.basic) + (r.estimated ? ' estimated' : ' filed') + ' shares = <b>' + r.per_1000.toFixed(2) + '</b> per 1,000. ' + link(r.filing_url, 'Open the release');
+  $('eth-read').innerHTML = '<b>' + cap(span(r.week_end)) + longDate(r.week_end) + '.</b> ' + num(r.eth) + ' ETH ÷ ' + num(r.basic) + (r.estimated ? ' estimated' : ' filed') + ' shares = <b>' + r.per_1000.toFixed(2) + '</b> per 1,000. ' + link(r.filing_url, 'Open the release');
 }
 
 // ---- map ----
@@ -417,11 +424,12 @@ function tryIt(q) {
   const start = w => [w.m, +close(w).toFixed(2)], num0 = (k, lo, hi) => { const v = parseFloat(q.get(k)); return v >= lo && v <= hi ? v : null; };
   TRY.program = q.get('trade') === 'BMNR' ? 'BMNR' : 'MSTR';
   const [m, p] = start(latest(TRY.program));
-  TRY.m = num0('m', .8, 1.5) ?? m;
-  TRY.price = num0('price', 80, 140) ?? p;
+  TRY.m = num0('m', .6, 1.5) ?? m;
+  TRY.price = num0('price', 60, 140) ?? p;
   if (window.Balance) {
     const tail = () => { const [a, b] = rotation(TRY.program, TRY.m, TRY.price / 100); return cash2(a + b) + ' per $100 raised, break-even ' + price(100 * TRY.m); };
-    $('balance').addEventListener('balancechange', ev => { TRY.m = ev.detail.m; TRY.price = ev.detail.price; result(); });
+    // On mount the drawing clamps to its sliders' range; the figures keep the filed values.
+    $('balance').addEventListener('balancechange', ev => { if (ev.detail.source === 'mount') return; TRY.m = ev.detail.m; TRY.price = ev.detail.price; result(); });
     BALANCE = window.Balance.mount($('balance'), { m: TRY.m, price: TRY.price, tour: false, bare: true, priceLabel: 'Preferred price', describe: tail });
   }
   result();
@@ -497,7 +505,7 @@ function toast(text) {
   toastTimer = setTimeout(() => { $('toast').classList.remove('on'); $('toast').textContent = ''; }, 2600);
 }
 function copy(url) {
-  const failed = () => toast('Copy failed. The address bar has this week\'s link.');
+  const failed = () => { history.replaceState(null, '', url); toast('Copy failed. The link is now in the address bar.'); };
   if (!navigator.clipboard) return failed();
   navigator.clipboard.writeText(url).then(() => toast('Link copied'), failed);
 }
