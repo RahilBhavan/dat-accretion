@@ -1,6 +1,6 @@
 // Page runtime for the rotation balance. build.mjs inlines this after the kit subset, model.mjs and
 // geometry.mjs, with STATIC (prebuilt SVG strings) and CSS defined, all inside one closure.
-const STYLE_ID = "balance-style-v2";
+const STYLE_ID = "balance-style-v3";
 const TOUR_DELAY = 1.4;
 const HIT_PX = 48; // knob hit area, CSS px, both ways (44 minimum plus margin)
 const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -42,7 +42,7 @@ function tourPrice(t, m) {
 }
 
 const LABEL =
-  "An assay balance on a bench base. The left pan holds a stack of discs as tall as m, net mNAV; the right pan a stack as tall as q, the STRC price over $100; each disc is 0.1. The beam tips down on the taller side and is level when m equals q. The knob on the left sets m, the knob on the right sets the STRC price; the two sliders below the drawing set the same values.";
+  "An assay balance on a bench base. The left pan holds a stack of discs as tall as m, net mNAV; the right pan a stack as tall as q, the preferred price over $100; each disc is 0.1. The beam tips down on the taller side and is level when m equals q. The knob on the left sets m, the knob on the right sets the preferred price; the two sliders below the drawing set the same values.";
 
 // Knobs are pointer only: the range inputs below the card are the accessible controls (one tab stop each).
 function knobMarkup(name) {
@@ -92,11 +92,11 @@ function mount(el, opts) {
     `<figure class="balance-figure"><div class="balance-card iso-plate">` +
     `<div class="balance-head"><span class="balance-fig">Fig 1 <span class="balance-tag">Illustration</span></span><span class="balance-title">The rotation balance</span></div>` +
     `<div class="balance-stage">${svgMarkup()}</div>` +
-    `<div class="balance-foot"><span class="balance-hint"><span class="balance-hint-wide">Drag a knob or slider, or use the arrow keys</span><span class="balance-hint-narrow">Drag a knob or slider</span></span><span class="balance-readout" data-readout><span data-line="1"></span><span data-line="2"></span></span></div>` +
+    (opts.bare ? "" : `<div class="balance-foot"><span class="balance-hint"><span class="balance-hint-wide">Drag a knob or slider, or use the arrow keys</span><span class="balance-hint-narrow">Drag a knob or slider</span></span><span class="balance-readout" data-readout><span data-line="1"></span><span data-line="2"></span></span></div>`) +
     `</div>` +
-    `<div class="balance-controls">${controlMarkup("m", "net mNAV (m)")}${controlMarkup("price", "STRC price")}</div>` +
+    `<div class="balance-controls">${controlMarkup("m", "net mNAV (m)")}${controlMarkup("price", opts.priceLabel || "STRC price")}</div>` +
     (today ? `<div class="balance-today"><button type="button" data-today>Set to the latest filed week</button><span>${esc(todayText(today))}</span></div>` : "") +
-    (opts.caption === false ? "" : `<figcaption class="balance-caption">Illustration with toy numbers, not filed figures. Left pan: m, the price common sells at per $1 of net coins. Right pan: q, the price paid per $1 of preferred claim (STRC price ÷ $100). Each disc is 0.1. The beam is level at m = q, where STRC trades at $100 × m, and tips down on the m side while the rotation adds coins per share. The dot on the price dial marks break-even.</figcaption>`) +
+    (opts.caption === false || opts.bare ? "" : `<figcaption class="balance-caption">Illustration with toy numbers, not filed figures. Left pan: m, the price common sells at per $1 of net coins. Right pan: q, the price paid per $1 of preferred claim (STRC price ÷ $100). Each disc is 0.1. The beam is level at m = q, where STRC trades at $100 × m, and tips down on the m side while the rotation adds coins per share. The dot on the price dial marks break-even.</figcaption>`) +
     `</figure>`;
   el.textContent = "";
   el.appendChild(root);
@@ -117,7 +117,7 @@ function mount(el, opts) {
 
   const still = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   const beam = { x: balance(shown.m, shown.price).tilt, v: 0 };
-  let touring = !still.matches, tourClock = 0, tau = 0.3, frame = 0, last = 0, visible = false, alive = true;
+  let touring = opts.tour !== false && !still.matches, tourClock = 0, tau = 0.3, frame = 0, last = 0, visible = false, alive = true;
   const drawn = { tilt: NaN, l: NaN, r: NaN, m: NaN, price: NaN, be: NaN };
   let lastEmit = "";
 
@@ -162,8 +162,8 @@ function mount(el, opts) {
     }
     const one = b.text.breakEven;
     const two = b.text.perRaise;
-    if (lines[0].textContent !== one) lines[0].textContent = one;
-    if (lines[1].textContent !== two) lines[1].textContent = two;
+    if (lines[0] && lines[0].textContent !== one) lines[0].textContent = one;
+    if (lines[1] && lines[1].textContent !== two) lines[1].textContent = two;
     return b;
   }
 
@@ -177,6 +177,12 @@ function mount(el, opts) {
   function describe() {
     const b = balance(target.m, target.price);
     const t = b.text;
+    if (opts.describe) {
+      const said = opts.describe(target.m, target.price);
+      ranges.m.setAttribute("aria-valuetext", `m ${t.m}; ${said}`);
+      ranges.price.setAttribute("aria-valuetext", `${t.price}; ${said}`);
+      return;
+    }
     const tail = `break-even STRC ${t.breakEvenValue}; sale ${t.sale}, retirement ${t.retirement}, ${t.total} per $120 raised`;
     ranges.m.setAttribute("aria-valuetext", `m ${t.m}; ${tail}`);
     ranges.price.setAttribute("aria-valuetext", `STRC ${t.price}; ${tail}`);
@@ -202,8 +208,8 @@ function mount(el, opts) {
     if (next.m !== undefined) target.m = clampTo("m", num(next.m, target.m));
     if (next.price !== undefined) target.price = clampTo("price", num(next.price, target.price));
     syncInputs();
-    describe();
     emit(source, target.m, target.price);
+    describe();
     run();
   }
 

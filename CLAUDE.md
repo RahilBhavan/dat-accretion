@@ -12,7 +12,7 @@ The original spec (it included outreach, so it stayed out of this public repo) i
 Python 3.12, stdlib only (pytest for tests). One `python -m dat.<module>` per step. Static site in `site/`.
 No database, no framework, no new dependency without asking. Shape copied from `~/projects/spine`.
 Node is used at build time only, for the balance figure (`node site-src/balance/build.mjs` writes `site/balance.js`;
-approved 2026-10-14). Fonts are self-hosted in `site/fonts/`.
+approved 2026-10-14). Fonts are self-hosted in `site/fonts/` (Archivo and IBM Plex Sans for the page; Source Serif 4 and IBM Plex Mono for the memo).
 
 ```
 uv venv && uv pip install -e '.[dev]'   # once
@@ -38,7 +38,7 @@ Run a step with `/build-step <n>`. One branch and one PR per step.
 | 2 | step-2-balances | 10-Q anchors rolled forward; prices.csv | R roll within disclosure rounding from 8/02 (method.md); every week has m and q for STRC |
 | 3 | step-3-parse-bmnr | BitMine rows, balances, weekly m and q (no staking carry; S estimated between filings) | rolled ETH within 0.1% of strategicethreserve.xyz at its snapshot date (data.md) |
 | 4 | step-4-engine | five formulas, exact recompute, attribution + residual | pytest incl. $3.895M STRC case; attribution + residual = observed Δn |
-| 5 | step-5-site | break-even map and attribution bars | 375px wide, no horizontal scroll; every dot links to its filing |
+| 5 | step-5-site | break-even map and attribution bars | 375px wide, no horizontal scroll; every dot leads to its filing (since M45: selecting a mark shows that week with its filing links) |
 | 6 | step-6-memo-check | memo, methodology, check.py | `python check.py` exits 0 against live API |
 
 Step 0 gate: if the rebuild misses 0.5% after an hour, anchor levels to the API snapshot and

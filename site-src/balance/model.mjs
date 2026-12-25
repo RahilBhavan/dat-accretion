@@ -5,8 +5,8 @@
 // Together, per $x raised: x(1/q - 1/m), which is positive exactly while m > q, i.e. STRC below $100 x m.
 
 export const RANGES = {
-  price: { min: 80, max: 140, step: 0.5 },
-  m: { min: 0.8, max: 1.5, step: 0.005 },
+  price: { min: 60, max: 140, step: 0.5 },
+  m: { min: 0.6, max: 1.5, step: 0.005 },
 };
 export const RAISE = 120;
 export const TILT_MAX = 12;
