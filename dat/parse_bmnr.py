@@ -9,7 +9,7 @@ strategicethreserve.xyz at the site's snapshot week.
 """
 import csv, json, os, re, sys, urllib.request, datetime as dt
 from decimal import Decimal
-from dat.parse_mstr import blocks, iso, money, ulp, fmt, ACTION_FIELDS, STATED_FIELDS, DATE, MONEY
+from dat.parse_mstr import blocks, iso, money, ulp, fmt, Skip, ACTION_FIELDS, STATED_FIELDS, DATE, MONEY
 
 CIK = 1829311
 BMNP_STATED = 100  # liquidation preference per BMNP share, USD (method.md)
@@ -50,7 +50,7 @@ KNOWN = [ACQUIRED, BUYBACK, BUYBACK_AVG, BUYBACK_YTD_HEAD, BUYBACK_YTD, BUYBACK_
          r'\btotal common equity repurchases to over [\d.]+ million common shares',
          r'\bexecuted the [\d.]+ million common stock buyback',
          r'\bfrom the [\d.]+ million purchased the week prior',
-         r'\bpast week{AP}s [\d.]+ million buyback'.replace('{AP}', AP),
+         rf'\bpast week{AP}s [\d.]+ million buyback',
          r'\bacquiring [\d.]+ million shares in \d{4} alone',
          r'\breduced pace of buys reflects that Bitmine repurchased [\d.]+ million common shares',
          r'\bof [\d,]+ shares of 9\.50% Series A Perpetual Preferred Stock\b.*? at a public offering price of \$[\d.]+ per share',
@@ -60,10 +60,6 @@ KNOWN = [ACQUIRED, BUYBACK, BUYBACK_AVG, BUYBACK_YTD_HEAD, BUYBACK_YTD, BUYBACK_
 NEAR = (r'repurchas|buyback|\boffering\b|\bacquired\b|at-the-market|registered direct|\bsold\b|\bATM\b|\bbought\b|purchas|'
         r'\bissued\b|redeem|\braised\b|\badded\b|\bplaced\b|\bproceeds\b')
 NUMBER = r'\$\d[\d,.]*|\b\d[\d,.]*\s(?:million|billion)\b|\b\d{1,3}(?:,\d{3})+\b'
-
-
-class Skip(Exception):
-    pass
 
 
 def paragraphs(bs):
@@ -81,18 +77,18 @@ def sentences(text):
     return re.split(r'(?<=[.!?”])\s+(?=[“"A-Z])', text)
 
 
-def check_near(paras, where):
-    """Raise on a number in a repurchase/offering/acquired/sale sentence that no known phrase consumes."""
+def check_near(paras, where, near=NEAR, known=KNOWN, what='repurchase/offering/acquired/sale'):
+    """Raise on a number in a sentence matching `near` that no `known` phrase consumes. parse_sbet passes its own lists."""
     for para in paras:
         if re.search(r'forward-looking statements', para, re.I):
             continue
         for s in sentences(para):
-            if not re.search(NEAR, s, re.I):
+            if not re.search(near, s, re.I):
                 continue
-            known = [m.span() for rx in KNOWN for m in re.finditer(rx, s)]
+            spans = [m.span() for rx in known for m in re.finditer(rx, s)]
             for m in re.finditer(NUMBER, s):
-                if not any(a <= m.start() < b for a, b in known):
-                    raise ValueError(f'{where}: unknown number {m.group(0)!r} near repurchase/offering/acquired/sale: {s!r}')
+                if not any(a <= m.start() < b for a, b in spans):
+                    raise ValueError(f'{where}: unknown number {m.group(0)!r} near {what}: {s!r}')
 
 
 def one(values, what, where):
@@ -211,7 +207,10 @@ def parse(html, filing, url, prev_week=None):
         raise ValueError(f'{where}: year-to-date buyback totals disagree or are not for {as_of[:4]}: {sorted(set(totals))}')
     pref = []
     for m in re.finditer(PREF_CLOSED, text):
-        d = dt.datetime.strptime(f'{m.group(1)}, {as_of[:4]}', '%B %d, %Y').date().isoformat()
+        day = lambda year: dt.datetime.strptime(f'{m.group(1)}, {year}', '%B %d, %Y').date().isoformat()
+        d = day(as_of[:4])
+        if d > filing['filed']:  # the sentence gives no year: a closing is in the past, so this one was last year's
+            d = day(int(as_of[:4]) - 1)
         net = one([num(n.group(1)) * 10 ** 6 for n in re.finditer(PREF_NET, text)], 'offering net proceeds', where)
         if net is None:
             raise ValueError(f'{where}: offering closed without net proceeds')
@@ -228,7 +227,7 @@ def build(releases, divs, prices):
     """releases: [(filing, url, parsed)] oldest first. -> (actions, stated, notes, staking estimate by week)."""
     from dat.prices import close_on_or_before
     acts, stated, notes, stake, prev = [], [], [], {}, None
-    bmnp_shares = Decimal(0)
+    bmnp_shares, closings = Decimal(0), set()
     prev_coins = None
     for f, url, r in releases:
         week = r['week_end']
@@ -260,10 +259,18 @@ def build(releases, divs, prices):
             acts.append(dict(base, action='buyback_common', ticker='BMNR', usd=fmt(shares * avg), units=fmt(shares),
                              avg_price=fmt(avg), note=note))
         for d, shares, price, net in r['pref']:
-            if (prev or '0000') < d <= week:
-                bmnp_shares += shares
-                acts.append(dict(base, action='issue_pref', ticker='BMNP', usd=fmt(net), units=fmt(shares * BMNP_STATED),
-                                 avg_price=fmt(price)))
+            # Later releases restate the closing without its year, so match the day, size and price, not the year.
+            if (d[5:], shares, price) in closings:
+                continue
+            if d > week:  # closed between the week end and the filing: next week's row
+                notes.append(f'PENDING: {week} release says an offering closed {d}, after its week end; no row until a later release')
+                continue
+            if d <= (prev or '0000'):
+                raise ValueError(f'{week} ({url}): offering closed {d}, on or before the prior release week {prev}, was never booked')
+            closings.add((d[5:], shares, price))
+            bmnp_shares += shares
+            acts.append(dict(base, action='issue_pref', ticker='BMNP', usd=fmt(net), units=fmt(shares * BMNP_STATED),
+                             avg_price=fmt(price)))
         if r['staked'] is None or r['yield'] is None:
             notes.append(f"{week} no staking estimate: {'staked ETH' if r['staked'] is None else '7-day yield'} not stated")
         else:
@@ -297,10 +304,6 @@ SER_URL = 'https://www.strategicethreserve.xyz/'
 
 class SourceRetired(LookupError):
     """The page says the site is winding down and no longer lists holdings (seen 2026-10-25)."""
-
-
-def ser_bmnr(html=None):
-    return ser('BMNR', html)
 
 
 def ser(ticker, html=None):
@@ -383,7 +386,7 @@ def check(parsed, stake, site=None):
         print(f"{w} dstated={d} acquired={acq} residual={d - acq} staking_est={stake.get(w, 0):.1f} (diagnostic) "
               f"rolled={rolled} stated={r['coins']} rolled-stated={rolled - r['coins']:+}")
     try:
-        site, snap = site or ser_bmnr()
+        site, snap = site or ser('BMNR')
     except SourceRetired as e:
         print(f'strategicethreserve.xyz RETIRED, no independent ETH check: {e}; rolled ETH after the last site snapshot '
               f'is not independently checked (stated holdings in the 8-Ks remain the source)')

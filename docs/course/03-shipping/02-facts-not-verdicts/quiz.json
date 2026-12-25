@@ -50,15 +50,15 @@
     },
     {
       "stage": "post",
-      "question": "BitMine's closest week sits 0.53% above the line and its share estimate carries up to 0.43% upward bias. What does `closest()` in dat/memo.py do if a week's bias grows past its margin?",
+      "question": "BitMine's estimated share count carries an upward bias. What does `closest()` in dat/memo.py do when a week's bias is larger than its margin above the line?",
       "options": [
         "Rounds the bias down",
         "Prints a warning and continues",
-        "Raises ValueError and fails the build with \"rewrite the footnote\"",
+        "Names that week in the memo's footnote as one the bias could move",
         "Drops the week from the count"
       ],
       "correct": 2,
-      "explanation": "It checks m × (1 − that week's bias) > q for every BitMine week and raises when any fails, so the title's count can't silently go wrong."
+      "explanation": "It checks m × (1 − that week's bias) against q for every BitMine week above the line and lists the ones that would land at or below it. The build does not fail; the reader sees which weeks are inside the bias."
     }
   ]
 }

@@ -59,3 +59,22 @@ def test_share_price_split_multiplies_back_exactly():
     assert 'BMNR closed +10.0%: ETH price +5.0%, ETH per share +1.0% and mNAV +3.7%' in html
     assert html.count('<svg') == 2  # a wide drawing and a phone drawing, so labels never shrink below 11px
     assert filings.ruler('BMNR', '2026-05-31', [w('2026-05-31', 30, 2000, .004)]) == ''
+
+
+CTX = {'attribution': [{'firm': 'MSTR', 'week_end': '2026-10-04', 'action': 'issue_common', 'ticker': 'MSTR', 'usd': '15700000',
+                        'dn_exact': '1e-9', 'm': '1.04', 'q': ''}],
+       'weekly': [{'firm': 'MSTR', 'week_end': '2026-10-04', 'n': '0.002', 'p': '100000'}],
+       'balances': [{'firm': 'MSTR', 'date': '2026-10-04', 'shares_diluted': '400000000'}]}
+
+
+def test_effect_matches_the_engine_row_in_whole_dollars():
+    # actions.csv keeps cents (units × price); attribution.csv writes whole dollars
+    assert 'Applied at m 1.040' in filings.effect(dict(ROW, usd='15699999.76'), CTX)
+    assert filings.effect(dict(ROW, usd='15699998'), CTX) == ''
+
+
+def test_sharplink_rows_read_as_filed_dates_not_weeks():
+    row = dict(ROW, firm='SBET', week_end='2026-06-28', ticker='SBET')
+    [note] = filings.notes_for([row], []).values()
+    assert 'filed holdings date 2026-06-28' in note and 'week' not in note
+    assert filings.dated('MSTR', ['2026-09-30', '2026-10-04']) == 'weeks ending 2026-09-30, 2026-10-04'

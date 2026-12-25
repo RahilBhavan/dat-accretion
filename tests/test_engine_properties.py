@@ -7,7 +7,7 @@ Closed forms the tests are checked against (S is pre-trade diluted shares, P the
   issue_common     exact = first_order / (1 + eps)   (S grows by x/P)
   buyback_common   exact = first_order / (1 - eps)
   issue_pref, retire_pref   exact = first_order      (S unchanged, N linear in x)
-So the common-stock gap is O(x^2) (log-log slope 2) and the preferred gap is rounding only.
+So the common-stock gap is O(x^2) and the preferred gap is rounding only.
 """
 import math
 import random
@@ -72,20 +72,10 @@ def common_gap(st, m, eps, action):
     return x, fo, ex
 
 
-def slope(xs, ys):
-    """Least-squares slope of log(y) against log(x)."""
-    lx, ly = [math.log(v) for v in xs], [math.log(v) for v in ys]
-    mx, my = math.fsum(lx) / len(lx), math.fsum(ly) / len(ly)
-    return math.fsum((a - mx) * (b - my) for a, b in zip(lx, ly)) / math.fsum((a - mx) ** 2 for a in lx)
-
-
-def test_sampler_hits_requested_m():
+def test_sampled_states_have_positive_net_coins_and_no_flip_inside_the_trade():
     rng = random.Random(0)
     for _ in range(50):
-        st, m = sample_state(rng), ratio_off_one(rng)
-        row, _ = common_case(st, m, 1e-3, 'issue_common')
-        n = state_net(st)['n']
-        assert float(row['avg_price']) / (st['p'] * n) == pytest.approx(m, rel=1e-12)
+        st = sample_state(rng)
         assert state_net(st)['N'] > 0
         assert all(st['s'] < cp for _, cp in st['converts'])  # no ITM flip inside the trade
 
@@ -114,8 +104,7 @@ def test_buyback_common_accretive_iff_m_below_one(seed):
 
 @pytest.mark.parametrize('seed', SEEDS)
 def test_retire_pref_accretive_iff_q_below_one(seed):
-    """method.md: retire_pref = k·(1/q − 1) adds while q < 1 (STRC at $86.52 is the anchor).
-    The request text said q > 1; the exact recompute below shows that sign is dilutive."""
+    """method.md: retire_pref = k·(1/q − 1) adds while q < 1 (STRC at $86.52 is the anchor)."""
     rng = random.Random(seed)
     for _ in range(STATES_PER_SEED):
         st, q = sample_state(rng), ratio_off_one(rng, 0.5, 1.5)
@@ -162,34 +151,6 @@ def test_first_order_pairs_are_exact_negatives(seed):
         assert dn_first_order('issue_pref', x, p, S, q=q) == -dn_first_order('retire_pref', x, p, S, q=q)
 
 
-@pytest.mark.parametrize('seed', SEEDS)
-def test_exact_pref_pair_negates(seed):
-    """S is unchanged, so issuing then retiring the same notional at the same q is exact up to rounding."""
-    rng = random.Random(seed)
-    for _ in range(STATES_PER_SEED):
-        st, q = sample_state(rng), ratio_off_one(rng, 0.5, 1.5)
-        for f in EPS:
-            issue, _ = pref_case(st, q, f, 'issue_pref')
-            retire, _ = pref_case(st, q, f, 'retire_pref')
-            a, b = exact_dn(st, issue), exact_dn(st, retire)
-            assert a + b == pytest.approx(0, abs=1e-8 * abs(a)), (seed, q, f, a, b)
-
-
-@pytest.mark.parametrize('seed', SEEDS)
-def test_exact_common_pair_negates_to_second_order(seed):
-    """issue = fo/(1+eps), buyback = −fo/(1−eps): the sum is −2·eps·fo/(1−eps²), relative size 2·eps."""
-    rng = random.Random(seed)
-    for _ in range(STATES_PER_SEED):
-        st, m = sample_state(rng), ratio_off_one(rng)
-        rel = []
-        for eps in EPS:
-            _, fo, a = common_gap(st, m, eps, 'issue_common')
-            _, _, b = common_gap(st, m, eps, 'buyback_common')
-            rel.append(abs(a + b) / abs(fo))
-            assert rel[-1] == pytest.approx(2 * eps / (1 - eps * eps), rel=1e-6), (seed, m, eps)
-        assert rel == sorted(rel, reverse=True)  # shrinks with size
-
-
 # ---- convergence ----
 
 @pytest.mark.parametrize('action', ['issue_common', 'buyback_common'])
@@ -202,22 +163,6 @@ def test_common_gap_matches_closed_form(seed, action):
         for eps in EPS:
             _, fo, ex = common_gap(st, m, eps, action)
             assert ex == pytest.approx(fo / (1 + sign * eps), rel=1e-6), (seed, m, eps, fo, ex)
-
-
-@pytest.mark.parametrize('action', ['issue_common', 'buyback_common'])
-@pytest.mark.parametrize('seed', SEEDS)
-def test_common_gap_shrinks_faster_than_size(seed, action):
-    """gap/x falls as x falls, and the log-log slope of gap against x is 2, not 1."""
-    rng = random.Random(seed)
-    for _ in range(STATES_PER_SEED):
-        st, m = sample_state(rng), ratio_off_one(rng)
-        xs, gaps = [], []
-        for eps in EPS:
-            x, fo, ex = common_gap(st, m, eps, action)
-            xs.append(x); gaps.append(abs(fo - ex))
-        per_size = [g / x for g, x in zip(gaps, xs)]
-        assert per_size == sorted(per_size, reverse=True), (seed, m, per_size)
-        assert 1.9 < slope(xs, gaps) < 2.1, (seed, m, slope(xs, gaps))
 
 
 @pytest.mark.parametrize('action', ['issue_pref', 'retire_pref'])

@@ -33,6 +33,7 @@ ValueError: mNav: expected a finite number > 0, got '1.19'
 | message | trigger | what to do |
 |---|---|---|
 | `Provide an identifying SEC User-Agent containing your contact email` | `SECClient` built with a user agent lacking `@` | Pass a UA with a contact address (decision O7). |
+| `SEC response cut short, {missing} bytes missing; no synthetic substitute: {url}` | the connection dropped before the whole document arrived | Rerun. Nothing was cached. |
 | `SEC response exceeded the 25 MB local limit` | a document over 25 MB | Check the URL points at a filing document, not an archive. |
 | `SEC access failed; no synthetic substitute: {url}: {exc}` | an HTTP error other than 429/503, a 429/503 after three retries (5, 15, 45 s), a URL error or timeout | Rerun later for 429/503 (decision O6); for 404, check the URL. A `EDGAR {code} on {url}; retry in {wait}s` line precedes each retry. |
 
@@ -47,7 +48,7 @@ ValueError: mNav: expected a finite number > 0, got '1.19'
 | message | trigger | what to do |
 |---|---|---|
 | `{ticker}: no close in [{lo}, {date}]` | `close_on_or_before` finds no close in the 7 days up to `date` | Rerun `python -m dat.prices`; if it persists, the ticker stopped trading or Yahoo dropped it. |
-| `{t}: no rows` (SystemExit) | `main()` fetched nothing for a ticker | Check the ticker and the feed; nothing is backfilled. |
+| `{t}: no rows` (SystemExit) | `main()` fetched nothing for a ticker | Check the ticker and the feed. `prices.csv` is left as it was. |
 
 ## dat.parse_mstr
 
@@ -85,7 +86,7 @@ ValueError: mNav: expected a finite number > 0, got '1.19'
 | `BMNP dividend paid {d}: conflicting per-share amounts {paid}` | two per-share amounts for one payment date | Read both declarations. |
 | `{t}: no close on {date} (BMNR price date for week {week})` | ETH or BMNR close missing on the BMNR price date | Rerun `dat.prices`. |
 | `{SER_URL}: no {ticker} currentReserve/snapshotDate in page data` | strategicethreserve.xyz changed its page | Update the regex in `ser()`. |
-| exit 1 | rolled ETH more than 0.1% off the site, or the site snapshot over 42 days before the last week | Compare the printed dates (decision B9). |
+| exit 1 | rolled ETH more than 0.1% off the site | Compare the printed dates. A snapshot over 42 days old prints STALE and passes (decision B12). |
 
 ## dat.parse_sbet
 
@@ -120,14 +121,13 @@ ValueError: mNav: expected a finite number > 0, got '1.19'
 |---|---|---|
 | `unknown action {act}` | an actions.csv `action` outside the enum | Fix the parser row; the enum is in method.md. |
 | `states: unknown firm {firm!r}; add its branch here` | `states()` called with a firm other than MSTR, BMNR or SBET (#15) | Add the firm's branch to `states()` (decision A9). |
-| exit 1 | rows do not sum to observed Δn (`identity FAILED`) or rebuilt n differs from weekly.csv | Rerun `dat.balances`; then debug `attribute()`. |
+| exit 1 | rebuilt n differs from weekly.csv, or an in-scope Strategy week fails the residual test | Rerun `dat.balances`; then look for a flow the parser missed. |
 
 ## dat.memo
 
 | message | trigger | what to do |
 |---|---|---|
 | `BitMine weeks {weeks} have no S bias: rerun dat.balances` | a new BitMine week without a bias | Rerun the pipeline in order. |
-| `BitMine m x (1 - that week's S bias) is not above q in weeks {bad}: rewrite the footnote` | removing the share bias moves a week across the line (decision M5) | The memo's footnote no longer holds; rewrite it from the data. |
 
 ## dat.refresh
 
@@ -142,6 +142,6 @@ ValueError: mNav: expected a finite number > 0, got '1.19'
 
 ## Exercises
 
-1. Run `.venv/bin/python -m pytest -q -k "raises"` (it selects 46 of 144 tests) and match five of them to rows on this page.
+1. Run `.venv/bin/python -m pytest -q -k "raises"` and match five of them to rows on this page.
 2. In `tests/test_parse_mstr.py`, `test_hypothetical_or_negated_reserve_flow_raises` feeds `parse()` the sentence "Strategy may use up to $50.0 million of the USD Reserve to pay future dividends." Predict the message from the tables above, then write a third sentence of your own that should raise the same error and add it to the test's parameter list.
 3. Delete the 2026-09-20 row from a copy of `data/staking.csv` in a scratch data directory, run `.venv/bin/python -c "from dat.balances import bmnr_s_bias; print(bmnr_s_bias('<dir>', '2026-09-20'))"`, and find the message above. The directory needs `balances.csv`, `prices.csv` and `staking.csv`.

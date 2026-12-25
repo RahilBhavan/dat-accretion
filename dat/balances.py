@@ -5,8 +5,8 @@ https://www.sec.gov/Archives/edgar/data/1050446/000119312526363557/d431748dfwp.h
 In-the-money (s > conversion price) converts and prefs leave D/F and add their shares to S.
 Other debt (the secured term loan) is not deducted.
 
-Step 2 (`python -m dat.balances`): per stated 8-K week, C and R as stated, D/F/S from Q3 10-Q anchors
-rolled by actions.csv -> data/balances.csv and data/weekly.csv; prints the R check (method.md).
+Step 2 (`python -m dat.balances`): per stated 8-K week, C and R as stated, D and S from Q3 10-Q anchors and F from Q2 10-Q
+anchors, rolled by actions.csv -> data/balances.csv and data/weekly.csv; prints the R check (method.md).
 """
 import csv, os, sys
 from decimal import Decimal
@@ -124,7 +124,7 @@ def build(stated, actions, prices):
     rows = sorted(stated, key=lambda s: s['week_end'])
     for i, st in enumerate(rows):
         week = st['week_end']
-        src = f"8-K {accession(st['filing_url'])}; 10-Q 6/30 roll"
+        src = f"8-K {accession(st['filing_url'])}; D and S from the Q3 10-Q, F from the Q2 10-Q, rolled"
         if st['usd_reserve']:
             R = float(st['usd_reserve']) + float(st['usd_cash'] or 0)
             last_r = (R, accession(st['filing_url']), week, bool(st['usd_cash']))
@@ -194,21 +194,15 @@ def bmnr_flows(stated, actions):
     return out
 
 
-def bmnr_basic(weeks, flows, closes, actions):
-    """{week: (basic shares, estimated shares added that week, label)}. Estimate = max(unexplained dR, 0) / BMNR close.
-    Weeks up to a filed count (A1 7/09 cover, then the FY-end 10-K's 8/31 balance sheet and 11/04 cover, BMNR_LATER):
-    estimates scaled so the previous anchor + issuance - buybacks = that count there. Weeks after the last anchor:
-    that count + unscaled estimates - buybacks. -> (levels, first segment's scale, its weeks)."""
-    out, scales, between = bmnr_segments(weeks, flows, closes, actions)
-    return out, scales[0][1], between
-
-
 def md(d):
     return f'{int(d[5:7])}/{d[8:]}'
 
 
 def bmnr_segments(weeks, flows, closes, actions):
-    """bmnr_basic's levels plus every segment's scale: -> ({week: (basic, added, label)}, [(anchor week, scale)], first weeks)."""
+    """-> ({week: (basic shares, estimated shares added that week, label)}, [(anchor week, scale)], first segment's weeks).
+    Estimate = max(unexplained dR, 0) / BMNR close. Weeks up to a filed count (A1 7/09 cover, then the FY-end 10-K's 8/31
+    balance sheet and 11/04 cover, BMNR_LATER): estimates scaled so the previous anchor + issuance - buybacks = that
+    count there. Weeks after the last anchor: that count + unscaled estimates - buybacks."""
     bb = {}
     for a in actions:
         if a['action'] == 'buyback_common':
@@ -251,7 +245,7 @@ def bmnr_segments(weeks, flows, closes, actions):
 def bmnr_s_bias(data_dir='data', asof=None):
     """(bias, week): upward bias in BitMine S at week `asof` (default: its last balances.csv week), as a share of S (method.md "BitMine S").
     Staked ETH (data/staking.csv, parse_bmnr's estimate) is costed as a cash purchase, so each week after the one
-    holding the 7/09 anchor adds eth_est x ETH close / BMNR close shares via unexplained dR. Upper bound: weeks
+    holding the latest filed count adds eth_est x ETH close / BMNR close shares via unexplained dR. Upper bound: weeks
     whose unexplained dR is floored at 0 add fewer."""
     from dat.prices import load, close_on_or_before
     prices = load(os.path.join(data_dir, 'prices.csv'))
@@ -415,6 +409,14 @@ def build_sbet(stated, actions, prices):
 def read(path):
     with open(path, newline='') as f:
         return list(csv.DictReader(f))
+
+
+def load(data_dir, firm):
+    """One firm's (balances by date, {week: weekly row with float p and s}, stated by week, actions)."""
+    pick = lambda f: [r for r in read(os.path.join(data_dir, f)) if r['firm'] == firm]
+    bal = sorted(pick('balances.csv'), key=lambda b: b['date'])
+    weekly = {r['week_end']: {**r, 'p': float(r['p']), 's': float(r['s'])} for r in pick('weekly.csv')}
+    return bal, weekly, sorted(pick('stated.csv'), key=lambda r: r['week_end']), pick('actions.csv')
 
 
 def write(path, fields, rows):

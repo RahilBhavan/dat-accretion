@@ -1,6 +1,6 @@
 # BitMine ETH held as a share of ETH supply, by week
 
-Each row is the share BitMine's own weekly 8-K release states (Exhibit 99.1), at the precision it prints, with the ETH held and the supply figure from the same release. `Computed` divides ETH held by the stated supply as a check; the supply is rounded to 0.1 million, so it can differ from the stated share by about 0.04 points. Nothing is estimated: a release without the sentence stops the build.
+Each row is the share BitMine's own weekly 8-K release states (Exhibit 99.1), at the precision it prints, with the ETH held and the supply figure from the same release. `Computed` divides ETH held by the stated supply as a check; the supply is rounded to 0.1 million, so it can differ from the stated share by about 0.04 points. Nothing is estimated: the figures are blank where a release has no such sentence, or its headline and text disagree.
 
 | Week ending | Filed | ETH held | Stated share of supply | Supply stated (million ETH) | Computed | Filing |
 |---|---|---|---|---|---|---|
@@ -31,3 +31,6 @@ Each row is the share BitMine's own weekly 8-K release states (Exhibit 99.1), at
 | 2026-11-15 | 2026-11-16 | 6,077,745 | 4.97% | 122.2 | 4.97% | [Exhibit 99.1](https://www.sec.gov/Archives/edgar/data/1829311/000149315226052063/ex99-1.htm) |
 | 2026-11-22 | 2026-11-23 | 6,085,564 | 4.98% | 122.2 | 4.98% | [Exhibit 99.1](https://www.sec.gov/Archives/edgar/data/1829311/000149315226053668/ex99-1.htm) |
 | 2026-11-29 | 2026-11-30 | 6,093,204 | 4.98% | 122.3 | 4.98% | [Exhibit 99.1](https://www.sec.gov/Archives/edgar/data/1829311/000149315226054588/ex99-1.htm) |
+| 2026-12-06 | 2026-12-07 | 6,101,827 | 4.99% | 122.3 | 4.99% | [Exhibit 99.1](https://www.sec.gov/Archives/edgar/data/1829311/000149315226055522/ex99-1.htm) |
+| 2026-12-13 | 2026-12-14 | 6,109,405 | 4.99% | 122.3 | 5.00% | [Exhibit 99.1](https://www.sec.gov/Archives/edgar/data/1829311/000149315226056596/ex99-1.htm) |
+| 2026-12-20 | 2026-12-21 | 6,115,953 | 5.00% | 122.3 | 5.00% | [Exhibit 99.1](https://www.sec.gov/Archives/edgar/data/1829311/000149315226057580/ex99-1.htm) |

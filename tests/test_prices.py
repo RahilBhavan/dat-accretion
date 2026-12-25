@@ -48,3 +48,13 @@ def test_close_on_or_before_raises_past_7_days():
         close_on_or_before(PRICES, 'MSTR', '2026-06-13')
     with pytest.raises(LookupError):
         close_on_or_before(PRICES, 'MSTR', '2026-06-03')
+
+
+def test_a_source_with_no_rows_leaves_the_old_file(tmp_path, monkeypatch):
+    from dat import prices
+    path = tmp_path / 'prices.csv'
+    path.write_text('date,ticker,close\n2026-06-05,STRC,99.0\n')
+    monkeypatch.setattr(prices, 'fetch', lambda only=None: [])
+    with pytest.raises(SystemExit, match='STRC: no rows'):
+        prices.main(str(tmp_path), 'STRC')
+    assert path.read_text() == 'date,ticker,close\n2026-06-05,STRC,99.0\n'

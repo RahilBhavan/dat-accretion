@@ -17,8 +17,8 @@ concurrency: refresh
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    # Step timeouts add up to 87 min on purpose (a hung step must end its own step so the alert still runs); the job
-    # limit sits above that sum, so the job limit is a backstop and never cuts a step short.
+    # A hung step must end its own step so the alert still runs, so this limit sits above the sum of the step
+    # timeouts (tests/test_workflow_scripts.py checks it): a backstop that never cuts a step short.
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v7
@@ -249,7 +249,7 @@ jobs:
           fi
           echo "refresh result: $line"
           echo "refresh result: $line" >> "$GITHUB_STEP_SUMMARY"
-      # cancelled() too: a job that hits its 60-minute limit is cancelled, and that must alert as well.
+      # cancelled() too: a job that hits its time limit is cancelled, and that must alert as well.
       - name: alert (one open issue per failure streak; comment on it if already open)
         if: failure() || cancelled()
         env:

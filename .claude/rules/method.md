@@ -111,6 +111,7 @@ Bitcoin Magazine figure $3.895M uses $24.998M and is the unit-test anchor below.
 | stated.csv | firm, week_end, filed, filing_url, coins, usd_reserve, usd_cash, reserve_in, reserve_out, usd_reserve_prec, usd_cash_prec |
 | weekly.csv | firm, week_end, price_date, p, s, q, m, n |
 | staking.csv | week_end, eth_est (BitMine staking estimate; sizes the S bias, never booked) |
+| bmnr_supply_share.csv | week_end, filed, eth_held, stated_pct, supply_million, computed_pct, filing_url (dat.supply_share; not used by the page or memo) |
 | behind.csv | firm, last_week, since, filing_url, reason (firms dat.refresh holds at their last good week, decisions O15; empty when none) |
 
 stated.csv holds each 8-K's own aggregates, the targets for Step 1 (coins) and Step 2 (reserve).
@@ -195,8 +196,8 @@ stated purchases (6/28 +949, 6/30 +156, 8/03 +2,057), usd 0, ticker STAKE, label
 staking/LST accrual". Rolled ETH therefore equals stated ETH by construction; the independent
 checks are the parts sum and strategicethreserve.xyz.
 
-R = cash, stated on the balance sheet only: 6/30 $56,195K (in the -036741 release). Other filed
-dates roll it from 6/30 by filed cash flows (6/16: $8,996,400), labeled; operating costs and
+R = cash, stated on the balance sheet only: 6/30 $56,195K (in the -036741 release) and 9/30 $47,902K (release filed 11/09). Other
+filed dates roll it from those by filed cash flows (6/16: $8,996,400), labeled; operating costs and
 staking revenue are not itemized, so they are not in R and land in the residual. USDC line is $0.
 The $100M Galaxy fund commitment (8/07) is not in R or D.
 D = 0: total liabilities $5,572K at 6/30 are payables and accrued expenses; no debt or converts.
@@ -226,7 +227,9 @@ units × $1,611.04 = $16,110,400. Notes on the rows say where the usd comes from
 
 Residuals are reported, not tested (no R check). 6/28 is zero by construction (R rolled by the
 same flows, carry inferred); 6/30 carries the 49,265 PSUs entering S; 8/03 carries the July RSU
-and PSU grants and award shares added to S. None of these is an action.
+and PSU grants and award shares added to S; 9/30 carries cash that fell $8.29M with no filed flow (-$8.27M of value to
+common), a lower award count (+$7.64M) and 43,462 more basic shares than filed flows explain (-$0.45M), measured
+2026-12-25. None of these is an action.
 
 8-Ks are read only when their EDGAR items include 1.01, 2.02, 2.03, 3.02, 3.03, 7.01 or 8.01;
 others (e.g. 5.02, 5.07) are skipped with a printed line. 2.02 is in the set because SharpLink's

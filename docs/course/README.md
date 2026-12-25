@@ -4,6 +4,8 @@ A course that teaches this project from the ground up: the finance, parsing SEC 
 
 Each lesson is a folder with `en.md` (the lesson) and `quiz.json` (two questions before reading, three after). Lessons follow one layout: Learning Objectives, The Problem, The Concept, Build It, Use It, Ship It, Decisions, Exercises. The course is currently read on GitHub: `widget` blocks appear as plain-text exercises, and quizzes are available as JSON in each lesson folder.
 
+Outputs printed in the lessons are as of September 2026 unless a lesson says otherwise. Running the same command today prints the current data.
+
 
 ## 00 · Foundations
 

@@ -10,7 +10,7 @@
 ## Learning Objectives
 
 - Say what each of the four workflows does, when it runs, and what it writes
-- Trace `python -m dat.refresh` through its `STEPS` and give the meaning of exit codes 0, 1 and 2
+- Trace `python -m dat.refresh` through its `INPUTS`, `MODEL` and `OUTPUTS` and give the meaning of exit codes 0, 1 and 2
 - List the four conditions `refresh.yml` needs before it squash-merges a refresh PR
 - Explain which EDGAR errors are retried and why the others fail at once
 
@@ -105,7 +105,7 @@ print(refresh.newer(fs, '2026-06-30'))
 ```
 
 ```
-['dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet', 'dat.balances', 'dat.engine', 'dat.memo', 'dat.filings', 'dat.build_site']
+['dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet', 'dat.balances', 'dat.engine', 'dat.memo', 'dat.supply_share', 'dat.filings', 'dat.build_site']
 [('MSTR', 1050446, '2026-09-30'), ('BMNR', 1829311, '2026-08-31'), ('SBET', 1981535, '2026-09-30')]
 {'MSTR': '2026-12-20', 'BMNR': '2026-12-20', 'SBET': '2026-11-02'}
 [{'form': '10-Q', 'period': '2026-09-30'}]

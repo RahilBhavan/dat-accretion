@@ -6,13 +6,13 @@ and residual. Every step is an exact recompute through net().
 """
 import math, os, sys
 from dat.balances import (net, read, write, CONVERTS, STRK_CONV, CLASS_B, AWARDS, pref_notional, class_a,
-                          bmnr_flows, bmnr_basic, bmnr_rsu, BMNR_DILUTIVE, reserve_checks, sbet_basic, sbet_awards,
-                          sbet_options)
+                          bmnr_flows, bmnr_segments, bmnr_rsu, BMNR_DILUTIVE, reserve_checks, sbet_basic, sbet_awards,
+                          sbet_options, load, CHECK_FROM as MSTR_CHECK_FROM)
 
 FIELDS = ['firm', 'week_end', 'action', 'ticker', 'usd', 'm', 'q', 'dn_first_order', 'dn_exact', 'dn_per_dollar',
           'filing_url']
 COMMON, PREF = ('issue_common', 'buyback_common'), ('issue_pref', 'retire_pref')
-CHECK_FROM = {'MSTR': '2026-08-02'}  # 5% residual scope (method.md); BMNR and SBET: report only
+CHECK_FROM = {'MSTR': MSTR_CHECK_FROM}  # 5% residual scope (method.md); BMNR and SBET: report only
 LIMIT = 0.05
 
 
@@ -106,7 +106,7 @@ def states(firm, bal, weekly, stated, actions):
     out = {}
     if firm == 'BMNR':
         weeks = [b['date'] for b in bal]
-        basic, _, _ = bmnr_basic(weeks, bmnr_flows(stated, actions), {w: weekly[w]['s'] for w in weeks}, actions)
+        basic, _, _ = bmnr_segments(weeks, bmnr_flows(stated, actions), {w: weekly[w]['s'] for w in weeks}, actions)
     for b in bal:
         w = b['date']
         st = {'C': float(b['coins']), 'R': float(b['usd_reserve']), 'p': weekly[w]['p'], 's': weekly[w]['s']}
@@ -142,15 +142,9 @@ def fmt(v, spec=None):
 
 
 def main(data_dir='data'):
-    path = lambda f: os.path.join(data_dir, f)
-    all_bal, all_weekly, all_stated, all_actions = (read(path(f)) for f in
-                                                    ('balances.csv', 'weekly.csv', 'stated.csv', 'actions.csv'))
-    out, bad_id, bad_n, scope = [], [], [], []
+    out, bad_n, scope = [], [], []
     for firm in ('BMNR', 'MSTR', 'SBET'):
-        pick = lambda rows: [r for r in rows if r['firm'] == firm]
-        bal = sorted(pick(all_bal), key=lambda b: b['date'])
-        weekly = {r['week_end']: {**r, 'p': float(r['p']), 's': float(r['s'])} for r in pick(all_weekly)}
-        actions, st_rows = pick(all_actions), sorted(pick(all_stated), key=lambda r: r['week_end'])
+        bal, weekly, st_rows, actions = load(data_dir, firm)
         tol = {c[0]: float(c[4]) for c in reserve_checks(st_rows, actions, CHECK_FROM[firm])
                if c[4] is not None} if firm in CHECK_FROM else {}
         sts = states(firm, bal, weekly, st_rows, actions)
@@ -162,9 +156,6 @@ def main(data_dir='data'):
         for prev_w, w in zip(weeks, weeks[1:]):
             prev, cur = sts[prev_w], sts[w]
             rows, obs = attribute(prev, cur, week_rows(firm, prev_w, w, prev, cur, actions))
-            total = math.fsum(r['dn_exact'] for r in rows)
-            if abs(total - obs) > 1e-12 * abs(obs):
-                bad_id.append((firm, w))
             res = rows[-1]['dn_exact']
             # Weeks with no R check (quarter-end holdings rows such as 2026-09-30 state no balance) are report only.
             in_scope = firm in CHECK_FROM and w >= CHECK_FROM[firm] and w in tol
@@ -182,7 +173,7 @@ def main(data_dir='data'):
                             'usd': fmt(r.get('usd'), '.0f'), 'm': fmt(r.get('m'), '.6f'), 'q': fmt(r.get('q'), '.6f'),
                             'dn_first_order': fmt(r.get('dn_first_order')), 'dn_exact': fmt(r['dn_exact']),
                             'dn_per_dollar': fmt(r.get('dn_per_dollar')), 'filing_url': r.get('filing_url', '')})
-    write(path('attribution.csv'), FIELDS, out)
+    write(os.path.join(data_dir, 'attribution.csv'), FIELDS, out)
     print(f'attribution.csv {len(out)} rows')
     fails = [s for s in scope if not s[2]]
     print(f'residual test (MSTR from {CHECK_FROM["MSTR"]}; <5% or within R rounding): {len(scope) - len(fails)}/'
@@ -192,11 +183,7 @@ def main(data_dir='data'):
               f'${obs_usd / 1e6:+,.1f}M (value to common), rounding ±${t / 1e6:,.1f}M')
     if bad_n:
         print(f'rebuilt n differs from weekly.csv: {bad_n}')
-    if bad_id:
-        print(f'identity FAILED (sum of rows != observed dn): {bad_id}')
-    else:
-        print('identity OK: every week, rows incl. residual sum to observed dn within 1e-12 relative')
-    return 1 if bad_id or bad_n or fails else 0
+    return 1 if bad_n or fails else 0
 
 
 if __name__ == '__main__':

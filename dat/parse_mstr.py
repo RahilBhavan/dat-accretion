@@ -337,8 +337,7 @@ COVER = (BAL_ONE, BAL_TWO, BAL_ITEM, RESERVE_CAPACITY, RESERVE_REALLOCATION, RES
 # Words in the 40 chars before a RESERVE_IN/RESERVE_OUT amount that make the flow hypothetical or negated.
 HEDGE = r'\b(?:up to|may|will|would|plans? to|not|no)\b'
 # Every $ amount in a sentence that mentions the USD Reserve must fall inside one of these matches.
-CONSUMERS = (BAL_ONE, BAL_TWO, BAL_ITEM, RESERVE_CAPACITY, RESERVE_REALLOCATION, RESERVE_IN, RESERVE_OUT,
-             DIVIDEND_FUNDING) + OTHER_FUNDING
+CONSUMERS = COVER + (DIVIDEND_FUNDING,) + OTHER_FUNDING
 # Sentence split: whitespace after "." (or ";" not) followed by a capital, "(" or a bullet; not after "U.S."-style
 # abbreviations. Periods inside numbers ("$5.04") are never followed by whitespace.
 SENTENCE = r'(?<![A-Z]\.[A-Z]\.)(?<!\b[A-Z]\.)(?<=\.)\s+(?=[A-Z(•●])'

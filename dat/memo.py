@@ -3,12 +3,12 @@
 Figures come from data/weekly.csv (title counts) and dat.build_site.build (headline sentences, map points, totals by
 cause), so every memo figure matches site/data.json. The map is a static, light-theme copy of the page's break-even
 map (site/app.js drawMap), drawn with equal units on both axes so m = q is a true 45° line. The PDF is built from
-memo.html (README, "Memo"); refresh.yml builds it weekly, CI does not. Fonts (M25) load from ../site/fonts, which
+memo.html (README, "Memo"); refresh.yml builds it on weekdays, CI does not. Fonts (M25) load from ../site/fonts, which
 resolves from docs/ both locally and in refresh.yml (file://$PWD/docs/memo.html).
 """
 import html, math, os, sys
 from dat.balances import read, bmnr_s_bias
-from dat.build_site import build, behind_sentence, FIRMS, ADDS, counts, title, s_bias_text  # noqa: F401 (ADDS re-exported)
+from dat.build_site import build, behind_sentence, FIRMS, counts, counts_sentence, title, s_bias_text, listed, BMNR_COUNTS
 
 PAGE = 'https://rahilbhavan.github.io/dat-accretion/'
 REPO = 'https://github.com/RahilBhavan/dat-accretion'
@@ -26,14 +26,13 @@ MONO = '"IBM Plex Mono", Menlo, Consolas, monospace'
 SERIF = '"Source Serif 4", Georgia, serif'
 
 
-def week_biases(data_dir, weekly):
-    """{BitMine week with m and q: its own S bias} (dat.balances.bmnr_s_bias as of that week)."""
-    return {r['week_end']: bmnr_s_bias(data_dir, r['week_end'])[0] for r in weekly
-            if r['firm'] == 'BMNR' and r['m'] and r['q']}
-
-
 def _bmnr(weekly):
     return [r for r in weekly if r['firm'] == 'BMNR' and r['m'] and r['q']]
+
+
+def week_biases(data_dir, weekly):
+    """{BitMine week with m and q: its own S bias} (dat.balances.bmnr_s_bias as of that week)."""
+    return {r['week_end']: bmnr_s_bias(data_dir, r['week_end'])[0] for r in _bmnr(weekly)}
 
 
 def bias_flips(weekly, biases):
@@ -213,13 +212,6 @@ def causes(d):
     return ['Since first week'] + [FIRMS[f]['name'] for f in firms], rows, caption
 
 
-def count_sentence(c):
-    """The weekly counts (M12), without restating the rule the table and the second paragraph give."""
-    (a, n, _, _), (b, k, _, _), (x, y, _, _) = c['MSTR'], c['BMNR'], c['SBET']
-    return (f"STRC closed below its break-even in {a} of {n} filed weeks, and BMNP closed below its break-even in "
-            f"{k - b} of {k}. SharpLink's m was below 1 on {x} of {y} filed dates.")
-
-
 def paragraphs(c):
     ruler = ("Digital asset treasury (DAT) companies hold bitcoin or ether and raise money by selling stock. This memo "
              "measures each share sale, buyback and preferred trade since 2026-06-01 with Strategy's own net coins per "
@@ -230,27 +222,30 @@ def paragraphs(c):
     line = ("Issuing common adds to n while m is above 1; retiring preferred adds while q is below 1. So Strategy's "
             "rotation adds while m > q and stops adding when STRC trades above $100 × m; BitMine's adds while m < q "
             "and stops adding when BMNP trades below $100 × m. SharpLink has no preferred, so no rotation line applies.")
-    return ruler, line, count_sentence(c)
+    return ruler, line, counts_sentence(c, rule=False)
 
 
-def footnote(c, weekly, biases):
+def footnote(c, weekly, biases, stated):
+    """stated: stated.csv rows; their dates and cash rows name Strategy's quarter ends and SharpLink's balance-sheet dates."""
     (_, n, m0, m1), (_, k, b0, b1), (_, y, s0, s1) = c['MSTR'], c['BMNR'], c['SBET']
+    quarter = listed(sorted(r['week_end'] for r in stated if r['firm'] == 'MSTR' and not r['usd_reserve']))
+    cash = listed(sorted(r['week_end'] for r in stated if r['firm'] == 'SBET' and r['usd_reserve']))
     return [closest(weekly, biases),
-        f"Period: Strategy weeks ending {m0} to {m1} ({n} filed dates, including the 2026-06-30 quarter-end holdings "
-        f"row); BitMine weeks ending {b0} to {b1} ({k} weeks with a BMNP price; BMNP was issued 2026-06-10); SharpLink "
+        f"Period: Strategy weeks ending {m0} to {m1} ({n} filed dates, including the {quarter} quarter-end holdings "
+        f"rows); BitMine weeks ending {b0} to {b1} ({k} weeks with a BMNP price; BMNP was issued 2026-06-10); SharpLink "
         f"filed holdings dates {s0} to {s1} ({y} dates; SharpLink states holdings only on those dates, and this memo "
         "carries nothing forward between them).",
         "Sources: Strategy weekly 8-Ks, Q2 and Q3 10-Qs (EDGAR CIK 1050446); BitMine weekly 8-K releases, the 5/31 10-Q and the 8/31 10-K (EDGAR CIK "
-        "1829311); SharpLink 8-K releases and Q2 10-Q (EDGAR CIK 1981535); Yahoo Finance daily closes for MSTR, STRC, "
+        "1829311); SharpLink 8-K releases, Q2 and Q3 10-Qs (EDGAR CIK 1981535); Yahoo Finance daily closes for MSTR, STRC, "
         "STRK, STRF, STRD, BMNR, BMNP and SBET; CoinGecko BTC and ETH "
         "closes. Each week uses closes from the last US trading day on or before the week's end.",
         "Labeled estimates: this memo estimates BitMine's diluted share count S between filings. It anchors S to the "
-        "10-Q share counts for 2026-05-31 and 2026-07-09 and estimates unreported issuance as the week's unexplained "
+        f"share counts for {BMNR_COUNTS} and estimates unreported issuance as the week's unexplained "
         "change in cash divided by the BMNR close. BitMine's USD assets R are its stated cash and marketable "
         "securities, so R includes securities. The USD of each BitMine ETH purchase is units × that week's ETH close. "
         "SharpLink's coins held C include the liquid staking tokens (LSTs) LsETH and weETH at their stated "
         "as-if-redeemed ETH equivalence; its ETH change beyond stated purchases is inferred staking and LST accrual; "
-        "its R is 2026-06-30 balance-sheet cash rolled by filed cash flows.",
+        f"its R is balance-sheet cash at {cash}; other dates roll it by filed cash flows.",
     ]
 
 
@@ -321,7 +316,8 @@ def main(data_dir='data', out='docs'):
     weekly = read(os.path.join(data_dir, 'weekly.csv'))
     c = counts(weekly)
     biases = week_biases(data_dir, weekly)
-    t, paras, notes, svg = title(d['headline']), paragraphs(c), footnote(c, weekly, biases), map_svg(d['weeks'])
+    notes = footnote(c, weekly, biases, read(os.path.join(data_dir, 'stated.csv')))
+    t, paras, svg = title(d['headline']), paragraphs(c), map_svg(d['weeks'])
     tab, cause = table(d, bias_flips(weekly, biases)), causes(d)
     files = {'map.svg': svg, 'memo.md': md(t, tab, KEY, paras, cause, notes),
              'memo.html': page(t, tab, KEY, paras, cause, notes, svg)}

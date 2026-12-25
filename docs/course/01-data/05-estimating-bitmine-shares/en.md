@@ -3,7 +3,7 @@
 > BitMine states its ETH every week and its share count only in quarterly filings. Estimate the gap from the cash it can't otherwise explain, label the estimate, and size its bias.
 
 **Type:** Case study
-**Files:** `dat/parse_bmnr.py`, `dat/balances.py` (`bmnr_flows()`, `bmnr_basic()`, `build_bmnr()`, `bmnr_s_bias()`), `data/balances.csv`, `data/staking.csv`, `data/attribution.csv`
+**Files:** `dat/parse_bmnr.py`, `dat/balances.py` (`bmnr_flows()`, `bmnr_segments()`, `build_bmnr()`, `bmnr_s_bias()`), `data/balances.csv`, `data/staking.csv`, `data/attribution.csv`
 **Prerequisites:** 00-03, 01-02, 01-03
 **Time:** ~40 minutes
 
@@ -12,7 +12,7 @@
 - Map BitMine's weekly release onto C, R, D, F and name what is left out
 - Explain why BitMine has no staking rows, using the 13 of 16 weeks and the two site-check results
 - Compute one week's estimated issuance from unexplained ΔR and the BMNR close
-- Explain the scaling between the 5/31 and 7/09 anchors and the known +0.43% bias
+- Explain the scaling between filed counts and the known upward bias
 - Say how `KNOWN_DATE_ERRATA` and the strategicethreserve.xyz check keep the ETH series honest
 
 ## The Problem
@@ -61,28 +61,19 @@ Estimated shares live in `balances.csv` (the `source` column says "S estimated")
 
 ### Step 1: The weekly estimate
 
-From `bmnr_basic()` in `dat/balances.py`:
+From `bmnr_segments()` in `dat/balances.py`:
 
 ```python
     est = {w: max(float(flows[w][2]), 0) / closes[w] if w in flows else 0.0 for w in weeks}
-    a1_week = min(w for w in weeks if w >= BMNR_A1[0])
-    between = [w for w in weeks if BMNR_A0[0] < w <= a1_week]
-    if bb.get(a1_week):
-        raise ValueError(f'buyback in week {a1_week}, which holds the {BMNR_A1[0]} anchor: cannot tell if it is before or '
-                         'after the cover count; split the week by trade date before rolling')
-    scale = (BMNR_A1[1] - BMNR_A0[1] + sum(bb.get(w, 0) for w in between)) / sum(est[w] for w in between)
-    out, level = {}, float(BMNR_A0[1])
-    for w in weeks:
-        if w <= BMNR_A0[0]:
-            out[w] = (float(BMNR_A0[1]), 0.0, 'S anchored 10-Q 5/31 balance sheet')
-            continue
-        add = est[w] * (scale if w <= a1_week else 1)
-        level += add - bb.get(w, 0)
-        if w == a1_week:
-            level = float(BMNR_A1[1]) - sum(bb.get(x, 0) for x in weeks if BMNR_A1[0] < x <= w)
+    anchors = [(min(w for w in weeks if w >= BMNR_A1[0]), BMNR_A1[1], f'10-Q cover {BMNR_A1[0]}', BMNR_A1[0])]
+    anchors += [(wk, n, f'{what} {d}', d) for d, n, wk, what in BMNR_LATER if wk in weeks]
+    ...
+    for wk, n, what, d in anchors:
+        seg = [w for w in weeks if prev < w <= wk]
+        scale = (n - level + sum(bb.get(w, 0) for w in seg)) / sum(est[w] for w in seg)
 ```
 
-`max(..., 0)` is the floor: a week with negative unexplained cash adds no shares. The 7/09 anchor falls inside the week ending 7/12, so that week is set to the anchor exactly.
+`max(..., 0)` is the floor: a week with negative unexplained cash adds no shares. Each filed count ends a segment. The estimates inside a segment are scaled so the previous count plus issuance less buybacks equals the next count, and the week that holds a count is set to it exactly. The build had two counts, 5/31 and 7/09. The fiscal-year 10-K added 8/31 and 11/04 (`BMNR_LATER`, decision Q3). Weeks after the last count add unscaled estimates.
 
 ### Step 2: Run it on the committed data
 
@@ -144,7 +135,7 @@ The estimated issuance is the accent bar: −14.5 bp, the largest part after the
 (0.004264861339738553, '2026-09-20')
 ```
 
-For each week after the 7/09 anchor week, `bmnr_s_bias()` converts that week's `staking.csv` estimate (about 2,500 ETH a week) to shares at the ETH and BMNR closes, and sums them: 0.43% of S. `tests/test_refresh.py` pins it to two decimals.
+For each week after the latest filed count, `bmnr_s_bias()` converts that week's `staking.csv` estimate to shares at the ETH and BMNR closes, and sums them. Each new filed count resets it to zero. The output above, 0.43%, is from September, when 7/09 was the latest count. With the 10-K's 8/31 count the 9/20 bias is 0.12%, which `tests/test_refresh.py` pins to two decimals.
 
 ### Step 4: Date errata and the outside check
 
@@ -171,7 +162,7 @@ The 34 ETH gap is the three weeks where "acquired" and the stated change differ:
 ## Use It
 
 - The page draws `est_issuance` bars hatched as estimated issuance and states the 0.43% bias in its notes.
-- The memo footnote puts BitMine's closest week (8/23, m 0.53% above q) next to the bias. `dat/memo.py` fails the build if removing the bias would move any week across the line (decision M5).
+- The memo footnote puts BitMine's closest week next to the bias and names any week that removing the bias would move across the line (decision M51).
 - `check.py` check 3 reruns the strategicethreserve.xyz comparison live.
 
 ## Ship It
@@ -201,5 +192,5 @@ decisions B1,B2,B3,B4,B5,B6,B7,B9,B10,M5
 ## Exercises
 
 1. **Run it.** Recompute the 8/23 unexplained ΔR from `data/stated.csv` and the 8/23 rows of `data/actions.csv` (R change minus signed flows), then divide by the BMNR close on its price date.
-2. **Modify it.** Remove the `max(..., 0)` floor in a copy of `bmnr_basic()` and rerun Step 2. Which weeks change, and by how many shares?
+2. **Modify it.** Remove the `max(..., 0)` floor in a copy of `bmnr_segments()` and rerun Step 2. Which weeks change, and by how many shares?
 3. **Extend it.** Add a staking `carry` row per week from `data/staking.csv` to a copy of the BitMine actions, re-roll ETH to 2026-08-23 and compare with 5,847,611. Explain the result in terms of the 13 of 16 weeks.

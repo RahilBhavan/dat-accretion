@@ -13,16 +13,9 @@ Network failures are failures. Writes <data_dir>/check.json {status, run_at, che
 """
 import contextlib, datetime as dt, io, json, os, signal, sys
 from decimal import Decimal
-from dat.balances import read, read_behind
+from dat.balances import load, read, read_behind
 
 TOL = 0.005
-
-
-def load(data_dir, firm):
-    pick = lambda f: [r for r in read(os.path.join(data_dir, f)) if r['firm'] == firm]
-    bal = sorted(pick('balances.csv'), key=lambda b: b['date'])
-    weekly = {r['week_end']: {**r, 'p': float(r['p']), 's': float(r['s'])} for r in pick('weekly.csv')}
-    return bal, weekly, sorted(pick('stated.csv'), key=lambda r: r['week_end']), pick('actions.csv')
 
 
 def result(name, compared, ok):

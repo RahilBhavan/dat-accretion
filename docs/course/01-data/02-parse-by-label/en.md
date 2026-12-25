@@ -174,7 +174,7 @@ The weeks after each gap balance exactly from the rolled figure, as the table in
 ## Use It
 
 - `data/actions.csv` and `data/stated.csv` feed every later step. Every row carries `filing_url`, so each dot on the page links to its filing.
-- The weekly refresh (`dat/refresh.py`) runs its `STEPS` in order: `dat.parse_mstr`, `dat.prices`, `dat.parse_bmnr`, `dat.parse_sbet`, then `dat.balances`, `dat.engine`, `dat.memo` and `dat.build_site`. A new phrasing stops the refresh with a `ValueError` naming the filing, instead of shipping a wrong week.
+- The weekly refresh (`dat/refresh.py`) runs its `INPUTS` (`dat.parse_mstr`, `dat.prices`, `dat.parse_bmnr`, `dat.parse_sbet`), then its `MODEL` (`dat.balances`, `dat.engine`), then its `OUTPUTS` (`dat.memo`, `dat.supply_share`, `dat.filings`, `dat.build_site`). A new phrasing raises a `ValueError` naming the filing, and the refresh holds that firm at its last good week instead of shipping a wrong one (decision O15).
 
 ## Ship It
 

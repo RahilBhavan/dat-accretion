@@ -143,13 +143,16 @@ def test_site_check_staleness_is_against_own_last_filing():
     parsed = [{'week_end': w, 'coins': Decimal(c)} for w, c in (('2026-06-30', 886_881), ('2026-08-03', 888_938))]
     assert check(parsed, [], site=(Decimal(888_938), '2026-08-03')) == 0  # passes however long SharpLink stays silent
     assert check(parsed, [], site=(Decimal(900_000), '2026-08-03')) == 1  # 1.2% off
+    # the same holdings filed 43 days after the site's snapshot: over the 42-day limit
+    assert check([dict(parsed[1], week_end='2026-08-03'), dict(parsed[1], week_end='2026-09-15')], [],
+                 site=(Decimal(888_938), '2026-08-03')) == 1
 
 
 def test_check_labels_a_retired_site_and_passes(monkeypatch, capsys):
     import dat.parse_sbet as m
     from dat.parse_bmnr import ser
     page = '<p>The Strategic ETH Reserve is winding down soon.</p>'  # page as fetched 2026-10-25
-    monkeypatch.setattr(m, 'ser_sbet', lambda: ser('SBET', page))
+    monkeypatch.setattr(m, 'ser', lambda t: ser(t, page))
     parsed = [{'week_end': '2026-08-03', 'coins': Decimal(888_938)}]
     assert check(parsed, []) == 0
     assert 'RETIRED' in capsys.readouterr().out.strip().splitlines()[-1]
