@@ -1,5 +1,7 @@
 """Guards for the dependency pins and for numbers typed by hand into the docs."""
+import ast
 import re
+import sys
 import tomllib
 from pathlib import Path
 
@@ -31,8 +33,19 @@ def test_requirements_dev_satisfies_every_pyproject_requirement():
 def test_workflows_install_the_pinned_file_and_nothing_else():
     for wf in (ROOT / '.github' / 'workflows').glob('*.yml'):
         installs = [line.strip() for line in wf.read_text().splitlines() if 'pip install' in line and not line.lstrip().startswith('#')]
-        expected = ['- run: pip install -r requirements-dev.txt'] if wf.name in ('ci.yml', 'pages.yml', 'refresh.yml') else []
+        expected = ['- run: pip install -r requirements-dev.txt'] if wf.name in ('ci.yml', 'refresh.yml') else []
         assert installs == expected, wf.name
+
+
+def test_the_code_imports_only_the_standard_library():
+    """pages.yml and snapshot.yml run dat/ and check.py with nothing installed."""
+    for f in [ROOT / 'check.py', *(ROOT / 'dat').glob('*.py')]:
+        for node in ast.walk(ast.parse(f.read_text())):
+            names = ([a.name for a in node.names] if isinstance(node, ast.Import)
+                     else [node.module] if isinstance(node, ast.ImportFrom) and not node.level else [])
+            for name in names:
+                top = name.split('.')[0]
+                assert top == 'dat' or top in sys.stdlib_module_names, f'{f.name} imports {name}'
 
 
 def test_docs_carry_no_hand_typed_pytest_count():
