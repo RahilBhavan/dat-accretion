@@ -245,7 +245,7 @@ def footnote(c, weekly, biases, stated):
         "securities, so R includes securities. The USD of each BitMine ETH purchase is units × that week's ETH close. "
         "SharpLink's coins held C include the liquid staking tokens (LSTs) LsETH and weETH at their stated "
         "as-if-redeemed ETH equivalence; its ETH change beyond stated purchases is inferred staking and LST accrual; "
-        f"its R is balance-sheet cash at {cash}, rolled by filed cash flows between them.",
+        f"its R is balance-sheet cash at {cash}; other dates roll it by filed cash flows.",
     ]
 
 

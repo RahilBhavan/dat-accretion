@@ -196,8 +196,8 @@ stated purchases (6/28 +949, 6/30 +156, 8/03 +2,057), usd 0, ticker STAKE, label
 staking/LST accrual". Rolled ETH therefore equals stated ETH by construction; the independent
 checks are the parts sum and strategicethreserve.xyz.
 
-R = cash, stated on the balance sheet only: 6/30 $56,195K (in the -036741 release). Other filed
-dates roll it from 6/30 by filed cash flows (6/16: $8,996,400), labeled; operating costs and
+R = cash, stated on the balance sheet only: 6/30 $56,195K (in the -036741 release) and 9/30 $47,902K (release filed 11/09). Other
+filed dates roll it from those by filed cash flows (6/16: $8,996,400), labeled; operating costs and
 staking revenue are not itemized, so they are not in R and land in the residual. USDC line is $0.
 The $100M Galaxy fund commitment (8/07) is not in R or D.
 D = 0: total liabilities $5,572K at 6/30 are payables and accrued expenses; no debt or converts.

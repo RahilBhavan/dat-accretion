@@ -4,7 +4,7 @@ Per firm-week: m, q, n, p, s, S, dollars moved, filing links, and each attributi
 (dn_exact × S × p at this week's S and p, method.md "Attribution") grouped into the page's bar categories.
 Observed value to common is recomputed through the engine's states, so the bars can be checked against it.
 """
-import datetime as dt, json, math, os, sys
+import datetime as dt, itertools, json, math, os, sys
 from dat.balances import (read, read_behind, bmnr_s_bias, bmnr_flows, BMNR_10Q, BMNR_10K, BMNR_A0, BMNR_A1, BMNR_LATER,
                           bmnr_rsu, BMNR_DILUTIVE, SBET_BASIC)
 from dat.engine import states, state_net, CHECK_FROM
@@ -29,7 +29,8 @@ def listed(xs):
     return ', '.join(xs[:-1]) + ' and ' + xs[-1] if len(xs) > 1 else xs[0]
 
 
-BMNR_COUNTS = f'{BMNR_A0[0]} and {BMNR_A1[0]} (10-Q) and {listed(d for d, *_ in BMNR_LATER)} (10-K)'  # filed share counts
+_counts = [(BMNR_A0[0], '10-Q'), (BMNR_A1[0], '10-Q')] + [(d, what.split()[0]) for d, _, _, what in BMNR_LATER]
+BMNR_COUNTS = listed(f'{listed(d for d, _ in g)} ({form})' for form, g in itertools.groupby(_counts, lambda c: c[1]))  # filed share counts
 # The BitMine S bias, worded once for the page notes and the memo (dat.balances.bmnr_s_bias gives an upper bound).
 S_BIAS = 'an upward bias of up to {bias} of S by {week}'
 

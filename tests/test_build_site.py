@@ -187,7 +187,7 @@ def test_eth_per_share_filed_checks(site):
 
 def test_eth_per_share_error_and_note(site):
     c, note = site['eth_per_share']['check'], site['eth_per_share']['note']
-    # The 7/09 count rebuilt from 5/31 with the unscaled estimate (dat.balances.bmnr_basic without its scale).
+    # The 7/09 count rebuilt from 5/31 with the unscaled estimate (dat.balances.bmnr_segments without its scale).
     assert (c['estimate'], c['filed'], c['error'], c['error_pct']) == (601_675_391, 603_226_394, -1_551_003, -0.257)
     assert f"{c['estimate']:,}" in note and '1,551,003 (0.26%) under' in note
     # From each filed count, the unscaled estimate to the next filed count (10-K balance sheet 8/31, 10-K cover 11/04).
