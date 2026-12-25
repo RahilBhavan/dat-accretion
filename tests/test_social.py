@@ -10,13 +10,10 @@ def test_main_writes_cards_and_posts(tmp_path):
     assert social.main('data', str(tmp_path)) == 0
     d = build('data')
     (out,) = tmp_path.iterdir()
-    assert out.name == max(w['week_end'] for w in d['weeks'] if w['firm'] == 'MSTR')
+    assert out.name == max(w['week_end'] for w in d['weeks'] if w['firm'] in ('MSTR', 'BMNR'))
 
-    for f in ('MSTR', 'BMNR', 'SBET'):  # split end values equal totals
-        _, obs, ex = social.split_series(d['weeks'], f)
-        t = d['totals'][f]
-        assert abs(obs[-1] - t['observed']) < 1 and abs(ex[-1] - (t['observed'] - t['price'])) < 1
-        assert social.usd(t['observed'], True) in (out / f'split-{f}.svg').read_text()
+    for f in ('MSTR', 'BMNR', 'SBET'):  # split_svg itself asserts the drawn lines end on these totals
+        assert social.usd(d['totals'][f]['observed'], True) in (out / f'split-{f}.svg').read_text()
 
     c = counts(read('data/weekly.csv'))  # MSTR adds below break-even; BitMine adds above it
     below_m, n_m = social.gap_counts(social.gap_rows(d['weeks'], 'MSTR'))

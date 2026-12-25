@@ -211,13 +211,6 @@ def test_reserve_in_and_precision():
         ('399100000', '', '4000000000', '100000000', '')
 
 
-def test_unknown_reserve_flow_raises():
-    for t in ('$75.0 million in net proceeds from MSTR Stock sales were added to the USD Reserve.',
-              '$75.0 million of the proceeds was used to fund the USD Reserve.'):
-        with pytest.raises(ValueError, match='unknown USD Reserve flow'):
-            parse(BTC_SELL + p(t), F)
-
-
 def test_dividend_footnote_repeated_in_reserve_paragraph_counts_once():
     note = p('(4) $57.4 million in net proceeds from MSTR Stock sales were used to fund dividends on Strategy\'s STRC Stock.')
     reserve = p('During the same period, Strategy used $57.4 million of the USD Reserve to fund the payment of '
@@ -246,6 +239,8 @@ def test_other_reallocation_wording_raises(t):
         parse(BTC_SELL + p(t), F)
 
 @pytest.mark.parametrize('t', [
+    '$75.0 million in net proceeds from MSTR Stock sales were added to the USD Reserve.',
+    '$75.0 million of the proceeds was used to fund the USD Reserve.',
     'During the period, Strategy withdrew $40.0 million from the USD Reserve to purchase bitcoin.',
     'The USD Reserve was used to pay $40.0 million of dividends.',
     'Strategy drew down the USD Reserve by $40.0 million.',
