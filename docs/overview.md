@@ -183,7 +183,7 @@ CSVs ──> dat/build_site.py ──> site/data.json ──> site/ (static HTML
 |---|---|---|
 | `snapshot.yml` | daily, 21:30 UTC | saves Strategy's KPI API values to the `data` branch (the API keeps no history), then runs `check.py` |
 | `refresh.yml` | weekdays, 14:00 UTC | reparses new filings, rebuilds every CSV, the memo and the site, and, when a filing changed the rows, opens a PR and merges it only when tests, `check.py` and CI pass |
-| `pages.yml` | each push to `main`, after each snapshot run, and when the refresh dispatches it | deploys the page, only when the latest `data/check.json` on the `data` branch has status `pass` (#17) |
+| `pages.yml` | each push to `main` that changes the page's inputs, after each snapshot run that passed, and when the refresh dispatches it | deploys the page, only when the latest `data/check.json` on the `data` branch has status `pass` (#17) |
 | `ci.yml` | each PR, each push to `main`, and on refresh branches | runs pytest |
 
 A failure in the scheduled jobs opens one GitHub issue per failure streak. When a firm's

@@ -2,6 +2,9 @@ name: pages
 on:
   push:
     branches: [main]
+    # Only what the page is built from. The refresh dispatches this workflow itself, and a passing snapshot run
+    # redeploys daily.
+    paths: ['site/**', 'dat/**', 'data/**', pyproject.toml, requirements-dev.txt, .github/workflows/pages.yml]
   workflow_dispatch:
   workflow_run:
     workflows: [snapshot]
@@ -13,6 +16,9 @@ permissions:
 concurrency: pages
 jobs:
   build:
+    # After a failed snapshot, wait for the next passing one. Usually its check.json says fail, and this job would
+    # refuse to deploy anyway (decision O19).
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
