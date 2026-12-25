@@ -34,7 +34,7 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_bmnr_segments_scale_to_anchor_then_accumulate` | BitMine S not landing on the 7/09 anchor exactly, or negative cash adding shares (decision B3) |
 | `test_bmnr_buyback_in_anchor_week_raises` | a buyback in the anchor week being rolled without a split |
 | `test_bmnr_follow_on_bmnp_sale_raises` | a second BMNP `issue_pref` row building on, when q = close/100 no longer holds after a follow-on sale (decision B10) |
-| `test_quarter_end_row_rolls_r_by_filed_flows` | the 9/30 holdings-only row taking R from anywhere but the 9/27 R plus the filed flows dated after it, or 6/30 not being carried (decision S15) |
+| `test_quarter_end_row_rolls_r_by_filed_flows` | the 9/30 holdings-only row taking R from anywhere but the 9/27 R plus the filed flows dated after it, or 6/30 not being carried (decision S18) |
 | `test_bmnr_segments_scale_each_to_the_next_filed_count` | a segment between two filed counts not landing on the later one (decision Q3) |
 | `test_bmnr_buyback_in_later_anchor_week_raises` | the same buyback rule being skipped for the 10-K counts |
 | `test_bmnr_rsu_switches_to_the_10k_count_after_8_31` | the 10-K RSU count being used before 8/31, or the 10-Q count after it |
@@ -164,7 +164,7 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_interest_income_carry` | interest earned on cash that funds a repurchase being missed as an inflow to R (10/05 8-K) |
 | `test_roll_rebase_follows_stated_level` | a documented one-BTC rebase being applied when the gap is any other size, or later weeks not rolling from the stated level |
 | `test_roll_rounding_follows_either_filing_pattern_but_not_a_drift` | a 1 BTC rounding miss stopping the run, or a repeated one passing (decision S15) |
-| `test_split_period_repurchase_keeps_each_period_end` | a repurchase section split into two periods being dated to one week (decision S15) |
+| `test_split_period_repurchase_keeps_each_period_end` | a repurchase section split into two periods being dated to one week (decision S18) |
 | `test_incorporated_exhibit_is_followed` | an 8-K whose tables sit in an incorporated Exhibit 99.1 being skipped (the week ending 10/11), or an exhibit without tables passing silently (decision S16) |
 | `test_reallocation_authorization_is_not_a_flow` | a Reserve-to-Cash reallocation inside R being booked as a flow (decision S17) |
 | `test_other_reallocation_wording_raises` | any other reallocation wording passing |
