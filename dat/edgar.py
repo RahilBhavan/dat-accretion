@@ -22,7 +22,7 @@ class SECClient:
 
     def get(self, url):
         for wait in (*self.BACKOFF, None):
-            delay = self.MIN_GAP -(time.monotonic() - self.last_request)
+            delay = self.MIN_GAP - (time.monotonic() - self.last_request)
             if delay > 0:
                 time.sleep(delay)
             self.last_request = time.monotonic()

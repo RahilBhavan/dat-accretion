@@ -50,12 +50,12 @@ flowchart LR
 
 ### Step 1: The EDGAR client
 
-`dat/edgar.py` sends every request with an identifying User-Agent and waits at least 0.6 s between requests, which keeps it under the SEC's 10 requests per second. From `SECClient.get`:
+`dat/edgar.py` sends every request with an identifying User-Agent and waits at least 0.2 s between requests, which keeps it under the SEC's 10 requests per second. From `SECClient.get`:
 
 ```python
     def get(self, url):
         for wait in (*self.BACKOFF, None):
-            delay = 0.6 - (time.monotonic() - self.last_request)
+            delay = self.MIN_GAP - (time.monotonic() - self.last_request)
             if delay > 0:
                 time.sleep(delay)
             self.last_request = time.monotonic()
