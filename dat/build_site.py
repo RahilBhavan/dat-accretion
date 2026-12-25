@@ -5,14 +5,15 @@ Per firm-week: m, q, n, p, s, S, dollars moved, filing links, and each attributi
 Observed value to common is recomputed through the engine's states, so the bars can be checked against it.
 """
 import datetime as dt, json, math, os, sys
-from dat.balances import read, read_behind, bmnr_s_bias, bmnr_flows, BMNR_10Q, BMNR_10K, BMNR_A0, BMNR_A1, BMNR_LATER, bmnr_rsu, BMNR_DILUTIVE
+from dat.balances import (read, read_behind, bmnr_s_bias, bmnr_flows, BMNR_10Q, BMNR_10K, BMNR_A0, BMNR_A1, BMNR_LATER,
+                          bmnr_rsu, BMNR_DILUTIVE, SBET_BASIC)
 from dat.engine import states, state_net, CHECK_FROM
 from dat.parse_bmnr import excluded_holdings
 from dat.filings import page_name
 
 CATEGORIES = ['issue_common', 'buyback_common', 'issue_pref', 'retire_pref', 'coins', 'carry', 'residual']
 GROUP = {'est_issuance': 'issue_common', 'buy_coin': 'coins', 'sell_coin': 'coins'}  # attribution action -> bar
-SEPARATE = ('price', 'itm_flip')  # not stacked: tooltip and table only
+# price and itm_flip are in no category: not stacked, tooltip and table only
 FIRMS = {'MSTR': {'name': 'Strategy', 'coin': 'BTC', 'unit': 'sats', 'pref': 'STRC', 'side': 'below'},
          'BMNR': {'name': 'BitMine', 'coin': 'ETH', 'unit': 'ETH', 'pref': 'BMNP', 'side': 'above'},
          'SBET': {'name': 'SharpLink', 'coin': 'ETH', 'unit': 'ETH', 'pref': None, 'side': None}}
@@ -21,6 +22,14 @@ LIQ_PREF = 100  # STRC stated amount and BMNP liquidation preference, USD (metho
 BMNR_R_NOTE = ('BitMine R is its stated "total cash & marketable securities", so it includes marketable securities. '
                'BitMine\'s BTC holdings and equity stakes are excluded, as Strategy\'s definition counts only the coin '
                'reserve and USD assets.')
+
+
+def listed(xs):
+    xs = list(xs)
+    return ', '.join(xs[:-1]) + ' and ' + xs[-1] if len(xs) > 1 else xs[0]
+
+
+BMNR_COUNTS = f'{BMNR_A0[0]} and {BMNR_A1[0]} (10-Q) and {listed(d for d, *_ in BMNR_LATER)} (10-K)'  # filed share counts
 # The BitMine S bias, worded once for the page notes and the memo (dat.balances.bmnr_s_bias gives an upper bound).
 S_BIAS = 'an upward bias of up to {bias} of S by {week}'
 
@@ -30,11 +39,11 @@ def s_bias_text(bias, week):
 
 
 NOTES = [  # (group, text): estimate = an estimated figure; coverage = what is in or out; convention = a stated rule
-    ('estimate', 'BitMine S is estimated between filings. It is anchored to the filed share counts for 2026-05-31 and 2026-07-09 '
-    '(10-Q) and 2026-08-31 and 2026-11-04 (10-K) and rolled by disclosed buybacks. Unreported issuance each week is estimated as '
+    ('estimate', f'BitMine S is estimated between filings. It is anchored to the filed share counts for {BMNR_COUNTS} '
+    'and rolled by disclosed buybacks. Unreported issuance each week is estimated as '
     'the week\'s unexplained change in R divided by that week\'s BMNR close, scaled to land on the next filed count; the bars show '
-    'it hatched as estimated issuance. ETH counted as bought includes staking, which gives the S estimate {s_bias}; the 2026-11-04 '
-    'count reset it, and it builds again with each later week.'),
+    f'it hatched as estimated issuance. ETH counted as bought includes staking, which gives the S estimate {{s_bias}}; the '
+    f'{BMNR_LATER[-1][0]} count reset it, and it builds again with each later week.'),
     ('estimate', 'BitMine releases give ETH bought in coins only. The USD of each BitMine ETH purchase is estimated as units × that '
     'week\'s ETH close. Coin trades are neutral on day one, so the estimate does not move the bars. The releases do '
     'not separate staking rewards from purchases.'),
@@ -47,16 +56,18 @@ NOTES = [  # (group, text): estimate = an estimated figure; coverage = what is i
     'York fixing Strategy uses is not published.'),
     ('convention', 'Break-even prices use a $100 stated amount for STRC and a $100 liquidation preference for BMNP. After BitMine\'s '
     'first follow-on BMNP sale the BMNP preference floats to max($100, last sale price, 10-day average).'),
-    ('coverage', 'Each firm\'s first week, 2026-05-31, is the anchor: it has no attribution, since the change in n needs a prior '
-    'week. It is not in the bars.'),
+    ('coverage', 'Strategy\'s and BitMine\'s first week, 2026-05-31, is the anchor: it has no attribution, since the change in n '
+    'needs a prior week. It is not in the bars.'),
     ('coverage', 'BitMine weeks before BMNP was issued (2026-05-31 and 2026-06-07) have no q, so they are not on the map.'),
 ]
 
 
-def sbet_notes(dates, last_filed):
-    listed = ', '.join(dates[:-1]) + ' and ' + dates[-1]
+def sbet_notes(stated):
+    """stated: SharpLink's stated.csv rows, in date order."""
+    dates = [r['week_end'] for r in stated]
     return [
-        ('coverage', f'SharpLink states ETH holdings in its filings only on {listed}, and its last 8-K was filed {last_filed}. Its '
+        ('coverage', f'SharpLink states ETH holdings in its filings only on {listed(dates)}, and its last 8-K was filed '
+        f'{max(r["filed"] for r in stated)}. Its '
         'marks and bars are per filed date, not per week; nothing is carried forward between them. Its first filed '
         f'date, {dates[0]}, is its anchor.'),
         ('convention', 'SharpLink has no preferred, so it has no q and no rotation line. Its marks sit at q = 1 on the map, where the '
@@ -64,11 +75,14 @@ def sbet_notes(dates, last_filed):
         ('estimate', 'SharpLink C is its stated Total ETH Holdings: native ETH plus LsETH and weETH at the stated as-if-redeemed ETH '
         'equivalence. The stated ETH change not explained by stated purchases is booked as carry, labeled inferred '
         'staking and LST accrual. BitMine has no such row, because its "acquired" figure already includes staking.'),
-        ('coverage', 'SharpLink R is balance-sheet cash, stated only at quarter ends (2026-06-30 in this period). Other dates roll '
+        ('coverage', 'SharpLink R is balance-sheet cash, stated only at quarter ends '
+        f'({listed(r["week_end"] for r in stated if r["usd_reserve"])} in this period). Other dates roll '
         'it by filed cash flows, so operating costs and staking revenue are not in it. SharpLink S uses the 10-Q counts '
-        'for 2026-06-30 and 2026-08-03, rolled by filed issuance and buybacks. SharpLink residuals are report only.'),
-        ('coverage', 'SharpLink\'s residuals come from shares added to S that no filing ties to an action: 49,265 performance '
-        'RSUs on 2026-06-30, and on 2026-08-03 the July RSU and performance RSU grants and award shares.'),
+        f'for {listed(sorted(d for d, *_ in SBET_BASIC))}, rolled by filed issuance and buybacks. SharpLink residuals are '
+        'report only.'),
+        ('coverage', 'SharpLink\'s residuals are changes that no filing ties to an action. On 2026-06-30: 49,265 performance RSUs '
+        'entering S. On 2026-08-03: the July RSU and performance RSU grants and award shares entering S. On 2026-09-30: cash '
+        '$8.3 million lower than the filed flows give, less the effect of a lower award count in the Q3 10-Q.'),
     ]
 
 
@@ -95,12 +109,14 @@ def title(headline):
             f"above ${b['break_even']:.2f} ({when})")
 
 
-def counts_sentence(c):
-    """The weekly counts, stated the same way for both preferreds: weeks the close was below break-even ($100 × m)."""
+def counts_sentence(c, rule=True):
+    """The weekly counts, stated the same way for both preferreds: weeks the close was below break-even ($100 × m).
+    rule=False (the memo, M12) leaves out the rotation rule, which its table and second paragraph give."""
     (a, n, _, _), (b, k, _, _), (x, y, _, _) = c['MSTR'], c['BMNR'], c['SBET']
     return (f"STRC closed below its break-even in {a} of {n} filed weeks, and BMNP closed below its break-even in "
-            f"{k - b} of {k}. Strategy's rotation adds while STRC is below break-even; BitMine's adds while BMNP is above "
-            f"it. SharpLink's m was below 1 on {x} of {y} filed dates.")
+            f"{k - b} of {k}. "
+            + ("Strategy's rotation adds while STRC is below break-even; BitMine's adds while BMNP is above it. " if rule else '')
+            + f"SharpLink's m was below 1 on {x} of {y} filed dates.")
 
 
 # The worked example on the page: Strategy's 7/26 STRC retirement (method.md test anchor 1, as filed: $25.0M).
@@ -145,16 +161,13 @@ def cents(x):
 def excluded_sentence(x):
     names = [f"a ${usd / 1e6:,.0f} million stake in {name}" for name, usd in x['stakes']]
     items = ([f"{x['btc']:,} BTC"] if x['btc'] else []) + names
-    listed = items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
-    return f"BitMine's {x['week_end']} release lists {listed}; these are excluded."
+    return f"BitMine's {x['week_end']} release lists {listed(items)}; these are excluded."
 
 
 def release_text(url, online):
     """The release from edgar's cache; fetched from EDGAR only when online and not cached."""
     from dat import edgar
-    if os.path.exists(edgar.cache_path(url)):
-        return edgar.fetch(url)  # cache hit: no request
-    return edgar.fetch(url) if online else None
+    return edgar.fetch(url) if online or os.path.exists(edgar.cache_path(url)) else None
 
 
 def bmnr_r_note(url, online):
@@ -201,8 +214,9 @@ def bmnr_awards(close, week):
 def eth_per_share(data_dir='data'):
     """BitMine's gross ETH held per 1,000 basic shares each stated week, on dat-accretion's estimated share count.
     Basic = balances.csv S minus awards in the money. Filed checks: the 5/31 10-Q balance sheet count (same date as
-    the 5/31 holdings) and the 7/09 cover count, which falls between the 7/05 and 7/12 holdings (a range). Error: the
-    7/09 count rebuilt from 5/31 by the unscaled issuance estimate, against the filed count (method.md "BitMine S")."""
+    the 5/31 holdings) and each count that falls between two holdings dates (a range): the 7/09 10-Q cover, then the 10-K's
+    8/31 balance sheet and 11/04 cover (BMNR_LATER). Error: each count rebuilt from the one before it by the unscaled
+    issuance estimate, against the filed count (method.md "BitMine S")."""
     from dat.prices import load, close_on_or_before
     path = lambda f: os.path.join(data_dir, f)
     stated = sorted((r for r in read(path('stated.csv')) if r['firm'] == 'BMNR'), key=lambda r: r['week_end'])
@@ -243,8 +257,7 @@ def eth_per_share(data_dir='data'):
     err = unscaled - BMNR_A1[1]
     bias, bias_week = bmnr_s_bias(data_dir)
     check = {'from': BMNR_A0[0], 'to': BMNR_A1[0], 'estimate': round(unscaled), 'filed': BMNR_A1[1],
-             'error': round(err), 'error_pct': round(100 * err / BMNR_A1[1], 3),
-             'captured_pct': round(100 * (unscaled - BMNR_A0[1]) / (BMNR_A1[1] - BMNR_A0[1]), 1)}
+             'error': round(err), 'error_pct': round(100 * err / BMNR_A1[1], 3)}
     # Out of sample again: from each filed count, the unscaled estimate to the next filed count (BMNR_LATER).
     later, prev_w, prev_n = [], a1_week, BMNR_A1[1]
     for d, n, wk, what in BMNR_LATER:
@@ -347,16 +360,14 @@ def build(data_dir='data', online=False, site_dir='site'):
         h = {'firm': firm, 'name': FIRMS[firm]['name'], 'pref': FIRMS[firm]['pref'], 'week_end': last['week_end'],
              'price_date': last['price_date'], 'm': m, 'break_even': round(LIQ_PREF * m, 2), 'q': q,
              'pref_close': round(LIQ_PREF * q, 2)}
-        h['gap'] = round(h['pref_close'] - h['break_even'], 2)  # negative: preferred below break-even
         headline.append({**h, 'sentence': sentence(h), 'close_sentence': close_sentence(h)})
     bmnr_url = max((r for r in all_st if r['firm'] == 'BMNR'), key=lambda r: r['week_end'])['filing_url']
     bias, bias_week = bmnr_s_bias(data_dir)
     notes = [{'group': g, 'text': n.replace('{s_bias}', s_bias_text(bias, bias_week)), 'url': None}
              for g, n in NOTES]
     notes.insert(1, bmnr_r_note(bmnr_url, online))
-    sbet = sorted(r['week_end'] for r in all_st if r['firm'] == 'SBET')
-    last_8k = max(r['filed'] for r in all_st if r['firm'] == 'SBET')
-    notes += [{'group': g, 'text': n, 'url': None} for g, n in sbet_notes(sbet, last_8k)]
+    sbet = sorted((r for r in all_st if r['firm'] == 'SBET'), key=lambda r: r['week_end'])
+    notes += [{'group': g, 'text': n, 'url': None} for g, n in sbet_notes(sbet)]
     totals = {}
     for firm in FIRMS:  # actions = filed actions only: carry and estimated issuance are listed apart (method.md)
         ws = [w for w in weeks if w['firm'] == firm]

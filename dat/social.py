@@ -1,4 +1,4 @@
-"""`python -m dat.social`: post-ready X cards and drafts -> private/social/<latest MSTR week_end>/. stdlib only.
+"""`python -m dat.social`: post-ready X cards and drafts -> private/social/<latest MSTR or BMNR week_end>/. stdlib only.
 
 Cards are 1200x675 dark SVGs; PNG, MP4 and GIF rendering lives outside the repo in private/social/render.py.
 Graphics follow framing.md (Tufte): one accent for the subject, grays for context, square bars from zero, no fills.
@@ -8,6 +8,7 @@ import html, math, os, re, shutil, sys
 from datetime import date
 from dat.balances import read
 from dat.build_site import build, FIRMS, LIQ_PREF
+from dat.figures import MINUS
 
 # Theme
 W, H, PAD = 1200, 675, 64
@@ -15,7 +16,6 @@ SURFACE, TEXT, SECOND, MUTED, GRID, CONTEXT = '#0d1015', '#f3f5f7', '#a1aab7', '
 COLOR = {'MSTR': '#3987e5', 'BMNR': '#d95926', 'SBET': '#199e70'}  # firm hues: the replay map only (firms share its axes)
 ACCENT, BAR = '#5c9ef0', '#7b8592'  # site dark --accent and --gray1
 FONT = 'Inter, -apple-system, &quot;SF Pro Display&quot;, system-ui, sans-serif'
-MINUS = '−'
 FOOT_L = "Strategy's own net coins per share definition, applied to all three firms"
 FOOT_R = 'rahilbhavan.github.io/dat-accretion'
 FRAMES, HOLD_END, HOLD_NEAR = 10, 30, 20
@@ -101,9 +101,9 @@ def hero(eyebrow, number, label, context):
             f'<text x="{PAD}" y="226" font-size="26" fill="{SECOND}">{e(context)}</text>']
 
 
-def vbar(x, w, y0, y1, fill, op):
+def vbar(x, w, y0, y1, fill):
     """Vertical bar from the zero line y0 to y1, square ends."""
-    return f'<rect x="{x:.1f}" y="{min(y0, y1):.1f}" width="{w:.1f}" height="{abs(y1 - y0):.1f}" fill="{fill}" fill-opacity="{op}"/>'
+    return f'<rect x="{x:.1f}" y="{min(y0, y1):.1f}" width="{w:.1f}" height="{abs(y1 - y0):.1f}" fill="{fill}"/>'
 
 
 def hbar(y, h, x0, x1, fill):
@@ -162,7 +162,7 @@ def split_svg(d, firm, asof):
         s.append(f'<text x="{R + 18}" y="{y - 2:.1f}" font-size="24" font-weight="700">{usd(vals[-1], True)}</text>')
         s.append(f'<text x="{R + 18}" y="{y + 20:.1f}" font-size="16" fill="{SECOND}">{label}</text>')
     body = hero(eyebrow, usd(t['observed'], True), 'value to common', context) + s
-    return card(body, asof), f"{name} since {ws[0]['week_end']}: {usd(t['observed'], True)} to common. {context}"
+    return card(body, asof)
 
 
 # 2. gap: preferred close minus break-even, per week
@@ -202,7 +202,7 @@ def gap_svg(d, firm, asof):
         s.append(f'<text x="{L - 12}" y="{Y(v) + 5:.1f}" font-size="16" text-anchor="end" fill="{MUTED}">{tick_usd(v, 1)}</text>')
     cx = lambda i: L + i * bw + bw / 2
     for i, r in enumerate(rows):
-        s.append(vbar(L + i * bw + 1, bw - 2, Y(0), Y(r['gap']), c if r is last else CONTEXT, 1))  # accent: latest week only
+        s.append(vbar(L + i * bw + 1, bw - 2, Y(0), Y(r['gap']), c if r is last else CONTEXT))  # accent: latest week only
         s.append(f'<text x="{cx(i):.1f}" y="{B + 28}" font-size="16" text-anchor="middle" fill="{MUTED}">{r["week_end"][5:]}</text>')
     i = len(rows) - 1
     vy = Y(last['gap']) + (22 if last['gap'] < 0 else -8)
@@ -415,24 +415,25 @@ def posts(d, data_dir, gaps, dates, caption, rows):
     for img, text in out:
         assert len(text) < 280, (img, len(text), text)
     return ('# Draft posts (each under 280 characters)\n\n' +
-            '\n\n'.join(f'## {img}\n\n{text}\n\n({len(text)} characters)' for img, text in out) + '\n'), [x for _, x in out]
+            '\n\n'.join(f'## {img}\n\n{text}\n\n({len(text)} characters)' for img, text in out) + '\n')
 
 
 def main(data_dir='data', root='private/social'):
     d = build(data_dir, online=False)
-    asof = max(w['week_end'] for w in d['weeks'] if w['firm'] == 'MSTR')
+    asof = max(w['week_end'] for w in d['weeks'] if w['firm'] in ('MSTR', 'BMNR'))
+    held = {b['firm']: b['last_week'] for b in d['behind']}  # a held firm's own cards carry its own date (O15)
     out = os.path.join(root, asof)
     os.makedirs(out, exist_ok=True)
     files = {}
     for f in ('MSTR', 'BMNR', 'SBET'):
-        files[f'split-{f}.svg'] = split_svg(d, f, asof)[0]
-    gaps = {f: gap_svg(d, f, asof) for f in ('MSTR', 'BMNR')}
+        files[f'split-{f}.svg'] = split_svg(d, f, held.get(f, asof))
+    gaps = {f: gap_svg(d, f, held.get(f, asof)) for f in ('MSTR', 'BMNR')}
     for f, g in gaps.items():
         files[f'gap-{f}.svg'] = g[0]
     rows = receipt_rows(data_dir, d['weeks'])
     files['receipts-top.svg'] = top_svg(rows, min(x['since'] for x in d['totals'].values()), asof)
     frames, dates, caption = replay(d, asof)
-    files['posts.md'] = posts(d, data_dir, gaps, dates, caption, rows)[0]
+    files['posts.md'] = posts(d, data_dir, gaps, dates, caption, rows)
     files['receipts.md'] = receipts(rows)
     for name, text in files.items():
         with open(os.path.join(out, name), 'w') as fh:

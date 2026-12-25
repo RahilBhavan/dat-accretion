@@ -1,5 +1,6 @@
 import json
 import pytest
+from dat.balances import read
 from dat.build_site import build, bmnr_r_note, excluded_sentence, BMNR_R_NOTE
 from dat.parse_bmnr import excluded_holdings
 
@@ -26,19 +27,17 @@ def test_title_is_memo_title(site):
         assert site['title'] == f.readline().rstrip('\n').removeprefix('# ')
 
 
-def test_headline_gap(site):
-    h = {x['firm']: x for x in site['headline']}
-    for firm in ('MSTR', 'BMNR'):
-        x = h[firm]
-        assert x['gap'] == round(x['pref_close'] - x['break_even'], 2)
-        assert (x['gap'] < 0) == (x['pref_close'] < x['break_even'])
-    assert 'gap' not in h['SBET']
+def test_sharplink_residual_note_names_every_date_with_a_residual(site):
+    [note] = [n['text'] for n in site['notes'] if n['text'].startswith("SharpLink's residuals")]
+    dates = [w['week_end'] for w in site['weeks'] if w['firm'] == 'SBET' and w['value'] and abs(w['value']['residual']) >= 1]
+    assert dates and all(f'On {d}:' in note for d in dates)
 
 
 def test_every_map_point_links_to_a_filing(site):
     # app.js mapPoints: q and m present, or SharpLink (no preferred, drawn at q = 1)
     points = [w for w in site['weeks'] if w['m'] is not None and (w['q'] is not None or w['firm'] == 'SBET')]
-    assert len(points) >= 30 and sum(w['firm'] == 'SBET' for w in points) == 6
+    filed = sum(r['firm'] == 'SBET' for r in read('data/stated.csv'))
+    assert len(points) >= 30 and sum(w['firm'] == 'SBET' for w in points) == filed
     for w in points:
         assert w['filing_urls'] and all(u.startswith('https://www.sec.gov/') for u in w['filing_urls'])
 
