@@ -54,11 +54,11 @@
       "options": [
         "No User-Agent, and 10 parallel requests",
         "A browser User-Agent, and no delay",
-        "A User-Agent with a contact email, and at least 0.6 s between requests",
+        "A User-Agent with a contact email, and at least 0.2 s between requests",
         "An API key, and one request per minute"
       ],
       "correct": 2,
-      "explanation": "SECClient refuses a User-Agent without an email and waits 0.6 s between requests, under the SEC's 10 per second."
+      "explanation": "SECClient refuses a User-Agent without an email and waits 0.2 s between requests, under the SEC's 10 per second."
     }
   ]
 }

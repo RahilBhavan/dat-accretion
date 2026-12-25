@@ -86,7 +86,7 @@ against one saved snapshot. BMNP's terms came from its Certificate of Designatio
 
 ### Step 1: parse Strategy's 8-Ks (#3)
 
-`dat/edgar.py` became the one SEC client: identifying User-Agent, 0.6 s throttle, disk cache. The parser
+`dat/edgar.py` became the one SEC client: identifying User-Agent, 0.6 s throttle (0.2 s since decision O17), disk cache. The parser
 reads each 8-K's ATM, bitcoin, repurchase and reserve sections by label. Acceptance: each week's rolled BTC
 equals the 8-K's stated holdings exactly. It did, except for two weeks where Strategy's own filings
 disagree with each other by 1 BTC. Both are listed with their arithmetic; any other miss fails. The

@@ -1,7 +1,7 @@
 """EDGAR access: submissions index and cached document fetch. stdlib only.
 
-SECClient copied from ~/projects/filing-tracker/filing_tracker/sec.py: identifying UA, 0.6s
-throttle, 30s timeout, 25 MB cap, raise on failure (no synthetic fallback).
+SECClient copied from ~/projects/filing-tracker/filing_tracker/sec.py: identifying UA, 0.2s
+throttle (0.6s there), 30s timeout, 25 MB cap, raise on failure (no synthetic fallback).
 """
 import json, os, time, urllib.error, urllib.request
 
@@ -18,10 +18,11 @@ class SECClient:
 
     RETRY = (429, 503)  # EDGAR sheds load with these; retried with backoff, then fail loudly
     BACKOFF = (5, 15, 45)
+    MIN_GAP = 0.2  # seconds between request starts: at most 5 a second, half of EDGAR's limit (decision O17)
 
     def get(self, url):
         for wait in (*self.BACKOFF, None):
-            delay = 0.6 - (time.monotonic() - self.last_request)
+            delay = self.MIN_GAP - (time.monotonic() - self.last_request)
             if delay > 0:
                 time.sleep(delay)
             self.last_request = time.monotonic()

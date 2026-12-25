@@ -19,7 +19,7 @@
 ## Rules
 
 - EDGAR: every request sends `User-Agent: dat-accretion rbhavanzim@gmail.com` and stays under
-  10 req/s (throttle 0.6s, as filing-tracker's `SECClient` does). Cache raw filings in
+  10 req/s (throttle 0.2s, so at most 5 req/s; decision O17). Cache raw filings in
   `data/raw/` (gitignored, rebuildable).
 - Parse 8-K tables by row label, never by position. An unknown label raises; never skip a row
   silently.

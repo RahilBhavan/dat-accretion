@@ -29,6 +29,21 @@ def test_gives_up_after_backoff(monkeypatch):
     assert len(calls) == 4
 
 
+def test_requests_start_a_fixed_gap_apart_at_half_of_edgars_limit(monkeypatch):
+    fake([], monkeypatch)
+    now, waits = [100.0], []
+    def sleep(s):
+        waits.append(s)
+        now[0] += s
+    monkeypatch.setattr(edgar.time, 'monotonic', lambda: now[0])
+    monkeypatch.setattr(edgar.time, 'sleep', sleep)
+    c = edgar.SECClient(edgar.UA)
+    for _ in range(3):
+        c.get('https://www.sec.gov/x')
+    assert waits == pytest.approx([c.MIN_GAP] * 2)
+    assert 1 / c.MIN_GAP <= 5
+
+
 def test_404_fails_at_once(monkeypatch):
     calls = fake([404], monkeypatch)
     with pytest.raises(RuntimeError, match='404'):
