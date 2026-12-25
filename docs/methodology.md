@@ -83,7 +83,7 @@ table's formulas; exact values use the cash actually received, so issue fees sho
 | BMNP q uses its $100 liquidation preference. | Certificate of Designations. After a follow-on BMNP sale the preference floats to max($100, last sale price, 10-day average). |
 | STRC retirements use the 8-K's disclosed average price where given, else the daily close. | The filings do not always state it. |
 | The residual test applies to Strategy weeks from 2026-08-02. A week passes if the residual is under 5% of the week's change, or within that week's R rounding. | R is checked only from that date. A quiet week with rounded disclosures would otherwise fail with nothing wrong (8/30: $10.6M on a $107M week, inside ±$20M rounding). BitMine residuals are reported, not tested. |
-| SharpLink rows exist only on the dates its filings state ETH holdings (2026-06-16, 06-28, 06-30, 08-03); nothing is carried forward between them. | SharpLink files no weekly holdings update; its last 8-K was filed 2026-08-10. |
+| SharpLink rows exist only on the dates its filings state ETH holdings (2026-06-16, 06-28, 06-30, 08-03, 09-30 and 11-02 so far); nothing is carried forward between them. | SharpLink files no weekly holdings update. |
 | SharpLink C is its stated Total ETH Holdings: native ETH plus LsETH and weETH at the stated as-if-redeemed equivalence. | The filings state the total and its three parts; the parser checks that the parts sum to the total. |
 | SharpLink carry rows: the stated ETH change less stated purchases, labeled inferred staking and LST accrual. | SharpLink states its purchases separately (unlike BitMine, whose "acquired" figure includes staking). |
 | SharpLink R is 2026-06-30 balance-sheet cash, rolled to other dates by filed cash flows. S uses the 10-Q counts for 2026-06-30, 2026-08-03, 2026-09-30 and 2026-11-03 (Q2 and Q3 10-Qs), rolled by filed issuance and buybacks, plus RSUs, performance RSUs and in-the-money warrants (July grants taken as of 7/31, an assumption; from 9/30 the Q3 10-Q's award counts). A buyback after SharpLink's last filed holdings date waits, listed as pending, for the next one. Issue and buyback USD come from the 10-Q equity statement. | Cash is stated only for 2026-06-30; the 10-Q gives net proceeds and treasury cost. Operating costs and staking revenue are not in R. |
@@ -115,9 +115,10 @@ count as failures.
 1. Rebuilt netSatsPerShare within 0.5% of the live API: the latest Strategy state, revalued at the API's BTC price
    and the live MSTR price.
 2. Rebuilt amplification within 0.5% of the API.
-3. BitMine rolled ETH within 0.1% of strategicethreserve.xyz at that site's snapshot week, with the snapshot no more
-   than 6 weeks old. SharpLink stated ETH within 0.1% at the site's snapshot date, with the snapshot no more than
-   6 weeks before SharpLink's own last filed holdings date (not the calendar, since SharpLink files rarely).
+3. BitMine rolled ETH within 0.1% of strategicethreserve.xyz at that site's snapshot week. A snapshot more than 6 weeks
+   old is labeled STALE and passes. SharpLink stated ETH within 0.1% at the site's snapshot date, with the snapshot no
+   more than 6 weeks before SharpLink's own last filed holdings date (not the calendar, since SharpLink files rarely).
+   While the site is retired, both rows print SKIP and are left out of the pass count.
 4. The residual test above, for every Strategy week from 2026-08-02. SharpLink residuals are printed per filed
    date, not tested.
 5. Every filing link in `data/actions.csv` returns HTTP 200 from EDGAR.

@@ -27,10 +27,10 @@ Step 6 of the build plan set one acceptance check for the whole project: `python
 | # | function | compares | tolerance |
 |---|---|---|---|
 | 1-2 | `kpi` | rebuilt netSatsPerShare and amplification vs `api.strategy.com`, at the API's BTC price (`latestPrice`) and Yahoo's MSTR `regularMarketPrice` (intraday during market hours, not a close) | 0.5% (`TOL = 0.005`) |
-| 3 | `bmnr_eth` | BitMine rolled ETH vs strategicethreserve.xyz at the site's snapshot week | 0.1%, snapshot at most 42 days before BitMine's last stated week (`SITE_MAX_AGE`), not calendar age |
-| 3b | `sbet_eth` | SharpLink stated ETH vs the same site | 0.1%, age measured from SharpLink's last filed date |
+| 3 | `bmnr_eth` | BitMine rolled ETH vs strategicethreserve.xyz at the site's snapshot week | 0.1%; a snapshot over 42 days before BitMine's last stated week (`SITE_MAX_AGE`) is labeled STALE and passes (decision B12); while the site is retired the row is SKIP, not a pass (B13, O16) |
+| 3b | `sbet_eth` | SharpLink stated ETH vs the same site | 0.1%; fails over 42 days, measured from SharpLink's last filed date (decision L10); SKIP while the site is retired |
 | 4 | `residuals` | each MSTR week from 2026-08-02: residual vs 5% of the observed change, or vs the week's R rounding | whichever passes, named in the output |
-| 4b | `sbet_residuals` | SharpLink residual per filed date | report only, always ok |
+| 4b | `sbet_residuals` | SharpLink residual per filed date | report only: SKIP, left out of the pass count (O16) |
 | 5 | `filing_urls` | every unique `filing_url` in `actions.csv` fetches from EDGAR | all must return 200 |
 
 Two finance terms appear here. The **residual** is the part of a week's change in net coins per share that no price move, convert flip, action or carry row explains. **R rounding** is half a unit in the last digit of each stated reserve figure: a filing that says "$5.10 billion" is exact only to ±$5M.

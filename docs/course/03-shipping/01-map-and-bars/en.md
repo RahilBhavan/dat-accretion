@@ -74,7 +74,7 @@ map
 ```python
 CATEGORIES = ['issue_common', 'buyback_common', 'issue_pref', 'retire_pref', 'coins', 'carry', 'residual']
 GROUP = {'est_issuance': 'issue_common', 'buy_coin': 'coins', 'sell_coin': 'coins'}  # attribution action -> bar
-SEPARATE = ('price', 'itm_flip')  # not stacked: tooltip and table only
+# price and itm_flip are in no category: not stacked, tooltip and table only
 ```
 
 Each value is `dn_exact × S × p` at the week's S and p. `test_bars_sum_to_observed` checks that the seven categories plus price plus flips equal the observed change within $1 for every week.
@@ -306,6 +306,6 @@ decisions M6,M7,M8,M9,M11,M12,M13,M14,M15
 ## Exercises
 
 1. Run `.venv/bin/python -m dat.build_site` (it fetches the latest BitMine release from EDGAR if `data/raw/` doesn't have it), serve `site/` with `python3 -m http.server -d site`, and open the page at 375px wide in your browser's device mode. Confirm no horizontal scroll.
-2. Change `SEPARATE` handling so `price` is stacked into the bars (add it to `CATEGORIES` and the `CAT` table in `app.js`). Look at Strategy's 2026-08-23 bar, where price is +$4,328.6M and issue common is −$215.2M, and describe what you can still read.
+2. Stack `price` into the bars (add it to `CATEGORIES` and the `CAT` table in `app.js`). Look at Strategy's 2026-08-23 bar, where price is +$4,328.6M and issue common is −$215.2M, and describe what you can still read.
 3. Give the map separate x and y ranges (x from q only, y from m only) and redraw. Check whether any mark now sits on the other side of the drawn diagonal from where its m and q put it, and explain why the drawn line no longer means m = q.
 4. Make `drawBars()` compute its own domain per firm instead of reading the shared `BARS`. Compare SharpLink's tallest bar with Strategy's before and after, and say what a reader comparing the two panels would now get wrong.

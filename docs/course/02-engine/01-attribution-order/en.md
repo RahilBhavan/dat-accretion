@@ -13,7 +13,7 @@
 - Explain why each part is an exact recompute of n through `net()` rather than a first-order estimate
 - Compute "value to common" (Δn × S × p) for one row of `data/attribution.csv`
 - Read the gap between `dn_first_order` and `dn_exact` for the BMNP issue and say where it comes from
-- Run the identity check that proves the parts sum to the observed change
+- Show why the parts sum to the observed change, and which test would catch it if they did not
 
 ## The Problem
 
@@ -83,21 +83,20 @@ def attribute(prev, cur, rows):
 
 `week_rows()` supplies the rows: the week's actions, then its carry rows, then (BitMine only) an `est_issuance` row labeled from `issue_common`.
 
-### Step 2: Rebuild the file and check the identity
+### Step 2: Rebuild the file
 
 The engine writes `attribution.csv` into the directory it is given, so run it on a copy:
 
 ```
-d=$(mktemp -d) && cp data/*.csv $d && .venv/bin/python -m dat.engine $d | tail -2 && diff -q $d/attribution.csv data/attribution.csv && echo identical
+d=$(mktemp -d) && cp data/*.csv $d && .venv/bin/python -m dat.engine $d | tail -1 && diff -q $d/attribution.csv data/attribution.csv && echo identical
 ```
 
 ```
-residual test (MSTR from 2026-08-02; <5% or within R rounding): 8/8 in-scope weeks pass; no failures
-identity OK: every week, rows incl. residual sum to observed dn within 1e-12 relative
+residual test (MSTR from 2026-08-02; <5% or within R rounding): 21/21 in-scope weeks pass; no failures
 identical
 ```
 
-The identity line is the engine's own check: for every firm-week, the rows including the residual sum to the observed Δn within 1e-12 relative.
+The rows sum to the observed Δn because the residual is defined as observed minus everything else. A check of that sum could never fail, so the engine no longer prints one (decision A11). Two things can fail: `test_identity_two_weeks` pins the order of the steps, that the flip step moves n, and that the observed change is the difference between the two weekly states. The residual test above flags a residual that is too large.
 
 ### Step 3: Convert one week to dollars
 

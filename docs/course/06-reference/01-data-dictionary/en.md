@@ -24,22 +24,26 @@ The files and their sizes, from the repo root:
 .venv/bin/python -c "
 import csv, glob
 for f in sorted(glob.glob('data/*.csv')):
-    rows = list(csv.DictReader(open(f)))
-    print(f'{f:22} {len(rows):4} rows  {\",\".join(rows[0].keys())}')
+    r = csv.DictReader(open(f))
+    print(f'{f:28} {len(list(r)):4} rows  {\",\".join(r.fieldnames)}')
 "
 ```
 
 ```
-data/actions.csv         79 rows  firm,week_end,filed,filing_url,action,ticker,usd,units,avg_price,note
-data/attribution.csv    198 rows  firm,week_end,action,ticker,usd,m,q,dn_first_order,dn_exact,dn_per_dollar,filing_url
-data/balances.csv        39 rows  firm,date,coins,usd_reserve,debt,pref_notional,shares_diluted,source
-data/prices.csv         921 rows  date,ticker,close
-data/staking.csv         17 rows  week_end,eth_est
-data/stated.csv          39 rows  firm,week_end,filed,filing_url,coins,usd_reserve,usd_cash,reserve_in,reserve_out,usd_reserve_prec,usd_cash_prec
-data/weekly.csv          39 rows  firm,week_end,price_date,p,s,q,m,n
+data/actions.csv              162 rows  firm,week_end,filed,filing_url,action,ticker,usd,units,avg_price,note
+data/attribution.csv          375 rows  firm,week_end,action,ticker,usd,m,q,dn_first_order,dn_exact,dn_per_dollar,filing_url
+data/balances.csv              68 rows  firm,date,coins,usd_reserve,debt,pref_notional,shares_diluted,source
+data/behind.csv                 0 rows  firm,last_week,since,filing_url,reason
+data/bmnr_supply_share.csv     30 rows  week_end,filed,eth_held,stated_pct,supply_million,computed_pct,filing_url
+data/prices.csv              1583 rows  date,ticker,close
+data/staking.csv               30 rows  week_end,eth_est
+data/stated.csv                68 rows  firm,week_end,filed,filing_url,coins,usd_reserve,usd_cash,reserve_in,reserve_out,usd_reserve_prec,usd_cash_prec
+data/weekly.csv                68 rows  firm,week_end,price_date,p,s,q,m,n
 ```
 
-Pipeline order: the parsers write `actions.csv`, `stated.csv` and `staking.csv`; `dat.prices` writes `prices.csv`; `dat.balances` writes `balances.csv` and `weekly.csv`; `dat.engine` writes `attribution.csv`; `check.py` writes `check.json`.
+Pipeline order: the parsers write `actions.csv`, `stated.csv` and `staking.csv`; `dat.prices` writes `prices.csv`; `dat.balances` writes `balances.csv` and `weekly.csv`; `dat.engine` writes `attribution.csv`; `dat.supply_share` writes `bmnr_supply_share.csv`; `dat.refresh` writes `behind.csv`; `check.py` writes `check.json`.
+
+Row counts elsewhere on this page are as of September 2026. The block above is as of 2026-12-20.
 
 ## actions.csv
 
@@ -90,7 +94,7 @@ The state vector per firm per holdings date, the inputs to `net()`. Written by `
 | debt | USD | D, notional of out-of-the-money converts at this date's price | `5913659000` |
 | pref_notional | USD | F, sum of preferred notional, excluding in-the-money STRK; STRE at 1.147 USD/EUR | `14293581300` |
 | shares_diluted | shares | S, fully diluted: basic + awards + in-the-money converts and warrants | `429366277` |
-| source | text | the filings used and every label or estimate | `8-K 000119312526396093; 10-Q 6/30 roll` |
+| source | text | the filings used and every label or estimate | `8-K 000119312526396093; D and S from the Q3 10-Q, F from the Q2 10-Q, rolled` |
 
 For BitMine the `source` text says "S estimated" on weeks where shares come from the cash-based estimate (decision B3). Rows: 18 MSTR, 17 BMNR, 4 SBET.
 
@@ -151,6 +155,18 @@ BitMine only. Written by `dat.parse_bmnr`. A diagnostic that sizes the upward bi
 | eth_est | ETH | staked ETH × 7-day yield × 7/365 | `2546.1` |
 
 17 rows. `dat.balances.bmnr_s_bias` reads it; `dat.memo` fails the build if a BitMine week has no entry.
+
+## bmnr_supply_share.csv
+
+BitMine's holdings as a share of ETH supply, one row per weekly release. Written by `dat.supply_share`, which also writes `docs/bmnr-supply-share.md`. No figure on the page or in the memo uses it.
+
+| column | type / unit | meaning |
+|---|---|---|
+| week_end, filed, filing_url | date, date, URL | as in stated.csv |
+| eth_held | ETH | holdings the release states |
+| stated_pct | percent | the share of supply the release prints; blank when it prints none, or when its headline and body disagree |
+| supply_million | million ETH | the supply figure the release prints |
+| computed_pct | percent | eth_held over supply_million |
 
 ## kpi_snapshots.csv
 

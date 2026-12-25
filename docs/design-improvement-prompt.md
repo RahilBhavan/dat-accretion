@@ -2,7 +2,7 @@
 
 Improve DAT Accretion for two audiences: a numerate first-time reader and an analyst who wants to inspect the evidence. Give them a plain-language opening and progressively deeper analysis.
 
-Read `/home/rahil/.agents/design-routing.md`, CLAUDE.md, `.claude/rules/`, `docs/decisions.md`, and `docs/reader-test.md` first. Apply `design-system-workflow`, `impeccable`, and `tufte-graphics`. Apply `dataviz` if installed; otherwise retain the validated palette and disclose that limitation. Use `anatomy` if changing the isometric balance and `typescript-best-practices` if editing TypeScript. Keep the existing stack, self-hosted fonts, and research-note identity. No new dependency.
+Read CLAUDE.md, `.claude/rules/`, `docs/decisions.md`, and `docs/reader-test.md` first. Apply `design-system-workflow`, `impeccable`, and `tufte-graphics`. Apply `dataviz` if installed; otherwise retain the validated palette and disclose that limitation. Use `anatomy` if changing the isometric balance and `typescript-best-practices` if editing TypeScript. Keep the existing stack, self-hosted fonts, and research-note identity. No new dependency.
 
 ## Intended result
 

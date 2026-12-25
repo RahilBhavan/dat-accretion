@@ -23,7 +23,7 @@ The current figures are not typed here, so they cannot go stale. Each refresh re
 2. `dat/parse_mstr.py`, `dat/parse_bmnr.py` and `dat/parse_sbet.py` read 8-K tables by row label (an unknown label raises) and write `data/actions.csv` and `data/stated.csv`. `dat/edgar.py` fetches filings and caches them in `data/raw/`.
 3. `dat/prices.py` writes Yahoo and CoinGecko daily closes to `data/prices.csv`. `dat/balances.py` rolls 10-Q anchors forward into `data/balances.csv` and `data/weekly.csv`.
 4. `dat/engine.py` splits each week's change in net coins per share into price, in-the-money flips, each action, carry and a residual (`data/attribution.csv`). The break-even price is the liquidation preference × net mNAV.
-5. `dat/memo.py` writes the memo and map. `dat/filings.py` writes restyled copies of the cited filings. `dat/build_site.py` writes the page data for `site/`.
+5. `dat/memo.py` writes the memo and map. `dat/supply_share.py` writes BitMine's share of ETH supply to `data/bmnr_supply_share.csv` and `docs/bmnr-supply-share.md`. `dat/filings.py` writes restyled copies of the cited filings. `dat/build_site.py` writes the page data for `site/`.
 
 `dat/refresh.py` runs steps 2 to 5 in order. `check.py` runs the live checks.
 
