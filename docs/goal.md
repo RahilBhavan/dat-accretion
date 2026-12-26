@@ -31,3 +31,5 @@ BitMine and SharpLink stay on the page. New firms wait until milestone 3 is done
 | date | milestone | state |
 |---|---|---|
 | 2026-12-23 | 1 | Hold-back, 1 BTC rounding and weekday runs built. The 8-week count starts at the first scheduled run after merge. |
+| 2026-12-26 | 2 | Daily preferred comparisons use the last balance and complete same-date closes. Trade values are shown per $100. |
+| 2026-12-26 | 3 | Quarter-end cash and BTC are available across all six study years. The quarterly roll from Q3 2020 through Q3 2026 reconciles. Itemization remains incomplete. See data/history_events.csv for the gaps and data/history_cash.csv for the quarter-only flows. |
