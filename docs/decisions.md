@@ -253,3 +253,15 @@ failure states; widths 320 to 1440 px. Not tested: human readers, a physical pho
 | B15 | A BitMine offering-closing sentence takes the last such date on or before the filing date, so a January release about a December closing is dated to December. An offering that a later release restates but no week booked raises. | The year came from the release's own date, which would put a December closing eleven months in the future. | Fixing it in January. |
 | Q6 | The preferred anchors stay at the Q2 10-Q (Q2 confirmed), and each Strategy `source` label says so: D and S from the Q3 10-Q, F from the Q2 10-Q, rolled. | The old label named one filing for all three. | Re-anchoring STRC (see Q2). |
 | L12 | SharpLink's snapshot-age rule still fails past 6 weeks, unlike BitMine's (B12), and now has a test at 43 days. | The age is measured from SharpLink's own last filed date, so the calendar cannot trip it. | The B12 rule for both. |
+
+## Capital map, 2026-12-26
+
+| # | decision | why | alternative |
+|---|---|---|---|
+| C1 | A second section, `site/capital/`, names who funds ten treasury companies, at what price, and what banks were paid. Strategy, BitMine and SharpLink keep the per-share analysis; the seven others are profiles only. | Holdings and mNAV are already tracked elsewhere. Investors, deal terms and fees are in filings. | Extending the per-share engine to more firms first. |
+| C2 | Investor names come from the selling-holder tables of resale prospectuses, and each table must add up to the registered total. | It is the one filing that names every PIPE buyer the issuer registered. The sum catches a dropped or misread row. | Press releases, which name a few backers and no amounts. |
+| C3 | Private people are added up, not named, unless they filed a 13D or 13G. | The question is about investors as institutions. A list of private people adds no answer. | Publishing the tables whole. |
+| C4 | Deal terms are typed by hand in `dat/deals.py` with a quote, and the build checks quote and number against the filing. | Deal prose varies too much to parse by phrase, and a typed number with no check is a guess. | Parsers per deal; unchecked notes. |
+| C5 | No page states an investor's profit. The PIPE chart compares prices on two dates only. | Filings do not say when buyers sold. | Assuming a sale at registration. |
+| C6 | Reasons are marked stated or inferred. | Filings rarely say why; a put or a warrant count shows a fact, not a motive. | Describing strategies as if filed. |
+| C7 | The pages are generated at deploy from committed CSVs and are refreshed by hand each quarter. | 13F data comes four times a year. | Adding 100 MB downloads to the weekday refresh. |

@@ -1,0 +1,46 @@
+/* design-owner: rahil-design because this is Rahil's public research page. Layout for the capital map only (site/capital/);
+   every colour, font and size comes from the Proofline tokens in style.css. */
+.cap-hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; }
+.cap-page section + section { border-top: 2px solid var(--fg); }
+.cap-page section { scroll-margin-top: 80px; }
+.cap-evidence { grid-template-columns: 1fr 1fr; margin: 0; }
+.cap-page .figure { max-width: 1000px; }
+.cap-page .figure.first { border-top: 0; margin-top: 0; }
+.cap-page .figure.two > div > p { margin-top: 10px; }
+.cap-page .figure.two { max-width: none; }
+.cap-page .scroll-x { position: relative; margin: 20px 0 14px; }
+.cap-page h2 + .deals { margin-top: 26px; }
+.gap { margin-top: 36px; }
+.chart.narrow { display: none; }
+.cap-page .chart text { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.cap-page .legend { margin-top: 18px; }
+.chart .soft { stroke: var(--rule); }
+.chart .solid { stroke-dasharray: none; }
+table.cap { font-size: var(--fs-small); }
+table.cap th, table.cap td { vertical-align: top; }
+table.cap .l { text-align: left; white-space: normal; }
+table.cap td:first-child { min-width: 170px; }
+table.cap th:first-child, table.cap td:first-child { padding-left: 0; }
+table.fees td:last-child { min-width: 200px; }
+table.matrix .l { white-space: nowrap; }
+.mk { display: inline-block; width: 14px; height: 14px; border: 1.5px solid var(--fg); border-radius: 50%; vertical-align: middle; }
+.mk.reg { background: var(--signal); }
+.mk.rep { background: transparent; }
+.deals { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 34px 40px; margin-bottom: 20px; }
+.deals dl { margin-top: 10px; border-top: 1px solid var(--fg); }
+.deals dl div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-small); }
+.deals dt { color: var(--muted); }
+.deals dd { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.reasons { margin-top: 20px; }
+.tag { display: inline-block; font-size: var(--fs-label); font-weight: 600; padding: 0 8px; border: 1px solid var(--fg); border-radius: 4px; margin-right: 4px; }
+.tag.inferred { border-style: dashed; }
+.fold h4 { margin-top: 16px; }
+@media (max-width: 1000px) { .cap-hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .chart.wide { display: none; }
+  .chart.narrow { display: block; max-width: 420px; }
+  .cap-page .top-nav { gap: 0; }
+  .cap-page .top-nav a { padding: 10px 6px; }
+  .cap-page .brand span { display: none; }
+  .cap-page .site-bar { position: sticky; }
+}

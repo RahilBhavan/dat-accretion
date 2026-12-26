@@ -15,6 +15,11 @@
 | `https://query1.finance.yahoo.com/v8/finance/chart/<TICKER>` | MSTR STRC STRK STRF STRD BMNR BMNP SBET closes | |
 | CoinGecko | BTC, ETH daily closes | |
 | strategicethreserve.xyz | independent ETH holdings check | |
+| 13D, 13G, resale prospectuses (ten firms) | `data/capital/`: investors and holders | `dat/backers.py`; resale rows must sum to the registered total |
+| SEC bulk 13F data sets | `data/capital/f13_*.csv` | `dat/f13.py`; quarterly, by hand; zips over the 25 MB client cap are streamed |
+
+Capital map rules (docs/capital-map.md): every hand-typed term carries a quote the build finds in the filing; private people are
+added up, not named; "inferred" marks this project's reading; never state an investor's profit.
 
 ## Rules
 

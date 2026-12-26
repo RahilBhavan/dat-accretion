@@ -7,6 +7,7 @@ This page lists every file in `docs/` and what each one tells you. Start with th
 | [`overview.md`](overview.md) | what the project does, what it produces and how the code turns filings into the page |
 | [`goal.md`](goal.md) | the project goal to 2027-12-31, its milestones and how each is judged done |
 | [`methodology.md`](methodology.md) | the definitions, formulas and labeled estimates, for a reader checking the numbers |
+| [`capital-map.md`](capital-map.md) | who funds ten treasury companies: sources, checks, limits and how to refresh the pages |
 | [`memo.md`](memo.md) | the one-page memo: break-even prices, weekly counts and value to common by cause |
 | [`memo.html`](memo.html), [`memo.pdf`](memo.pdf) | the same memo, as printed from HTML with headless Chrome |
 | [`map.svg`](map.svg) | the memo's break-even map, net mNAV m against preferred price q |

@@ -1,0 +1,501 @@
+firm,form,filed,event,holder,units,percent,type,filing_url
+MSTR,13G,2026-12-04,2026-11-30,"JANE STREET GROUP, LLC",21328389,5.3,HC,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000175/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G,2026-12-04,2026-11-30,"Jane Street Capital, LLC",17246786,4.3,BD,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000175/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G,2026-12-04,2026-11-30,"Jane Street Global Trading, LLC",4081603,1.0,OO,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000175/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G/A,2026-05-14,2026-03-31,Capital International Investors,31642100,10.1,IA,https://www.sec.gov/Archives/edgar/data/1050446/000156223026000093/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G/A,2026-05-11,2026-03-31,"JANE STREET GROUP, LLC",13064661,4.0,HC,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000040/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G/A,2026-05-11,2026-03-31,"Jane Street Capital, LLC",12945072,4.0,BD,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000040/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G/A,2026-05-11,2026-03-31,"Jane Street Options, LLC",108500,0.0,BD,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000040/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G/A,2026-05-11,2026-03-31,"Jane Street Global Trading, LLC",11089,0.0,OO,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000040/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G/A,2026-05-11,2026-03-31,Jane Street Singapore Pte. Ltd,0,0.0,OO,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000040/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G,2026-04-30,2026-03-31,Vanguard Capital Management,16802319,5.34,IA,https://www.sec.gov/Archives/edgar/data/1050446/000210011926001154/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G/A,2026-03-27,2026-03-13,The Vanguard Group,0,0,IA,https://www.sec.gov/Archives/edgar/data/1050446/000010290926002311/xslSCHEDULE_13G_X02/primary_doc.xml
+MSTR,13G/A,2026-02-13,2025-12-31,Capital International Investors,20869464,7.8,IA,https://www.sec.gov/Archives/edgar/data/1050446/000156223026000032/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2026-02-11,2025-12-31,"JANE STREET GROUP, LLC",19501420,7.3,HC,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000015/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2026-02-11,2025-12-31,"Jane Street Capital, LLC",21211,0.0,BD,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000015/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2026-02-11,2025-12-31,"Jane Street Options, LLC",18547200,6.9,BD,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000015/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2026-02-11,2025-12-31,"Jane Street Global Trading, LLC",932745,0.4,OO,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000015/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2026-02-11,2025-12-31,Jane Street Singapore Pte. Ltd,264,0.0,OO,https://www.sec.gov/Archives/edgar/data/1050446/000159588826000015/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2026-01-30,2025-12-31,The Vanguard Group,24062886,8.98,IA,https://www.sec.gov/Archives/edgar/data/1050446/000010290926000304/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-11-13,2025-09-30,"JANE STREET GROUP, LLC",16778408,6.3,HC,https://www.sec.gov/Archives/edgar/data/1050446/000159588825000154/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-11-13,2025-09-30,"Jane Street Capital, LLC",163481,0.1,BD,https://www.sec.gov/Archives/edgar/data/1050446/000159588825000154/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-11-13,2025-09-30,"Jane Street Options, LLC",16610200,6.2,BD,https://www.sec.gov/Archives/edgar/data/1050446/000159588825000154/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-11-13,2025-09-30,"Jane Street Global Trading, LLC",4383,0.0,OO,https://www.sec.gov/Archives/edgar/data/1050446/000159588825000154/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-11-13,2025-09-30,Jane Street Singapore Pte. Ltd,344,0.0,OO,https://www.sec.gov/Archives/edgar/data/1050446/000159588825000154/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-11-13,2025-09-30,Capital Ventures International,12872539,4.8,CO,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000122/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-11-13,2025-09-30,"Susquehanna Advisors Group, Inc.",12872539,4.8,CO,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000122/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-11-13,2025-09-30,"G1 Execution Services, LLC",12872539,4.8,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000122/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-11-13,2025-09-30,"SIG Brokerage, LP",12872539,4.8,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000122/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-11-13,2025-09-30,Susquehanna Investment Group,12872539,4.8,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000122/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-11-13,2025-09-30,"Susquehanna Securities, LLC",12872539,4.8,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000122/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-08-14,2025-06-30,Capital Ventures International,13188464,5.1,CO,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000072/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-08-14,2025-06-30,"Susquehanna Advisors Group, Inc.",13188464,5.1,CO,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000072/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-08-14,2025-06-30,"G1 Execution Services, LLC",13188464,5.1,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000072/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-08-14,2025-06-30,"SIG Brokerage, LP",13188464,5.1,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000072/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-08-14,2025-06-30,Susquehanna Investment Group,13188464,5.1,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000072/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G,2025-08-14,2025-06-30,"Susquehanna Securities, LLC",13188464,5.1,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000072/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-07-29,2025-06-30,The Vanguard Group,18539756,7.13,IA,https://www.sec.gov/Archives/edgar/data/1050446/000093247125000937/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-15,2025-03-31,Capital Ventures International,11596418,4.8,CO,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000040/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-15,2025-03-31,"Susquehanna Advisors Group, Inc.",11596418,4.8,CO,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000040/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-15,2025-03-31,"G1 Execution Services, LLC",11596418,4.8,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000040/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-15,2025-03-31,"SIG Brokerage, LP",11596418,4.8,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000040/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-15,2025-03-31,Susquehanna Investment Group,11596418,4.8,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000040/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-15,2025-03-31,"Susquehanna Securities, LLC",11596418,4.8,BD,https://www.sec.gov/Archives/edgar/data/1050446/000144658025000040/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-13,2025-03-31,"JANE STREET GROUP, LLC",11058757,4.7,HC,https://www.sec.gov/Archives/edgar/data/1050446/000159588825000097/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-13,2025-03-31,"Jane Street Capital, LLC",158029,0.1,BD,https://www.sec.gov/Archives/edgar/data/1050446/000159588825000097/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-13,2025-03-31,"Jane Street Options, LLC",10898400,4.6,BD,https://www.sec.gov/Archives/edgar/data/1050446/000159588825000097/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-13,2025-03-31,"Jane Street Global Trading, LLC",2072,0.0,OO,https://www.sec.gov/Archives/edgar/data/1050446/000159588825000097/xslSCHEDULE_13G_X01/primary_doc.xml
+MSTR,13G/A,2025-05-13,2025-03-31,Jane Street Singapore Pte. Ltd,256,0.0,OO,https://www.sec.gov/Archives/edgar/data/1050446/000159588825000097/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G,2026-04-29,2026-03-31,Vanguard Capital Management,23340410,5.13,IA,https://www.sec.gov/Archives/edgar/data/1829311/000210011926000274/xslSCHEDULE_13G_X02/primary_doc.xml
+BMNR,13G/A,2025-11-14,2025-09-30,"FF Consumer Growth II, LP",1963380,0.7,PN,https://www.sec.gov/Archives/edgar/data/1829311/000199596425000007/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G/A,2025-11-14,2025-09-30,"The Founders Fund Growth II Management, LP",1963380,0.7,PN,https://www.sec.gov/Archives/edgar/data/1829311/000199596425000007/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G/A,2025-11-14,2025-09-30,"FF Upper Tier GP, LLC",1963380,0.7,OO,https://www.sec.gov/Archives/edgar/data/1829311/000199596425000007/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G/A,2025-11-14,2025-09-30,"FF Consumer Growth, LLC",583621,0.2,OO,https://www.sec.gov/Archives/edgar/data/1829311/000199596425000007/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G/A,2025-11-14,2025-09-30,"The Founders Fund Growth Management, LLC",583621,0.2,OO,https://www.sec.gov/Archives/edgar/data/1829311/000199596425000007/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G/A,2025-11-14,2025-09-30,Peter Thiel,2547001,0.9,IN,https://www.sec.gov/Archives/edgar/data/1829311/000199596425000007/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13D,2025-07-15,2025-07-08,"MOZAYYX UGP, LLC",5358560,9.99,PN,https://www.sec.gov/Archives/edgar/data/1829311/000164117225019744/xslSCHEDULE_13D_X01/primary_doc.xml
+BMNR,13G,2025-07-15,2025-07-08,"FF Consumer Growth II, LP",3926759,7.0,PN,https://www.sec.gov/Archives/edgar/data/1829311/000141588925019780/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G,2025-07-15,2025-07-08,"The Founders Fund Growth II Management, LP",3926759,7.0,PN,https://www.sec.gov/Archives/edgar/data/1829311/000141588925019780/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G,2025-07-15,2025-07-08,"FF Upper Tier GP, LLC",3926759,7.0,OO,https://www.sec.gov/Archives/edgar/data/1829311/000141588925019780/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G,2025-07-15,2025-07-08,"FF Consumer Growth, LLC",1167241,2.1,OO,https://www.sec.gov/Archives/edgar/data/1829311/000141588925019780/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G,2025-07-15,2025-07-08,"The Founders Fund Growth Management, LLC",1167241,2.1,OO,https://www.sec.gov/Archives/edgar/data/1829311/000141588925019780/xslSCHEDULE_13G_X01/primary_doc.xml
+BMNR,13G,2025-07-15,2025-07-08,Peter Thiel,5094000,9.1,IN,https://www.sec.gov/Archives/edgar/data/1829311/000141588925019780/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G/A,2026-12-07,2026-11-30,FMR LLC,24394,0.0,HC,https://www.sec.gov/Archives/edgar/data/1981535/000031506626003013/xslSCHEDULE_13G_X02/primary_doc.xml
+SBET,13G/A,2026-12-07,2026-11-30,Abigail P. Johnson,24394,0.0,IN,https://www.sec.gov/Archives/edgar/data/1981535/000031506626003013/xslSCHEDULE_13G_X02/primary_doc.xml
+SBET,13G/A,2026-11-16,2026-09-30,"Highbridge Capital Management, LLC",11010766,4.8,IA,https://www.sec.gov/Archives/edgar/data/1981535/000091957426007948/xslSCHEDULE_13G_X02/primary_doc.xml
+SBET,13D/A,2026-10-13,2026-10-08,Joseph Michael Lubin,10866132,4.9,IN,https://www.sec.gov/Archives/edgar/data/1981535/000149315226046897/xslSCHEDULE_13D_X02/primary_doc.xml
+SBET,13D/A,2026-10-13,2026-10-08,Consensys Software Inc.,3455019,1.6,CO,https://www.sec.gov/Archives/edgar/data/1981535/000149315226046897/xslSCHEDULE_13D_X02/primary_doc.xml
+SBET,13D/A,2026-10-13,2026-10-08,Consensys AG,975600,0.5,CO,https://www.sec.gov/Archives/edgar/data/1981535/000149315226046897/xslSCHEDULE_13D_X02/primary_doc.xml
+SBET,13D/A,2026-10-13,2026-10-08,Permanent Highest Power Capital LLC,1200000,0.6,OO,https://www.sec.gov/Archives/edgar/data/1981535/000149315226046897/xslSCHEDULE_13D_X02/primary_doc.xml
+SBET,13D/A,2026-10-13,2026-10-08,Ethereal Ventures Fund II L.P.,81300,0.0,PN,https://www.sec.gov/Archives/edgar/data/1981535/000149315226046897/xslSCHEDULE_13D_X02/primary_doc.xml
+SBET,13G,2026-08-14,2026-06-30,"Highbridge Capital Management, LLC",24370924,9.9,IA,https://www.sec.gov/Archives/edgar/data/1981535/000091957426005315/xslSCHEDULE_13G_X02/primary_doc.xml
+SBET,13G,2026-08-07,2026-07-31,FMR LLC,27594166,13.3,HC,https://www.sec.gov/Archives/edgar/data/1981535/000031506626002235/xslSCHEDULE_13G_X02/primary_doc.xml
+SBET,13G,2026-08-07,2026-07-31,Abigail P. Johnson,27594166,13.3,IN,https://www.sec.gov/Archives/edgar/data/1981535/000031506626002235/xslSCHEDULE_13G_X02/primary_doc.xml
+SBET,13G/A,2026-08-06,2026-06-30,FMR LLC,9348731,4.5,HC,https://www.sec.gov/Archives/edgar/data/1981535/000031506626002153/xslSCHEDULE_13G_X02/primary_doc.xml
+SBET,13G/A,2026-08-06,2026-06-30,Abigail P. Johnson,9348731,4.5,IN,https://www.sec.gov/Archives/edgar/data/1981535/000031506626002153/xslSCHEDULE_13G_X02/primary_doc.xml
+SBET,13G,2026-07-30,2026-06-30,"BlackRock, Inc.",14030576,6.6,HC,https://www.sec.gov/Archives/edgar/data/1981535/000201238326003148/xslSCHEDULE_13G_X02/primary_doc.xml
+SBET,13D/A,2026-04-16,2026-04-15,Joseph Michael Lubin,16543084,7.8,IN,https://www.sec.gov/Archives/edgar/data/1981535/000149315226017133/xslSCHEDULE_13D_X02/primary_doc.xml
+SBET,13D/A,2026-04-16,2026-04-15,Consensys Software Inc.,9131971,4.3,CO,https://www.sec.gov/Archives/edgar/data/1981535/000149315226017133/xslSCHEDULE_13D_X02/primary_doc.xml
+SBET,13D/A,2026-04-16,2026-04-15,Consensys AG,975600,0.5,CO,https://www.sec.gov/Archives/edgar/data/1981535/000149315226017133/xslSCHEDULE_13D_X02/primary_doc.xml
+SBET,13D/A,2026-04-16,2026-04-15,Permanent Highest Power Capital LLC,1200000,0.6,OO,https://www.sec.gov/Archives/edgar/data/1981535/000149315226017133/xslSCHEDULE_13D_X02/primary_doc.xml
+SBET,13D/A,2026-04-16,2026-04-15,Ethereal Ventures Fund II L.P.,81300,0.0,PN,https://www.sec.gov/Archives/edgar/data/1981535/000149315226017133/xslSCHEDULE_13D_X02/primary_doc.xml
+SBET,13G,2026-02-05,2025-12-31,FMR LLC,17682717,9.0,HC,https://www.sec.gov/Archives/edgar/data/1981535/000031506626000522/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G,2026-02-05,2025-12-31,Abigail P. Johnson,17682717,9.0,IN,https://www.sec.gov/Archives/edgar/data/1981535/000031506626000522/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G,2025-08-15,2025-08-08,Citadel Securities GP LLC,6811792,4.03,HC,https://www.sec.gov/Archives/edgar/data/1981535/000110465925079320/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G,2025-08-15,2025-08-08,Citadel Securities LLC,6547792,3.88,BD,https://www.sec.gov/Archives/edgar/data/1981535/000110465925079320/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G,2025-08-15,2025-08-08,Citadel Securities Group LP,6811792,4.03,HC,https://www.sec.gov/Archives/edgar/data/1981535/000110465925079320/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G,2025-08-15,2025-08-08,Citadel Advisors LLC,1568579,0.93,IA,https://www.sec.gov/Archives/edgar/data/1981535/000110465925079320/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G,2025-08-15,2025-08-08,Citadel Advisors Holdings LP,1568579,0.93,HC,https://www.sec.gov/Archives/edgar/data/1981535/000110465925079320/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G,2025-08-15,2025-08-08,Citadel GP LLC,1568579,0.93,HC,https://www.sec.gov/Archives/edgar/data/1981535/000110465925079320/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G,2025-08-15,2025-08-08,Kenneth Griffin,8380371,4.96,HC,https://www.sec.gov/Archives/edgar/data/1981535/000110465925079320/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G/A,2025-08-14,2025-06-30,"JANE STREET GROUP, LLC",675740,1.1,HC,https://www.sec.gov/Archives/edgar/data/1981535/000159588825000113/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G/A,2025-08-14,2025-06-30,"Jane Street Capital, LLC",0,0.0,BD,https://www.sec.gov/Archives/edgar/data/1981535/000159588825000113/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G/A,2025-08-14,2025-06-30,"Jane Street Global Trading, LLC",432288,0.7,OO,https://www.sec.gov/Archives/edgar/data/1981535/000159588825000113/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G/A,2025-08-14,2025-06-30,"Jane Street Options, LLC",243452,0.4,BD,https://www.sec.gov/Archives/edgar/data/1981535/000159588825000113/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13D,2025-06-06,2025-05-30,Joseph Michael Lubin,6470050,9.9,IN,https://www.sec.gov/Archives/edgar/data/1981535/000164117225014202/xslSCHEDULE_13D_X01/primary_doc.xml
+SBET,13D,2025-06-06,2025-05-30,Consensys Software Inc.,3281375,5.2,CO,https://www.sec.gov/Archives/edgar/data/1981535/000164117225014202/xslSCHEDULE_13D_X01/primary_doc.xml
+SBET,13D,2025-06-06,2025-05-30,Consensys AG,975600,1.6,OO,https://www.sec.gov/Archives/edgar/data/1981535/000164117225014202/xslSCHEDULE_13D_X01/primary_doc.xml
+SBET,13G,2025-06-06,2025-05-30,"JANE STREET GROUP, LLC",4911280,8.3,HC,https://www.sec.gov/Archives/edgar/data/1981535/000159588825000102/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G,2025-06-06,2025-05-30,"Jane Street Capital, LLC",700,0.0,BD,https://www.sec.gov/Archives/edgar/data/1981535/000159588825000102/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G,2025-06-06,2025-05-30,"Jane Street Global Trading, LLC",4910580,8.3,OO,https://www.sec.gov/Archives/edgar/data/1981535/000159588825000102/xslSCHEDULE_13G_X01/primary_doc.xml
+SBET,13G/A,2025-05-30,2025-05-30,Alpha Capital Anstalt,284550,0.004,CO,https://www.sec.gov/Archives/edgar/data/1981535/000121390025049583/xslSCHEDULE_13G_X01/primary_doc.xml
+FWDI,13G/A,2026-11-16,2026-09-30,"Alyeska Investment Group, L.P.",1890702,2.48,IA,https://www.sec.gov/Archives/edgar/data/38264/000117266126005383/xslSCHEDULE_13G_X02/primary_doc.xml
+FWDI,13G/A,2026-11-16,2026-09-30,"Alyeska Fund GP, LLC",1890702,2.48,OO,https://www.sec.gov/Archives/edgar/data/38264/000117266126005383/xslSCHEDULE_13G_X02/primary_doc.xml
+FWDI,13G/A,2026-11-16,2026-09-30,Anand Parekh,1890702,2.48,IN,https://www.sec.gov/Archives/edgar/data/38264/000117266126005383/xslSCHEDULE_13G_X02/primary_doc.xml
+FWDI,13G,2026-08-14,2026-06-30,"Alyeska Investment Group, L.P.",3790702,5.08,IA,https://www.sec.gov/Archives/edgar/data/38264/000117266126003811/xslSCHEDULE_13G_X02/primary_doc.xml
+FWDI,13G,2026-08-14,2026-06-30,"Alyeska Fund GP, LLC",3790702,5.08,OO,https://www.sec.gov/Archives/edgar/data/38264/000117266126003811/xslSCHEDULE_13G_X02/primary_doc.xml
+FWDI,13G,2026-08-14,2026-06-30,Anand Parekh,3790702,5.08,IN,https://www.sec.gov/Archives/edgar/data/38264/000117266126003811/xslSCHEDULE_13G_X02/primary_doc.xml
+FWDI,13D/A,2026-05-08,2026-04-30,"Multicoin Capital Management, LLC",0,0,IA,https://www.sec.gov/Archives/edgar/data/38264/000110465926057995/xslSCHEDULE_13D_X02/primary_doc.xml
+FWDI,13D/A,2026-05-08,2026-04-30,"Multicoin Capital Master Fund, LP",0,0,PN,https://www.sec.gov/Archives/edgar/data/38264/000110465926057995/xslSCHEDULE_13D_X02/primary_doc.xml
+FWDI,13D/A,2026-05-08,2026-04-30,Tushar Jain,0,0,IN,https://www.sec.gov/Archives/edgar/data/38264/000110465926057995/xslSCHEDULE_13D_X02/primary_doc.xml
+FWDI,13D/A,2026-04-08,2026-03-18,"Multicoin Capital Management, LLC",6242315,7.0,OO,https://www.sec.gov/Archives/edgar/data/38264/000110465926041001/xslSCHEDULE_13D_X02/primary_doc.xml
+FWDI,13D/A,2026-04-08,2026-03-18,"Multicoin Capital Master Fund, LP",6242315,7.0,PN,https://www.sec.gov/Archives/edgar/data/38264/000110465926041001/xslSCHEDULE_13D_X02/primary_doc.xml
+FWDI,13D/A,2026-04-08,2026-03-18,Tushar Jain,6242315,7.0,IN,https://www.sec.gov/Archives/edgar/data/38264/000110465926041001/xslSCHEDULE_13D_X02/primary_doc.xml
+FWDI,13D/A,2026-03-06,2026-03-03,J Digital 6 Cayman Ltd.,7947843,9.6,OO,https://www.sec.gov/Archives/edgar/data/38264/000110465926024752/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D/A,2026-03-06,2026-03-03,J Digital 6 LLC,7947843,9.6,OO,https://www.sec.gov/Archives/edgar/data/38264/000110465926024752/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D/A,2026-03-06,2026-03-03,"DYSO TC, LLC",7947843,9.6,HC,https://www.sec.gov/Archives/edgar/data/38264/000110465926024752/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D/A,2026-03-06,2026-03-03,"PXG, LLC",7947843,9.6,HC,https://www.sec.gov/Archives/edgar/data/38264/000110465926024752/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D/A,2026-03-06,2026-03-03,William DiSomma,7947943,9.6,IN,https://www.sec.gov/Archives/edgar/data/38264/000110465926024752/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D/A,2026-03-06,2026-03-03,Paul Gurinas,7947943,9.6,IN,https://www.sec.gov/Archives/edgar/data/38264/000110465926024752/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13G/A,2025-11-14,2025-09-30,"C/M Capital Master Fund, LP",338907,0.4,PN,https://www.sec.gov/Archives/edgar/data/38264/000090266425005029/xslSCHEDULE_13G_X01/primary_doc.xml
+FWDI,13G/A,2025-11-14,2025-09-30,"C/M CAPITAL PARTNERS, LP",1381368,1.6,PN,https://www.sec.gov/Archives/edgar/data/38264/000090266425005029/xslSCHEDULE_13G_X01/primary_doc.xml
+FWDI,13G/A,2025-11-14,2025-09-30,Thomas Walsh,1381368,1.6,IN,https://www.sec.gov/Archives/edgar/data/38264/000090266425005029/xslSCHEDULE_13G_X01/primary_doc.xml
+FWDI,13G/A,2025-11-14,2025-09-30,Jonathan Juchno,1381368,1.6,IN,https://www.sec.gov/Archives/edgar/data/38264/000090266425005029/xslSCHEDULE_13G_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,Galaxy Digital LP,8676432,9.99,PN,https://www.sec.gov/Archives/edgar/data/38264/000119312525207730/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,Galaxy Digital GP LLC,8676432,9.99,OO,https://www.sec.gov/Archives/edgar/data/38264/000119312525207730/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,Galaxy Digital Holdings LP,8676432,9.99,PN,https://www.sec.gov/Archives/edgar/data/38264/000119312525207730/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,Galaxy Digital Inc.,8676432,9.99,CO,https://www.sec.gov/Archives/edgar/data/38264/000119312525207730/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,Galaxy Group Investments LLC,8676432,9.99,OO,https://www.sec.gov/Archives/edgar/data/38264/000119312525207730/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,Michael E. Novogratz,8676432,9.99,IN,https://www.sec.gov/Archives/edgar/data/38264/000119312525207730/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,J Digital 6 Cayman Ltd.,7947843,9.3,OO,https://www.sec.gov/Archives/edgar/data/38264/000208670125000004/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,J Digital 6 LLC,7947843,9.3,OO,https://www.sec.gov/Archives/edgar/data/38264/000208670125000004/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,"DYSO TC, LLC",7947843,9.3,HC,https://www.sec.gov/Archives/edgar/data/38264/000208670125000004/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,"PXG, LLC",7947843,9.3,HC,https://www.sec.gov/Archives/edgar/data/38264/000208670125000004/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,William DiSomma,7947943,9.3,HC,https://www.sec.gov/Archives/edgar/data/38264/000208670125000004/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,Paul Gurinas,7947943,9.3,HC,https://www.sec.gov/Archives/edgar/data/38264/000208670125000004/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,"Multicoin Capital Management, LLC",12406639,14.1,OO,https://www.sec.gov/Archives/edgar/data/38264/000110465925091229/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,"Multicoin Capital Master Fund, LP",12406639,14.1,PN,https://www.sec.gov/Archives/edgar/data/38264/000110465925091229/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,Pyahm Samani,13757991,15.7,IN,https://www.sec.gov/Archives/edgar/data/38264/000110465925091229/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13D,2025-09-18,2025-09-11,Tushar Jain,12406639,14.1,IN,https://www.sec.gov/Archives/edgar/data/38264/000110465925091229/xslSCHEDULE_13D_X01/primary_doc.xml
+FWDI,13G,2025-07-28,2025-07-24,"C/M Capital Master Fund, LP",114975,9.3,PN,https://www.sec.gov/Archives/edgar/data/38264/000090266425003216/xslSCHEDULE_13G_X01/primary_doc.xml
+FWDI,13G,2025-07-28,2025-07-24,"C/M Capital Partners, LP",114975,9.3,PN,https://www.sec.gov/Archives/edgar/data/38264/000090266425003216/xslSCHEDULE_13G_X01/primary_doc.xml
+FWDI,13G,2025-07-28,2025-07-24,Thomas Walsh,114975,9.3,IN,https://www.sec.gov/Archives/edgar/data/38264/000090266425003216/xslSCHEDULE_13G_X01/primary_doc.xml
+FWDI,13G,2025-07-28,2025-07-24,Jonathan Juchno,114975,9.3,IN,https://www.sec.gov/Archives/edgar/data/38264/000090266425003216/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13D/A,2026-11-19,2026-11-17,Daniel W. Morehead,5997319,9.54,IN,https://www.sec.gov/Archives/edgar/data/1610853/000121390026122339/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-11-19,2026-11-17,Pantera Capital Partners LP,5987319,9.52,IA,https://www.sec.gov/Archives/edgar/data/1610853/000121390026122339/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-11-19,2026-11-17,Pantera Blockchain Fund LP,5841991,9.29,PN,https://www.sec.gov/Archives/edgar/data/1610853/000121390026122339/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-11-19,2026-11-17,Pantera DAT Opportunities Master Fund SP,0,0.00,PN,https://www.sec.gov/Archives/edgar/data/1610853/000121390026122339/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-11-19,2026-11-17,Pantera Liquid Token Fund LP,145328,0.23,PN,https://www.sec.gov/Archives/edgar/data/1610853/000121390026122339/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13G/A,2026-11-17,2026-09-30,Solana Rocket Holdings Limited,6646210,9.99,CO,https://www.sec.gov/Archives/edgar/data/1610853/000110465926128836/xslSCHEDULE_13G_X02/primary_doc.xml
+HSDT,13G/A,2026-11-17,2026-09-30,CHUNG Wai Shing,6646210,9.99,IN,https://www.sec.gov/Archives/edgar/data/1610853/000110465926128836/xslSCHEDULE_13G_X02/primary_doc.xml
+HSDT,13G,2026-11-16,2026-09-30,"Highbridge Capital Management, LLC",8738712,9.9,IA,https://www.sec.gov/Archives/edgar/data/1610853/000091957426007923/xslSCHEDULE_13G_X02/primary_doc.xml
+HSDT,13D/A,2026-09-15,2026-09-11,Daniel W. Morehead,5997319,9.76,IN,https://www.sec.gov/Archives/edgar/data/1610853/000121390026100250/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-09-15,2026-09-11,Pantera Capital Partners LP,5987319,9.74,IA,https://www.sec.gov/Archives/edgar/data/1610853/000121390026100250/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-09-15,2026-09-11,Pantera Blockchain Fund LP,5260680,8.56,IC,https://www.sec.gov/Archives/edgar/data/1610853/000121390026100250/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-09-15,2026-09-11,Pantera DAT Opportunities Master Fund SP,581311,0.95,IC,https://www.sec.gov/Archives/edgar/data/1610853/000121390026100250/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-09-15,2026-09-11,Pantera Liquid Token Fund LP,145328,0.24,IC,https://www.sec.gov/Archives/edgar/data/1610853/000121390026100250/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13G/A,2026-08-24,2026-06-30,Solana Rocket Holdings Limited,6376746,9.99,CO,https://www.sec.gov/Archives/edgar/data/1610853/000110465926100294/xslSCHEDULE_13G_X02/primary_doc.xml
+HSDT,13G/A,2026-08-24,2026-06-30,CHUNG Wai Shing,6376746,9.99,IN,https://www.sec.gov/Archives/edgar/data/1610853/000110465926100294/xslSCHEDULE_13G_X02/primary_doc.xml
+HSDT,13D/A,2026-05-26,2026-05-21,Daniel W. Morehead,4997319,8.4,IN,https://www.sec.gov/Archives/edgar/data/1610853/000121390026061030/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-05-26,2026-05-21,Pantera Capital Partners LP,4987319,8.4,IA,https://www.sec.gov/Archives/edgar/data/1610853/000121390026061030/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-05-26,2026-05-21,Pantera Blockchain Fund LP,4260680,7.16,IC,https://www.sec.gov/Archives/edgar/data/1610853/000121390026061030/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-05-26,2026-05-21,Pantera DAT Opportunities Master Fund SP,581311,0.98,IC,https://www.sec.gov/Archives/edgar/data/1610853/000121390026061030/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-05-26,2026-05-21,Pantera Liquid Token Fund LP,145328,0.24,IC,https://www.sec.gov/Archives/edgar/data/1610853/000121390026061030/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13G/A,2026-05-15,2026-03-31,Polar Asset Management Partners Inc.,2305169,4.0,IA,https://www.sec.gov/Archives/edgar/data/1610853/000204825126003782/xslSCHEDULE_13G_X02/primary_doc.xml
+HSDT,13D/A,2026-05-13,2026-05-11,Fusion Summer Limited,12207527,18.5,CO,https://www.sec.gov/Archives/edgar/data/1610853/000208795426000002/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-05-13,2026-05-11,Summer Wisdom Holdings Limited,12207527,18.5,CO,https://www.sec.gov/Archives/edgar/data/1610853/000208795426000002/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13D/A,2026-05-13,2026-05-11,Choon Wee Chee,13316645,20.2,IN,https://www.sec.gov/Archives/edgar/data/1610853/000208795426000002/xslSCHEDULE_13D_X02/primary_doc.xml
+HSDT,13G/A,2026-05-08,2026-03-31,SOLANA ROCKET HOLDINGS LIMITED,5834950,9.99,CO,https://www.sec.gov/Archives/edgar/data/1610853/000110465926057882/xslSCHEDULE_13G_X02/primary_doc.xml
+HSDT,13G/A,2026-05-08,2026-03-31,CHUNG Wai Shing,5834950,9.99,IN,https://www.sec.gov/Archives/edgar/data/1610853/000110465926057882/xslSCHEDULE_13G_X02/primary_doc.xml
+HSDT,13G,2026-03-02,2026-02-24,"Kathmere Capital Management, LLC",4594960,8.7,IA,https://www.sec.gov/Archives/edgar/data/1610853/000179454326000004/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2026-02-17,2025-12-31,Polar Asset Management Partners Inc.,2413279,5.8,IA,https://www.sec.gov/Archives/edgar/data/1610853/000132638926000031/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G/A,2026-02-05,2025-12-31,Solana Rocket Holdings Limited,4192186,9.99,CO,https://www.sec.gov/Archives/edgar/data/1610853/000110465926010888/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G/A,2026-02-05,2025-12-31,CHUNG Wai Shing,4192186,9.99,IN,https://www.sec.gov/Archives/edgar/data/1610853/000110465926010888/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2025-10-02,2025-09-18,Solana Rocket Holdings Limited,4040871,9.99,CO,https://www.sec.gov/Archives/edgar/data/1610853/000110465925095931/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2025-10-02,2025-09-18,CHUNG Wai Shing,4040871,9.99,IN,https://www.sec.gov/Archives/edgar/data/1610853/000110465925095931/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13D,2025-10-02,2025-09-18,Fusion Summer Limited,6830402,17.0,CO,https://www.sec.gov/Archives/edgar/data/1610853/000110465925095926/xslSCHEDULE_13D_X01/primary_doc.xml
+HSDT,13D,2025-10-02,2025-09-18,CHEE Choon Wee,6830402,17.0,IN,https://www.sec.gov/Archives/edgar/data/1610853/000110465925095926/xslSCHEDULE_13D_X01/primary_doc.xml
+HSDT,13D,2025-09-25,2025-09-18,Morehead Daniel Wayne,3897319,9.67,IN,https://www.sec.gov/Archives/edgar/data/1610853/000110465925093466/xslSCHEDULE_13D_X01/primary_doc.xml
+HSDT,13D,2025-09-25,2025-09-18,Pantera Capital Partners LP,3887319,9.65,IA,https://www.sec.gov/Archives/edgar/data/1610853/000110465925093466/xslSCHEDULE_13D_X01/primary_doc.xml
+HSDT,13D,2025-09-25,2025-09-18,Pantera Blockchain Fund LP,3160680,7.84,IC,https://www.sec.gov/Archives/edgar/data/1610853/000110465925093466/xslSCHEDULE_13D_X01/primary_doc.xml
+HSDT,13D,2025-09-25,2025-09-18,Pantera DAT Opportunities Master Fund SP,581311,1.44,IC,https://www.sec.gov/Archives/edgar/data/1610853/000110465925093466/xslSCHEDULE_13D_X01/primary_doc.xml
+HSDT,13D,2025-09-25,2025-09-18,Pantera Liquid Token Fund LP,145328,0.36,IC,https://www.sec.gov/Archives/edgar/data/1610853/000110465925093466/xslSCHEDULE_13D_X01/primary_doc.xml
+HSDT,13G/A,2025-08-14,2025-06-30,"Armistice Capital, LLC",180028,4.99,IA,https://www.sec.gov/Archives/edgar/data/1610853/000117266125003584/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G/A,2025-08-14,2025-06-30,Steven Boyd,180028,4.99,HC,https://www.sec.gov/Archives/edgar/data/1610853/000117266125003584/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G/A,2025-08-14,2025-08-14,"L1 Capital Global Opportunities Master Fund, Ltd.",640,1.01,FI,https://www.sec.gov/Archives/edgar/data/1610853/000107997325001318/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G/A,2025-08-14,2025-06-30,"CVI Investments, Inc.",0,0,CO,https://www.sec.gov/Archives/edgar/data/1610853/000164955325000154/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G/A,2025-08-14,2025-06-30,"Heights Capital Management, Inc.",0,0,CO,https://www.sec.gov/Archives/edgar/data/1610853/000164955325000154/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2025-06-13,2025-06-06,"L1 Capital Global Opportunities Master Fund, Ltd.",214050,6.78,FI,https://www.sec.gov/Archives/edgar/data/1610853/000107997325001030/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2025-06-10,2025-06-04,"CVI Investments, Inc.",183450,5.8,CO,https://www.sec.gov/Archives/edgar/data/1610853/000164955325000106/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2025-06-10,2025-06-04,"Heights Capital Management, Inc.",183450,5.8,CO,https://www.sec.gov/Archives/edgar/data/1610853/000164955325000106/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2025-06-10,2025-06-05,"Leonite Fund I, LP",163055,5.2,PN,https://www.sec.gov/Archives/edgar/data/1610853/000194405325000002/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2025-06-10,2025-06-05,Geller Avi,163055,5.2,IN,https://www.sec.gov/Archives/edgar/data/1610853/000194405325000002/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2025-06-06,2025-06-05,FirstFire Global Opportunities Fund LLC,179995,5.7,PN,https://www.sec.gov/Archives/edgar/data/1610853/000167816525000004/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2025-05-15,2025-03-31,"Armistice Capital, LLC",871134,9.99,IA,https://www.sec.gov/Archives/edgar/data/1610853/000117266125002223/xslSCHEDULE_13G_X01/primary_doc.xml
+HSDT,13G,2025-05-15,2025-03-31,Steven Boyd,871134,9.99,HC,https://www.sec.gov/Archives/edgar/data/1610853/000117266125002223/xslSCHEDULE_13G_X01/primary_doc.xml
+DFDV,13D/A,2025-11-25,2025-11-21,Defi Dev LLC,2488992,7.9,OO,https://www.sec.gov/Archives/edgar/data/1805526/000121390025115001/xslSCHEDULE_13D_X01/primary_doc.xml
+DFDV,13D/A,2025-11-25,2025-11-21,Parker White,3616832,11.5,IN,https://www.sec.gov/Archives/edgar/data/1805526/000121390025115001/xslSCHEDULE_13D_X01/primary_doc.xml
+DFDV,13D/A,2025-11-25,2025-11-21,3277447 Nova Scotia Ltd,2437750,7.8,OO,https://www.sec.gov/Archives/edgar/data/1805526/000121390025115001/xslSCHEDULE_13D_X01/primary_doc.xml
+DFDV,13D/A,2025-11-25,2025-11-21,Joseph Onorati,2437750,7.8,IN,https://www.sec.gov/Archives/edgar/data/1805526/000121390025115001/xslSCHEDULE_13D_X01/primary_doc.xml
+DFDV,13G,2025-10-21,2025-10-14,Citadel Advisors LLC,800000,2.7,IA,https://www.sec.gov/Archives/edgar/data/1805526/000110465925101330/xslSCHEDULE_13G_X01/primary_doc.xml
+DFDV,13G,2025-10-21,2025-10-14,Citadel Advisors Holdings LP,800000,2.7,HC,https://www.sec.gov/Archives/edgar/data/1805526/000110465925101330/xslSCHEDULE_13G_X01/primary_doc.xml
+DFDV,13G,2025-10-21,2025-10-14,Citadel GP LLC,800000,2.7,HC,https://www.sec.gov/Archives/edgar/data/1805526/000110465925101330/xslSCHEDULE_13G_X01/primary_doc.xml
+DFDV,13G,2025-10-21,2025-10-14,Citadel Securities LLC,415272,1.4,BD,https://www.sec.gov/Archives/edgar/data/1805526/000110465925101330/xslSCHEDULE_13G_X01/primary_doc.xml
+DFDV,13G,2025-10-21,2025-10-14,Citadel Securities Group LP,515654,1.8,HC,https://www.sec.gov/Archives/edgar/data/1805526/000110465925101330/xslSCHEDULE_13G_X01/primary_doc.xml
+DFDV,13G,2025-10-21,2025-10-14,Citadel Securities GP LLC,515654,1.8,HC,https://www.sec.gov/Archives/edgar/data/1805526/000110465925101330/xslSCHEDULE_13G_X01/primary_doc.xml
+DFDV,13G,2025-10-21,2025-10-14,Kenneth Griffin,1315654,4.5,HC,https://www.sec.gov/Archives/edgar/data/1805526/000110465925101330/xslSCHEDULE_13G_X01/primary_doc.xml
+DFDV,13G/A,2025-07-30,2025-06-30,"Payward, Inc.",1050066,4.86,CO,https://www.sec.gov/Archives/edgar/data/1805526/000095017025100468/xslSCHEDULE_13G_X01/primary_doc.xml
+DFDV,13D/A,2025-05-05,2025-05-01,Defi Dev LLC,412041,20.58,OO,https://www.sec.gov/Archives/edgar/data/1805526/000121390025039703/xslSCHEDULE_13D_X01/primary_doc.xml
+DFDV,13D/A,2025-05-05,2025-05-01,Parker White,498453,24.90,IN,https://www.sec.gov/Archives/edgar/data/1805526/000121390025039703/xslSCHEDULE_13D_X01/primary_doc.xml
+DFDV,13D/A,2025-05-05,2025-05-01,3277447 Nova Scotia Ltd,316591,15.81,OO,https://www.sec.gov/Archives/edgar/data/1805526/000121390025039703/xslSCHEDULE_13D_X01/primary_doc.xml
+DFDV,13D/A,2025-05-05,2025-05-01,Joseph Onorati,316591,15.81,IN,https://www.sec.gov/Archives/edgar/data/1805526/000121390025039703/xslSCHEDULE_13D_X01/primary_doc.xml
+UPXI,13G/A,2026-08-14,2026-06-30,"Hivemind Capital Partners, LLC",8928365,9.99,OO,https://www.sec.gov/Archives/edgar/data/1775194/000149315226038566/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-08-14,2026-06-30,Hivemind Validation QOZ GP LLC,8928365,9.99,OO,https://www.sec.gov/Archives/edgar/data/1775194/000149315226038566/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-08-14,2026-06-30,Hivemind Validation Master Fund LP,8928365,9.99,OO,https://www.sec.gov/Archives/edgar/data/1775194/000149315226038566/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-08-14,2026-06-30,Yechuan Zhang,8928365,9.99,IN,https://www.sec.gov/Archives/edgar/data/1775194/000149315226038566/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G,2026-08-14,2026-01-09,"Hivemind Capital Partners, LLC",6841923,9.99,OO,https://www.sec.gov/Archives/edgar/data/1775194/000149315226038564/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G,2026-08-14,2026-01-09,Hivemind Validation QOZ GP LLC,6841923,9.99,OO,https://www.sec.gov/Archives/edgar/data/1775194/000149315226038564/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G,2026-08-14,2026-01-09,Hivemind Validation Master Fund LP,6841923,9.99,OO,https://www.sec.gov/Archives/edgar/data/1775194/000149315226038564/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G,2026-08-14,2026-01-09,Yechuan Zhang,6841923,9.99,IN,https://www.sec.gov/Archives/edgar/data/1775194/000149315226038564/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-07-31,2026-06-30,Vanguard Capital Management,2739596,3.89,IA,https://www.sec.gov/Archives/edgar/data/1775194/000210011926001447/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-07-24,2026-03-31,GSR Growth Investments LP,705882,0.9947,PN,https://www.sec.gov/Archives/edgar/data/1775194/000110465926086425/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-07-24,2026-03-31,GSR Growth Investments GP Ltd.,705882,0.9947,PN,https://www.sec.gov/Archives/edgar/data/1775194/000110465926086425/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-07-24,2026-03-31,GSR Strategies LLC,54824,0.078,OO,https://www.sec.gov/Archives/edgar/data/1775194/000110465926086425/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-07-24,2026-03-31,GSR USA Intermediate LLC,54824,0.078,OO,https://www.sec.gov/Archives/edgar/data/1775194/000110465926086425/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-07-24,2026-03-31,CNC Inversiones Ltd.,2185965,3.11,OO,https://www.sec.gov/Archives/edgar/data/1775194/000110465926086425/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-07-24,2026-03-31,Carlos Cristian Gil,2185965,3.11,IN,https://www.sec.gov/Archives/edgar/data/1775194/000110465926086425/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-07-24,2026-03-31,Nadia Gil,2185965,3.11,IN,https://www.sec.gov/Archives/edgar/data/1775194/000110465926086425/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-05-15,2026-03-31,Polar Asset Management Partners Inc.,9626474,9.99,IA,https://www.sec.gov/Archives/edgar/data/1775194/000204825126003781/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G,2026-04-30,2026-03-31,Vanguard Capital Management,3729099,5.34,IA,https://www.sec.gov/Archives/edgar/data/1775194/000210011926001196/xslSCHEDULE_13G_X02/primary_doc.xml
+UPXI,13G/A,2026-02-17,2025-12-31,Polar Asset Management Partners Inc.,4539473,6.7,IA,https://www.sec.gov/Archives/edgar/data/1775194/000132638926000032/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2026-02-13,2025-12-31,MMCAP International Inc. SPC,6276777,9.99,CO,https://www.sec.gov/Archives/edgar/data/1775194/000091228226000316/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2026-02-13,2025-12-31,MM Asset Management Inc.,6276888,9.99,CO,https://www.sec.gov/Archives/edgar/data/1775194/000091228226000316/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2026-02-11,2025-09-30,"Kathmere Capital Management, LLC",417983,0.07,IA,https://www.sec.gov/Archives/edgar/data/1775194/000179454326000003/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2026-01-08,2026-01-05,Marex Securities Products Inc.,3297966,5.2,CO,https://www.sec.gov/Archives/edgar/data/1775194/000204849026000001/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2026-01-08,2026-01-05,Marex Group plc,3297966,5.2,OO,https://www.sec.gov/Archives/edgar/data/1775194/000204849026000001/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-11-14,2025-09-30,GSR Growth Investments LP,705882,1.19,PN,https://www.sec.gov/Archives/edgar/data/1775194/000110465925112497/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-11-14,2025-09-30,GSR Growth Investments GP Ltd.,705882,1.19,PN,https://www.sec.gov/Archives/edgar/data/1775194/000110465925112497/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-11-14,2025-09-30,GSR Strategies LLC,1699561,2.81,OO,https://www.sec.gov/Archives/edgar/data/1775194/000110465925112497/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-11-14,2025-09-30,GSR USA Intermediate LLC,1699561,2.81,OO,https://www.sec.gov/Archives/edgar/data/1775194/000110465925112497/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-11-14,2025-09-30,CNC Inversiones Ltd.,4385965,7.45,OO,https://www.sec.gov/Archives/edgar/data/1775194/000110465925112497/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-11-14,2025-09-30,Carlos Cristian Gil,4385965,7.45,IN,https://www.sec.gov/Archives/edgar/data/1775194/000110465925112497/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-11-14,2025-09-30,Nadia Gil,4385965,7.45,IN,https://www.sec.gov/Archives/edgar/data/1775194/000110465925112497/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-11-14,2025-09-30,Polar Asset Management Partners Inc.,6249999,9.99,IA,https://www.sec.gov/Archives/edgar/data/1775194/000204825125002359/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-10-16,2025-09-30,ATTESTOR VALUE MASTER FUND LP,0,0,PN,https://www.sec.gov/Archives/edgar/data/1775194/000094787125000904/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-10-16,2025-09-30,ATTESTOR VALUE FUND GP LTD,0,0,OO,https://www.sec.gov/Archives/edgar/data/1775194/000094787125000904/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-10-16,2025-09-30,ATTESTOR CAPITAL LTD,0,0,OO,https://www.sec.gov/Archives/edgar/data/1775194/000094787125000904/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-10-16,2025-09-30,ATTESTOR Ltd,0,0,IA,https://www.sec.gov/Archives/edgar/data/1775194/000094787125000904/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-10-16,2025-09-30,PETERS JAN-CHRISTOPH,0,0,IN,https://www.sec.gov/Archives/edgar/data/1775194/000094787125000904/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-08-13,2025-06-30,GSR Growth Investments LP,4006210,7.22,PN,https://www.sec.gov/Archives/edgar/data/1775194/000110465925077209/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-08-13,2025-06-30,GSR Growth Investments GP Ltd.,4006210,7.22,PN,https://www.sec.gov/Archives/edgar/data/1775194/000110465925077209/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-08-13,2025-06-30,GSR Strategies LLC,2192982,3.92,OO,https://www.sec.gov/Archives/edgar/data/1775194/000110465925077209/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-08-13,2025-06-30,GSR USA Intermediate LLC,2192982,3.92,OO,https://www.sec.gov/Archives/edgar/data/1775194/000110465925077209/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-08-13,2025-06-30,CNC Inversiones Ltd.,4385965,7.54,OO,https://www.sec.gov/Archives/edgar/data/1775194/000110465925077209/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-08-13,2025-06-30,Carlos Cristian Gil,4385965,7.54,IN,https://www.sec.gov/Archives/edgar/data/1775194/000110465925077209/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-08-13,2025-06-30,Nadia Gil,4385965,7.54,IN,https://www.sec.gov/Archives/edgar/data/1775194/000110465925077209/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G/A,2025-08-05,2025-06-30,Michael E. Novogratz,0,0,IN,https://www.sec.gov/Archives/edgar/data/1775194/000095010325009944/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-07-30,2025-06-30,"Kathmere Capital Management, LLC",2192983,0,IA,https://www.sec.gov/Archives/edgar/data/1775194/000108514625004325/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-07-22,2025-07-16,MMCAP International Inc. SPC,12941176,9.99,CO,https://www.sec.gov/Archives/edgar/data/1775194/000091228225000788/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-07-22,2025-07-16,MM Asset Management Inc.,12941176,9.99,CO,https://www.sec.gov/Archives/edgar/data/1775194/000091228225000788/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-07-11,2025-06-23,ATTESTOR VALUE MASTER FUND LP,3419461,9.0,PN,https://www.sec.gov/Archives/edgar/data/1775194/000094787125000661/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-07-11,2025-06-23,ATTESTOR VALUE FUND GP LTD,3419461,9.0,OO,https://www.sec.gov/Archives/edgar/data/1775194/000094787125000661/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-07-11,2025-06-23,ATTESTOR CAPITAL LTD,3419461,9.0,OO,https://www.sec.gov/Archives/edgar/data/1775194/000094787125000661/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-07-11,2025-06-23,ATTESTOR Ltd,3419461,9.0,IA,https://www.sec.gov/Archives/edgar/data/1775194/000094787125000661/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-07-11,2025-06-23,PETERS JAN-CHRISTOPH,3419461,9.0,IN,https://www.sec.gov/Archives/edgar/data/1775194/000094787125000661/xslSCHEDULE_13G_X01/primary_doc.xml
+UPXI,13G,2025-05-01,2025-04-24,Michael E. Novogratz,2192983,5.86,IN,https://www.sec.gov/Archives/edgar/data/1775194/000095010325005611/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-11-16,2026-09-30,"Alyeska Investment Group, L.P.",6460099,8.54,IA,https://www.sec.gov/Archives/edgar/data/1920406/000117266126005364/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-16,2026-09-30,"Alyeska Fund GP, LLC",6460099,8.54,OO,https://www.sec.gov/Archives/edgar/data/1920406/000117266126005364/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-16,2026-09-30,Anand Parekh,6460099,8.54,IN,https://www.sec.gov/Archives/edgar/data/1920406/000117266126005364/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G,2026-11-16,2026-09-30,"G1 Execution Services, LLC",5884324,6.6,BD,https://www.sec.gov/Archives/edgar/data/1920406/000144658026000106/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G,2026-11-16,2026-09-30,"SIG Brokerage, LP",5884324,6.6,BD,https://www.sec.gov/Archives/edgar/data/1920406/000144658026000106/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G,2026-11-16,2026-09-30,"Susquehanna Securities, LLC",5884324,6.6,BD,https://www.sec.gov/Archives/edgar/data/1920406/000144658026000106/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-16,2026-09-30,Anson Funds Management LP,3703703,4.7,IA,https://www.sec.gov/Archives/edgar/data/1920406/000119312526462478/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-16,2026-09-30,Anson Management GP LLC,3703703,4.7,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312526462478/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-16,2026-09-30,Tony Moore,3703703,4.7,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312526462478/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-16,2026-09-30,Anson Advisors Inc.,3703703,4.7,FI,https://www.sec.gov/Archives/edgar/data/1920406/000119312526462478/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-16,2026-09-30,Amin Nathoo,3703703,4.7,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312526462478/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-16,2026-09-30,Moez Kassam,3703703,4.7,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312526462478/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-12,2026-09-30,"JANE STREET GROUP, LLC",6736226,7.5,HC,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000167/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-12,2026-09-30,"Jane Street Capital, LLC",5180671,5.8,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000167/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-12,2026-09-30,"Jane Street Global Trading, LLC",1555555,1.7,OO,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000167/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-06,2026-10-30,FMR LLC,9514519,8.1,HC,https://www.sec.gov/Archives/edgar/data/1920406/000031506626002936/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-11-06,2026-10-30,Abigail P. Johnson,9514519,8.1,IN,https://www.sec.gov/Archives/edgar/data/1920406/000031506626002936/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13D/A,2026-10-28,2026-10-23,Vivek Ramaswamy,5693897,4.6,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326016309/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-10-28,2026-10-23,Virtuous Industries LLC,106245,0.1,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326016309/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-10-13,2026-10-06,Vivek Ramaswamy,5693897,5.6,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326015528/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-10-13,2026-10-06,Virtuous Industries LLC,106245,0.1,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326015528/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-08-26,2026-08-24,Vivek Ramaswamy,5693897,6.6,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326012937/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-08-26,2026-08-24,Virtuous Industries LLC,106245,0.1,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326012937/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13G/A,2026-08-14,2026-06-30,Citadel Advisors LLC,1796296,2.4,IA,https://www.sec.gov/Archives/edgar/data/1920406/000110465926097083/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-14,2026-06-30,Citadel Advisors Holdings LP,1796296,2.4,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926097083/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-14,2026-06-30,Citadel GP LLC,1796296,2.4,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926097083/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-14,2026-06-30,Citadel Securities LLC,3788701,5.1,BD,https://www.sec.gov/Archives/edgar/data/1920406/000110465926097083/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-14,2026-06-30,Citadel Securities Group LP,3788701,5.1,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926097083/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-14,2026-06-30,Citadel Securities GP LLC,3788701,5.1,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926097083/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-14,2026-06-30,Kenneth Griffin,5584997,7.6,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926097083/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-12,2026-06-30,"JANE STREET GROUP, LLC",4401526,6.0,HC,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000094/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-12,2026-06-30,"Jane Street Capital, LLC",2845971,3.9,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000094/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-12,2026-06-30,"Jane Street Global Trading, LLC",1555555,2.1,OO,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000094/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-06,2026-06-30,FMR LLC,9887332,13.8,HC,https://www.sec.gov/Archives/edgar/data/1920406/000031506626002157/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-08-06,2026-06-30,Abigail P. Johnson,9887332,13.8,IN,https://www.sec.gov/Archives/edgar/data/1920406/000031506626002157/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13D/A,2026-06-01,2026-05-28,Vivek Ramaswamy,5693897,7.6,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326008230/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-06-01,2026-05-28,Virtuous Industries LLC,106245,0.2,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326008230/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Citadel Advisors LLC,1796296,2.9,IA,https://www.sec.gov/Archives/edgar/data/1920406/000110465926062750/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Citadel Advisors Holdings LP,1796296,2.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926062750/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Citadel GP LLC,1796296,2.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926062750/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Citadel Securities LLC,1353551,2.2,BD,https://www.sec.gov/Archives/edgar/data/1920406/000110465926062750/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Citadel Securities Group LP,1380220,2.3,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926062750/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Citadel Securities GP LLC,1380220,2.3,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926062750/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Kenneth Griffin,3176516,5.2,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926062750/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Anson Funds Management LP,3703708,5.9,IA,https://www.sec.gov/Archives/edgar/data/1920406/000119312526226112/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Anson Management GP LLC,3703708,5.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312526226112/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Tony Moore,3703708,5.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312526226112/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Anson Advisors Inc.,3703708,5.9,FI,https://www.sec.gov/Archives/edgar/data/1920406/000119312526226112/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Amin Nathoo,3703708,5.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312526226112/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-15,2026-03-31,Moez Kassam,3703708,5.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312526226112/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13D,2026-05-11,2026-04-20,Vivek Ramaswamy,5693897,8.8,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007076/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D,2026-05-11,2026-04-20,Virtuous Industries LLC,106245,0.2,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007076/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-05-11,2026-04-20,Vivek Ramaswamy,5693897,8.4,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007074/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-05-11,2026-04-20,Ramaswamy 2021 Irrevocable Trust,1418942,2.2,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007074/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-05-11,2026-04-20,Matthew Cole,416352,0.7,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007074/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-05-11,2026-04-20,2025-10 Investments LLC,3704,0.01,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007074/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-05-11,2026-04-20,Logan Beirne,36983,0.06,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007074/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-05-11,2026-04-20,Virtuous Industries LLC,106245,0.2,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007074/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-05-11,2026-04-20,Benjamin Pham,239343,0.4,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007074/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-05-11,2026-04-20,LT&C LLC,18336,0.03,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007074/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-05-11,2026-04-20,Liberty Pier Foundation,184596,0.3,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326007074/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13G,2026-05-05,2026-04-29,"JANE STREET GROUP, LLC",3260061,5.1,HC,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000035/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G,2026-05-05,2026-04-29,"Jane Street Capital, LLC",1704506,5.1,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000035/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G,2026-05-05,2026-04-29,"Jane Street Global Trading, LLC",1555555,2.4,OO,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000035/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-05,2026-03-31,"JANE STREET GROUP, LLC",2568761,4.2,HC,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000034/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-05,2026-03-31,"Jane Street Capital, LLC",1013097,1.7,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000034/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-05,2026-03-31,"Jane Street Options, LLC",109,0.0,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000034/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G/A,2026-05-05,2026-03-31,"Jane Street Global Trading, LLC",1555555,2.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000034/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G,2026-04-27,2026-03-31,"BlackRock, Inc.",3628716,6.1,HC,https://www.sec.gov/Archives/edgar/data/1920406/000201238326001763/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G,2026-04-07,2026-03-31,FMR LLC,7144797,12.1,HC,https://www.sec.gov/Archives/edgar/data/1920406/000031506626000722/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13G,2026-04-07,2026-03-31,Abigail P. Johnson,7144797,12.1,IN,https://www.sec.gov/Archives/edgar/data/1920406/000031506626000722/xslSCHEDULE_13G_X02/primary_doc.xml
+ASST,13D/A,2026-03-26,2026-03-16,Vivek Ramaswamy,5693897,8.8,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326004672/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-03-26,2026-03-16,Ramaswamy 2021 Irrevocable Trust,1418942,2.3,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326004672/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-03-26,2026-03-16,Matthew Cole,416352,0.7,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326004672/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-03-26,2026-03-16,2025-10 Investments LLC,3704,0.01,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326004672/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-03-26,2026-03-16,Logan Beirne,36983,0.1,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326004672/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-03-26,2026-03-16,Virtuous Industries LLC,106245,0.2,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326004672/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-03-26,2026-03-16,Benjamin Pham,232264,0.4,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326004672/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-03-26,2026-03-16,LT&C LLC,18336,0.03,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326004672/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13D/A,2026-03-26,2026-03-16,Liberty Pier Foundation,184596,0.3,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326004672/xslSCHEDULE_13D_X02/primary_doc.xml
+ASST,13G/A,2026-02-17,2025-12-31,Citadel Advisors LLC,35925925,4.9,IA,https://www.sec.gov/Archives/edgar/data/1920406/000110465926016539/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-17,2025-12-31,Citadel Advisors Holdings LP,35925925,4.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926016539/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-17,2025-12-31,Citadel GP LLC,35925925,4.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926016539/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-17,2025-12-31,Citadel Securities LLC,10102707,1.4,BD,https://www.sec.gov/Archives/edgar/data/1920406/000110465926016539/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-17,2025-12-31,Citadel Securities Group LP,10102707,1.4,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926016539/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-17,2025-12-31,Citadel Securities GP LLC,10102707,1.4,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926016539/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-17,2025-12-31,Kenneth Griffin,46028632,6.3,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465926016539/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-13,2025-12-31,Healthcare of Ontario Pension Plan Trust Fund,22258925,3.1,FI,https://www.sec.gov/Archives/edgar/data/1920406/000119312526051248/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-13,2025-12-31,MMCAP International Inc. SPC,18982319,3.1,CO,https://www.sec.gov/Archives/edgar/data/1920406/000091228226000342/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-13,2025-12-31,MM Asset Management Inc.,18982319,3.1,CO,https://www.sec.gov/Archives/edgar/data/1920406/000091228226000342/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-12,2025-12-31,"JANE STREET GROUP, LLC",39908811,5.5,HC,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000017/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-12,2025-12-31,"Jane Street Capital, LLC",0,0.0,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000017/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-12,2025-12-31,"Jane Street Options, LLC",8797700,1.3,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000017/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-12,2025-12-31,"Jane Street Global Trading, LLC",31111111,4.5,OO,https://www.sec.gov/Archives/edgar/data/1920406/000159588826000017/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-03,2025-12-31,"YA II PN, Ltd.",39235037,3.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465926009718/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-03,2025-12-31,"YA Global Investments II (U.S.), LP",39235037,3.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465926009718/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-03,2025-12-31,"Yorkville Advisors Global, LP",39235037,3.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465926009718/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-03,2025-12-31,"Yorkville Advisors Global II, LLC",39235037,3.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465926009718/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-03,2025-12-31,"YAII GP, LP",39235037,3.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465926009718/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-03,2025-12-31,"YAII GP II, LLC",39235037,3.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465926009718/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-03,2025-12-31,Mark Angelo,39235037,3.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465926009718/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-02-03,2025-12-31,"SC-Sigma Global Partners, LP",39235037,3.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465926009718/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13D/A,2026-01-22,2026-01-16,Vivek Ramaswamy,113877929,9.8,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326000862/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2026-01-22,2026-01-16,Ramaswamy 2021 Irrevocable Trust,28378829,2.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326000862/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2026-01-22,2026-01-16,Matthew Cole,8327024,0.8,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326000862/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2026-01-22,2026-01-16,2025-10 Investments LLC,74074,0.01,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326000862/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2026-01-22,2026-01-16,Logan Beirne,509646,0.05,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326000862/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2026-01-22,2026-01-16,Virtuous Industries LLC,2124899,0.2,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326000862/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2026-01-22,2026-01-16,Benjamin Pham,4362988,0.4,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010326000862/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2026-01-22,2026-01-16,LT&C LLC,129630,0.03,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326000862/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2026-01-22,2026-01-16,Liberty Pier Foundation,3691901,0.4,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010326000862/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13G/A,2026-01-15,2025-12-31,Millennium Management LLC,11502411,1.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465926004088/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-01-15,2025-12-31,Millennium Group Management LLC,11502411,1.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465926004088/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-01-15,2025-12-31,Israel A. Englander,11502411,1.6,IN,https://www.sec.gov/Archives/edgar/data/1920406/000110465926004088/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-01-08,2025-12-31,FMR LLC,15907064,2.7,HC,https://www.sec.gov/Archives/edgar/data/1920406/000031506626000043/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2026-01-08,2025-12-31,Abigail P. Johnson,15907064,2.7,IN,https://www.sec.gov/Archives/edgar/data/1920406/000031506626000043/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13D/A,2025-12-17,2025-12-15,Vivek Ramaswamy,113877929,14.2,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010325016283/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-12-17,2025-12-15,Ramaswamy 2021 Irrevocable Trust,28378829,4.0,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010325016283/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-12-17,2025-12-15,Matthew Cole,7827024,1.1,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010325016283/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-12-17,2025-12-15,2025-10 Investments LLC,74074,0.01,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010325016283/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-12-17,2025-12-15,Logan Beirne,428014,0.1,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010325016283/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-12-17,2025-12-15,Virtuous Industries LLC,2124899,0.3,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010325016283/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-12-17,2025-12-15,Benjamin Pham,4019291,0.6,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010325016283/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-12-17,2025-12-15,LT&C LLC,366709,0.1,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010325016283/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-12-17,2025-12-15,Liberty Pier Foundation,3691901,0.5,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010325016283/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13G,2025-12-05,2025-11-28,FMR LLC,64895268,11.0,HC,https://www.sec.gov/Archives/edgar/data/1920406/000031506625002963/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-12-05,2025-11-28,Abigail P. Johnson,64895268,11.0,IN,https://www.sec.gov/Archives/edgar/data/1920406/000031506625002963/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-12-01,2025-11-14,"Graham Capital Management, L.P.",25750452,4.2,IA,https://www.sec.gov/Archives/edgar/data/1920406/000119312525304104/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-12-01,2025-11-14,"KGT, Inc.",25750452,4.2,CO,https://www.sec.gov/Archives/edgar/data/1920406/000119312525304104/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-12-01,2025-11-14,Kenneth Tropin,25750452,4.2,IN,https://www.sec.gov/Archives/edgar/data/1920406/000119312525304104/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-12-01,2025-11-14,Graham Macro Strategic Ltd.,21887884,3.6,CO,https://www.sec.gov/Archives/edgar/data/1920406/000119312525304104/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-12-01,2025-11-14,Graham Credit Opportunities Ltd.,3862568,0.6,CO,https://www.sec.gov/Archives/edgar/data/1920406/000119312525304104/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13D/A,2025-11-17,2025-11-17,Vivek Ramaswamy,113877929,15.2,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010325014817/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-11-17,2025-11-17,Ramaswamy 2021 Irrevocable Trust,28378829,4.3,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010325014817/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-11-17,2025-11-17,Matthew Cole,7560828,1.2,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010325014817/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-11-17,2025-11-17,2025-10 Investments LLC,74074,0.01,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010325014817/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-11-17,2025-11-17,Logan Beirne,428014,0.1,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010325014817/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-11-17,2025-11-17,Virtuous Industries LLC,2124899,0.3,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010325014817/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-11-17,2025-11-17,Benjamin Pham,4019291,0.6,IN,https://www.sec.gov/Archives/edgar/data/1920406/000095010325014817/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-11-17,2025-11-17,LT&C LLC,129630,0.02,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010325014817/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D/A,2025-11-17,2025-11-17,Liberty Pier Foundation,3691901,0.6,OO,https://www.sec.gov/Archives/edgar/data/1920406/000095010325014817/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13G,2025-11-14,2025-09-30,"Alyeska Investment Group, L.P.",44519966,9.99,IA,https://www.sec.gov/Archives/edgar/data/1920406/000117266125005137/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-11-14,2025-09-30,"Alyeska Fund GP, LLC",44519966,9.99,OO,https://www.sec.gov/Archives/edgar/data/1920406/000117266125005137/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-11-14,2025-09-30,Anand Parekh,44519966,9.99,IN,https://www.sec.gov/Archives/edgar/data/1920406/000117266125005137/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,STEADFAST CAPITAL MANAGEMENT LP,0,0,PN,https://www.sec.gov/Archives/edgar/data/1920406/000101359425001431/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,"American Steadfast, L.P.",0,0,PN,https://www.sec.gov/Archives/edgar/data/1920406/000101359425001431/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,Steadfast International Master Fund Ltd.,0,0,CO,https://www.sec.gov/Archives/edgar/data/1920406/000101359425001431/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,"Robert S. Pitts, Jr.",0,0,IN,https://www.sec.gov/Archives/edgar/data/1920406/000101359425001431/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,Citadel Advisors LLC,41323663,9.96,IA,https://www.sec.gov/Archives/edgar/data/1920406/000110465925112519/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,Citadel Advisors Holdings LP,41323663,9.96,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465925112519/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,Citadel GP LLC,41323663,9.96,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465925112519/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,Citadel Securities LLC,123200,0.03,BD,https://www.sec.gov/Archives/edgar/data/1920406/000110465925112519/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,Citadel Securities Group LP,123200,0.03,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465925112519/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,Citadel Securities GP LLC,123200,0.03,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465925112519/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-14,2025-09-30,Kenneth Griffin,41446863,9.99,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465925112519/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-11-14,2025-09-30,Anson Funds Management LP,36578825,9.9,IA,https://www.sec.gov/Archives/edgar/data/1920406/000119312525282707/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-11-14,2025-09-30,Anson Management GP LLC,36578825,9.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312525282707/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-11-14,2025-09-30,Tony Moore,36578825,9.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312525282707/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-11-14,2025-09-30,Anson Advisors Inc.,36578825,9.9,FI,https://www.sec.gov/Archives/edgar/data/1920406/000119312525282707/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-11-14,2025-09-30,Amin Nathoo,36578825,9.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312525282707/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-11-14,2025-09-30,Moez Kassam,36578825,9.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000119312525282707/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-13,2025-09-30,"JANE STREET GROUP, LLC",46443910,9.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000159588825000150/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-13,2025-09-30,"Jane Street Capital, LLC",17916,0.0,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588825000150/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-13,2025-09-30,"Jane Street Options, LLC",107400,0.0,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588825000150/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-13,2025-09-30,"Jane Street Global Trading, LLC",46318594,9.9,OO,https://www.sec.gov/Archives/edgar/data/1920406/000159588825000150/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-13,2025-09-30,"G1 Execution Services, LLC",1102203,0.3,BD,https://www.sec.gov/Archives/edgar/data/1920406/000144658025000105/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-11-13,2025-09-30,"Susquehanna Securities, LLC",1102203,0.3,BD,https://www.sec.gov/Archives/edgar/data/1920406/000144658025000105/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-11-13,2025-09-30,Healthcare of Ontario Pension Plan Trust Fund,29629630,6.4,FI,https://www.sec.gov/Archives/edgar/data/1920406/000119312525280429/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-10-15,2025-09-12,MMCAP International Inc. SPC,37037038,9.7,OO,https://www.sec.gov/Archives/edgar/data/1920406/000091228225001085/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-10-15,2025-09-12,MM Asset Management Inc.,37037038,9.7,CO,https://www.sec.gov/Archives/edgar/data/1920406/000091228225001085/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-10-07,2025-09-12,"YA II PN, Ltd.",38576603,9.9,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465925097613/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-10-07,2025-09-12,"YA Global Investments II (U.S.), LP",38576603,9.9,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465925097613/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-10-07,2025-09-12,"Yorkville Advisors Global, LP",38576603,9.9,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465925097613/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-10-07,2025-09-12,"Yorkville Advisors Global II, LLC",38576603,9.9,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465925097613/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-10-07,2025-09-12,"YAII GP, LP",38576603,9.9,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465925097613/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-10-07,2025-09-12,"YAII GP II, LLC",38576603,9.9,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465925097613/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-10-07,2025-09-12,Mark Angelo,38576603,9.9,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465925097613/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-10-07,2025-09-12,"SC-Sigma Global Partners, LP",38576603,9.9,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465925097613/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-22,2025-09-12,"Graham Capital Management, L.P.",37037038,9.66,IA,https://www.sec.gov/Archives/edgar/data/1920406/000119312525211816/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-22,2025-09-12,"KGT, Inc.",37037038,9.66,CO,https://www.sec.gov/Archives/edgar/data/1920406/000119312525211816/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-22,2025-09-12,Kenneth Tropin,37037038,9.66,IN,https://www.sec.gov/Archives/edgar/data/1920406/000119312525211816/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-22,2025-09-12,Graham Macro Strategic Ltd.,31481482,8.27,CO,https://www.sec.gov/Archives/edgar/data/1920406/000119312525211816/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-22,2025-09-12,Graham Credit Opportunities Ltd.,5555556,1.51,CO,https://www.sec.gov/Archives/edgar/data/1920406/000119312525211816/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-19,2025-09-12,"JANE STREET GROUP, LLC",37024026,9.9,HC,https://www.sec.gov/Archives/edgar/data/1920406/000159588825000129/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-19,2025-09-12,"Jane Street Capital, LLC",17916,0.0,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588825000129/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-19,2025-09-12,"Jane Street Options, LLC",109600,0.0,BD,https://www.sec.gov/Archives/edgar/data/1920406/000159588825000129/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-19,2025-09-12,"Jane Street Global Trading, LLC",36896510,9.9,OO,https://www.sec.gov/Archives/edgar/data/1920406/000159588825000129/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-18,2025-09-12,Millennium Management LLC,22421052,6.0,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465925091347/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-18,2025-09-12,Millennium Group Management LLC,22421052,6.0,OO,https://www.sec.gov/Archives/edgar/data/1920406/000110465925091347/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-09-18,2025-09-12,Israel A. Englander,22421052,6.0,IN,https://www.sec.gov/Archives/edgar/data/1920406/000110465925091347/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13D,2025-09-16,2025-09-12,Vivek Ramaswamy,113877916,17.92,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087881/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D,2025-09-16,2025-09-12,Ramaswamy 2021 Irrevocable Trust,28378826,4.47,OO,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087881/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D,2025-09-16,2025-09-12,Matthew Cole,11197826,1.76,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087881/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D,2025-09-16,2025-09-12,2025-10 Investments LLC,148148,0.02,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087881/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D,2025-09-16,2025-09-12,Logan Beirne,236051,0.04,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087881/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D,2025-09-16,2025-09-12,Anson Frericks,21910653,3.45,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087881/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D,2025-09-16,2025-09-12,Benjamin Pham,4113936,0.65,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087881/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13D,2025-09-16,2025-09-12,LT&C LLC,259260,0.04,OO,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087881/xslSCHEDULE_13D_X01/primary_doc.xml
+ASST,13G/A,2025-09-16,2025-09-12,"Asset Entities Holdings, LLC",1250000,0.3,OO,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087870/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-09-16,2025-09-12,Arman Sarkhani,1281734,0.4,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087870/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-09-16,2025-09-12,Arshia Sarkhani,1289921,0.4,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087870/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-09-16,2025-09-12,Jackson Fairbanks,1281734,0.4,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087870/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-09-16,2025-09-12,Kyle Fairbanks,1286667,0.4,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087870/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-09-16,2025-09-12,Matthew Krueger,1255000,0.3,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087870/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-09-16,2025-09-12,Michael Gaubert,1270567,0.3,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025087870/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-08-25,2025-08-18,Citadel Advisors LLC,883573,5.7,IA,https://www.sec.gov/Archives/edgar/data/1920406/000110465925082632/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-08-25,2025-08-18,Citadel Advisors Holdings LP,883573,5.7,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465925082632/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-08-25,2025-08-18,Citadel GP LLC,883573,5.7,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465925082632/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-08-25,2025-08-18,Citadel Securities LLC,384854,2.5,BD,https://www.sec.gov/Archives/edgar/data/1920406/000110465925082632/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-08-25,2025-08-18,Citadel Securities Group LP,384854,2.5,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465925082632/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-08-25,2025-08-18,Citadel Securities GP LLC,384854,2.5,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465925082632/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-08-25,2025-08-18,Kenneth Griffin,1268427,8.1,HC,https://www.sec.gov/Archives/edgar/data/1920406/000110465925082632/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-08-14,2025-06-30,"G1 Execution Services, LLC",802693,5.1,BD,https://www.sec.gov/Archives/edgar/data/1920406/000144658025000063/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-08-14,2025-06-30,"Susquehanna Securities, LLC",802693,5.1,BD,https://www.sec.gov/Archives/edgar/data/1920406/000144658025000063/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-07-03,2025-06-30,"Asset Entities Holdings, LLC",1250000,7.5,OO,https://www.sec.gov/Archives/edgar/data/1920406/000121390025061450/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-07-03,2025-06-30,Arman Sarkhani,1281734,7.7,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025061450/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-07-03,2025-06-30,Arshia Sarkhani,1289921,7.8,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025061450/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-07-03,2025-06-30,Jackson Fairbanks,1281734,7.7,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025061450/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-07-03,2025-06-30,Kyle Fairbanks,1286667,7.7,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025061450/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-07-03,2025-06-30,Matthew Krueger,1255000,7.5,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025061450/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G/A,2025-07-03,2025-06-30,Michael Gaubert,1270567,7.6,IN,https://www.sec.gov/Archives/edgar/data/1920406/000121390025061450/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-06-30,2025-06-23,STEADFAST CAPITAL MANAGEMENT LP,793167,5.4,PN,https://www.sec.gov/Archives/edgar/data/1920406/000101359425000793/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-06-30,2025-06-23,"American Steadfast, L.P.",288692,2,PN,https://www.sec.gov/Archives/edgar/data/1920406/000101359425000793/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-06-30,2025-06-23,Steadfast International Master Fund Ltd.,504475,3.4,CO,https://www.sec.gov/Archives/edgar/data/1920406/000101359425000793/xslSCHEDULE_13G_X01/primary_doc.xml
+ASST,13G,2025-06-30,2025-06-23,"Robert S. Pitts, Jr.",793167,5.4,IN,https://www.sec.gov/Archives/edgar/data/1920406/000101359425000793/xslSCHEDULE_13G_X01/primary_doc.xml
+NAKA,13D/A,2026-06-01,2026-05-28,David Bailey,3175476,18.25,IN,https://www.sec.gov/Archives/edgar/data/1946573/000149315226026690/xslSCHEDULE_13D_X02/primary_doc.xml
+NAKA,13G/A,2026-05-15,2026-03-31,"Alyeska Investment Group, L.P.",25612676,3.71,IA,https://www.sec.gov/Archives/edgar/data/1946573/000117266126002374/xslSCHEDULE_13G_X02/primary_doc.xml
+NAKA,13G/A,2026-05-15,2026-03-31,"Alyeska Fund GP, LLC",25612676,3.71,OO,https://www.sec.gov/Archives/edgar/data/1946573/000117266126002374/xslSCHEDULE_13G_X02/primary_doc.xml
+NAKA,13G/A,2026-05-15,2026-03-31,Anand Parekh,25612676,3.71,IN,https://www.sec.gov/Archives/edgar/data/1946573/000117266126002374/xslSCHEDULE_13G_X02/primary_doc.xml
+NAKA,13D,2026-02-27,2026-02-20,David Bailey,119361200,17.33,IN,https://www.sec.gov/Archives/edgar/data/1946573/000149315226008387/xslSCHEDULE_13D_X01/primary_doc.xml
+NAKA,13G,2026-02-26,2026-02-20,Bailey Calli Sullivan,109959346,16.0,IN,https://www.sec.gov/Archives/edgar/data/1946573/000211389126000002/xslSCHEDULE_13G_X01/primary_doc.xml
+NAKA,13G,2026-02-17,2025-12-31,"Alyeska Investment Group, L.P.",25612676,5.93,IA,https://www.sec.gov/Archives/edgar/data/1946573/000117266126001181/xslSCHEDULE_13G_X01/primary_doc.xml
+NAKA,13G,2026-02-17,2025-12-31,"Alyeska Fund GP, LLC",25612676,5.93,OO,https://www.sec.gov/Archives/edgar/data/1946573/000117266126001181/xslSCHEDULE_13G_X01/primary_doc.xml
+NAKA,13G,2026-02-17,2025-12-31,Anand Parekh,25612676,5.93,IN,https://www.sec.gov/Archives/edgar/data/1946573/000117266126001181/xslSCHEDULE_13G_X01/primary_doc.xml
+NAKA,13G/A,2025-05-23,2025-05-12,Gus Doodle LLC,250000,4.15,PN,https://www.sec.gov/Archives/edgar/data/1946573/000164117225012348/xslSCHEDULE_13G_X01/primary_doc.xml
+NAKA,13G,2025-05-23,2025-05-11,Gus Doodle LLC,250000,4.15,PN,https://www.sec.gov/Archives/edgar/data/1946573/000164117225012326/xslSCHEDULE_13G_X01/primary_doc.xml
