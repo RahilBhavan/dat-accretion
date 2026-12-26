@@ -179,8 +179,8 @@ def table(d, flips=()):
 
 
 KEY = ("Key. m, net mNAV: share price over net coin value per share. q: preferred close over its $100 notional. "
-       "Net sats: net bitcoin per share in satoshis (100 million per BTC). Rotation: Strategy sells common and retires "
-       "STRC; BitMine sells BMNP and buys back common. STRC: Strategy's perpetual preferred, $100 stated amount. "
+       "Net sats: net bitcoin per share in satoshis (100 million per BTC). Rotation: for Strategy, sell common and retire "
+       "STRC; for BitMine, sell BMNP and buy back common. STRC: Strategy's perpetual preferred, $100 stated amount. "
        "BMNP: BitMine's 9.50% cumulative preferred, $100 liquidation preference.")
 
 CAUSES = [('Coin price', 'price'), ('In-the-money flips', 'itm_flip'), ('Filed actions', 'actions'),
@@ -210,6 +210,18 @@ def causes(d):
                "the weeks since, which the R check tests against the filings. BitMine's and SharpLink's residuals are "
                "report only.")
     return ['Since first week'] + [FIRMS[f]['name'] for f in firms], rows, caption
+
+
+def bmnp_trades(actions):
+    """What BitMine's filings show for each side of BMNP, so the rotation is not read as the week's trades (M54)."""
+    def say(act, word):
+        weeks = sorted(a['week_end'] for a in actions if a['ticker'] == 'BMNP' and a['action'] == act)
+        if not weeks:
+            return f'no BMNP {word}'
+        n = len(weeks)
+        return f"{n} BMNP {word}{'s, latest' if n > 1 else ','} week ending {weeks[-1]}"
+    return (f"A rotation is a test, not a record of trades: BitMine's filings show {say('issue_pref', 'sale')}; and "
+            f"{say('retire_pref', 'buyback')}. A preferred buyback alone adds while its price is below $100, at any m.")
 
 
 def paragraphs(c):
@@ -318,9 +330,10 @@ def main(data_dir='data', out='docs'):
     biases = week_biases(data_dir, weekly)
     notes = footnote(c, weekly, biases, read(os.path.join(data_dir, 'stated.csv')))
     t, paras, svg = title(d['headline']), paragraphs(c), map_svg(d['weeks'])
+    key = KEY + ' ' + bmnp_trades(read(os.path.join(data_dir, 'actions.csv')))
     tab, cause = table(d, bias_flips(weekly, biases)), causes(d)
-    files = {'map.svg': svg, 'memo.md': md(t, tab, KEY, paras, cause, notes),
-             'memo.html': page(t, tab, KEY, paras, cause, notes, svg)}
+    files = {'map.svg': svg, 'memo.md': md(t, tab, key, paras, cause, notes),
+             'memo.html': page(t, tab, key, paras, cause, notes, svg)}
     for name, text in files.items():
         with open(os.path.join(out, name), 'w') as f:
             f.write(text)

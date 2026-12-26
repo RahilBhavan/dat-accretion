@@ -102,7 +102,8 @@ table's formulas; exact values use the cash actually received, so issue fees sho
 | SharpLink Q2 and Q3 10-Qs | shares, cash, warrants and awards, net proceeds, treasury cost |
 | Yahoo Finance daily closes | MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP, SBET |
 | CoinGecko | BTC and ETH daily closes |
-| strategicethreserve.xyz | independent check of BitMine and SharpLink ETH holdings |
+| strategicethreserve.xyz | was the independent check of BitMine and SharpLink ETH holdings; winding down |
+| BitMine 10-Q (5/31) and 10-K (8/31), ETH units | period-end check of the weekly releases' ETH |
 
 Each week uses closes from the last US trading day on or before the week's end. Every row of `data/actions.csv`
 links to its SEC filing. EDGAR requests identify the project in the User-Agent and stay under 10 per second.
@@ -118,7 +119,8 @@ count as failures.
 3. BitMine rolled ETH within 0.1% of strategicethreserve.xyz at that site's snapshot week. A snapshot more than 6 weeks
    old is labeled STALE and passes. SharpLink stated ETH within 0.1% at the site's snapshot date, with the snapshot no
    more than 6 weeks before SharpLink's own last filed holdings date (not the calendar, since SharpLink files rarely).
-   While the site is retired, both rows print SKIP and are left out of the pass count.
+   While the site is retired, both rows print SKIP and are left out of the pass count. BitMine's weekly ETH is also compared
+   with the units its 10-Q and 10-K state at period end, within 0.1%. Same company, separate filings.
 4. The residual test above, for every Strategy week from 2026-08-02. SharpLink residuals are printed per filed
    date, not tested.
 5. Every filing link in `data/actions.csv` returns HTTP 200 from EDGAR.
