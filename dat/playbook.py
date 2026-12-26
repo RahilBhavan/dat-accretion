@@ -94,7 +94,7 @@ def firm_weeks(data_dir, firm):
                     'prefs': st['prefs'], 'options': [list(o) for o in st['options']], 'n': x['n'], 'm': x['mnav'],
                     'S': x['S'], 'sales': sales,
                     'retired': {'usd': sum(float(a['usd']) for a in retired), 'units': sum(float(a['units']) for a in retired)},
-                     'partial': partial(firm, w)})
+                    'partial': partial(firm, w)})
     return out, sts
 
 
