@@ -39,7 +39,7 @@ table.matrix .l { white-space: nowrap; }
 @media (max-width: 760px) {
   .chart.wide { display: none; }
   .chart.narrow { display: block; max-width: 420px; }
-  .cap-page .top-nav { gap: 0; }
+  .cap-page .top-nav { gap: 0; min-width: 0; overflow-x: auto; }
   .cap-page .top-nav a { padding: 10px 6px; }
   .cap-page .brand span { display: none; }
   .cap-page .site-bar { position: sticky; }
