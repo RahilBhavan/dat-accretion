@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261225b"><!-- design-lint: allow static site stylesheet -->
+<link rel="stylesheet" href="style.css?v=20261226"><!-- design-lint: allow static site stylesheet -->
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
@@ -35,6 +35,7 @@
     <nav class="top-nav" aria-label="Sections">
       <a href="#week" data-sec="week">Week</a><a href="#history" data-sec="history">History</a><a href="#try" data-sec="try">Try it</a><a href="#method" data-sec="method">Method</a>
     </nav>
+    <a class="bar-link" href="playbook.html">Playbook</a>
     <button type="button" id="theme" class="icon-btn" aria-label="Switch to dark theme">
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
@@ -154,6 +155,7 @@
     </div>
   </div>
   <p class="note">Illustration: first-order formulas at the values you set, before fees. The latest filed week supplies the starting values.</p>
+  <p>To try other trades, a weekly rule, a fall in the coin price or deal terms, open the <a href="playbook.html">Playbook</a>.</p>
   <details class="fold">
     <summary>Why buying back a $100 claim for less adds coins per share</summary>
     <div id="example"></div>
@@ -228,7 +230,7 @@
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <noscript><p class="noscript">This page draws its figures with JavaScript. The same data is in <a href="data/actions.csv">actions.csv</a> and <a href="data/attribution.csv">attribution.csv</a>.</p></noscript>
-<script src="balance.js?v=20261225b"></script>
-<script src="app.js?v=20261225b"></script>
+<script src="balance.js?v=20261226"></script>
+<script src="app.js?v=20261226"></script>
 </body>
 </html>

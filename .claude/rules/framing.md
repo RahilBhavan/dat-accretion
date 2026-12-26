@@ -21,5 +21,9 @@ text, and commit messages.
   citrus fills a mark, always with an ink edge, and never means good. Firms are told apart by shape and name, not hue. Memo figures keep one accent and grays. No shadows.
   Exception (decided 2026-10-14): the isometric balance in the mechanism section is an illustration, not a data
   graphic, so it keeps its framed card and shading; it is labeled "Illustration" and its numbers come from the method's formulas.
+- The Playbook (`site/playbook.html`, decided 2026-12-26, M55) is the one place for hypotheticals. Every result there says
+  "hypothetical" or names the filed deal it opens on, assumptions are named, and the copy states what a trade does to net
+  coins per share and its tradeoffs. It never says what a firm or an investor should do, and gives no score or grade.
+  Filed pages and the memo carry no hypotheticals beyond the labeled illustration.
 - Fallbacks get labeled on the page: levels anchored to Strategy's published figure, first-order
   values, BMNP terms taken from the offering release.

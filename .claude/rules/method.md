@@ -91,6 +91,23 @@ links to its filing.
 Rounding note: the 7/26 STRC 8-K states $25.0M, so the data row gives (1/q − 1)·x = $3.893M; the
 Bitcoin Magazine figure $3.895M uses $24.998M and is the unit-test anchor below.
 
+### Playbook hypotheticals (decided 2026-12-26)
+
+`dat/playbook.py` writes the filed inputs to site/playbook.json; `site/playbook-model.js` does the arithmetic in the browser.
+`net()` there is the engine's, held to the same n for every filed week by `site-src/playbook/model.test.mjs`. Every trade is an
+exact recompute, not the first-order formula.
+- Trades fill at the week's closes. A stock sale of x dollars brings in x·(1 − cost); a stock purchase pays price·(1 + cost).
+  The 1% opening cost is an assumption. Coin trades have no cost.
+- Replay carries the rule's trades as a difference from the filed states. The filed history, prices and estimated issuance stay
+  fixed. The anchor week and quarter-end holdings rows get no trade. If a
+  later filing retires preferred the rule already retired, that purchase shrinks and its cash is kept, at the filed average price. Leaving out a filed sale holds fewer coins by the same dollars at that week's
+  coin close. If the rule spent cash the firm later used, coins are sold at that week's close to cover it.
+- Stress holds S, R and in-the-money status as filed. Net coins reach zero at p = (D + F − R) / C.
+- Dividend cover = R / Σ(notional × stated rate); note interest is excluded. A new preferred needs a rate in `RATES`, or the build
+  raises. STRC's rate is variable: update it from the 8-K that announces a change.
+- Deal terms: break-even sale price = p·n / (1 − fee). Warrants, when exercised, add their exercise price in cash and their
+  shares, at the same coin price.
+
 ## Test anchors (tests/test_engine.py)
 
 1. Bitcoin Magazine STRC week: $24.998M retires $28.893M notional → q = 0.8652, action 4 adds
