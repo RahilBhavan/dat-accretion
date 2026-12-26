@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- design-owner: rahil-design because this is Rahil's public research page (Proofline: ink, citrus, paper) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F5EF"><!-- design-lint: allow Proofline paper colour -->
+<title>Playbook: test a treasury trade before anyone makes it</title>
+<meta name="description" content="Change the trade, the rule, the coin price or the deal terms for Strategy, BitMine and SharpLink, and see net coins per share move. Hypotheticals on filed balances.">
+<link rel="canonical" href="https://rahilbhavan.github.io/dat-accretion/playbook.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rahilbhavan.github.io/dat-accretion/playbook.html">
+<meta property="og:title" content="Test a treasury trade before anyone makes it">
+<meta property="og:description" content="Hypothetical trades, rules, price falls and deal terms on filed Strategy, BitMine and SharpLink balances.">
+<meta property="og:image" content="https://rahilbhavan.github.io/dat-accretion/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261226b"><!-- design-lint: allow static site stylesheet -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body class="pb">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-bar">
+  <div class="site-bar-inner">
+    <a class="brand" href="index.html" aria-label="DAT Accretion, filed weeks">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path class="frame" d="M8 7v17h17"/><path class="diag" d="M8 24L24 8"/></svg>
+      <span>DAT Accretion</span>
+    </a>
+    <a class="bar-link" href="index.html">Filed weeks</a>
+    <button type="button" id="theme" class="icon-btn" aria-label="Switch to dark theme">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<section class="pb-hero" aria-labelledby="title">
+  <h1 id="title">Test a treasury trade before anyone makes it</h1>
+  <p class="dek">Start from what Strategy, BitMine and SharpLink filed. Change the trade, the rule, the coin price or the deal terms, and see what happens to the net coins behind one common share.</p>
+  <p class="meta" id="asof">Loading the latest filed balances.</p>
+  <nav class="jump" aria-label="On this page"><a href="#simulate">One trade</a><a href="#replay">A weekly rule</a><a href="#stress">A price fall</a><a href="#deal">Deal terms</a><a href="#disclose">What firms disclose</a></nav>
+</section>
+
+<section id="simulate" aria-labelledby="simulate-title">
+  <h2 id="simulate-title">One trade</h2>
+  <p class="lead">Choose where the money comes from and what it pays for.</p>
+  <div class="tool">
+    <form id="sim" class="inputs" autocomplete="off">
+      <label>Firm<select name="firm" data-firms></select></label>
+      <label>Money comes from<select name="source"><option value="common">Selling common stock</option><option value="pref">Selling preferred stock</option><option value="coins">Selling coins</option><option value="cash">Cash on hand</option></select></label>
+      <label>It pays for<select name="what"><option value="common">Buying back common stock</option><option value="pref">Retiring preferred stock</option><option value="coins">Buying coins</option><option value="hold">Nothing: hold the cash</option></select></label>
+      <label>Amount, $ millions<input name="usd" type="number" inputmode="decimal" min="1" max="10000" step="any" value="100" required></label>
+      <label>Fees and price impact, % of each stock trade<input name="cost" type="number" inputmode="decimal" min="0" max="25" step="any" value="1" required></label>
+      <div class="form-foot"><button type="button" class="btn" data-copy>Copy link</button></div>
+    </form>
+    <div class="result" id="sim-result" aria-live="polite"></div>
+  </div>
+  <div class="scroll-x" tabindex="0" role="region" aria-label="Before and after the trade"><table class="compare" id="sim-table"></table></div>
+  <p class="note" id="sim-note"></p>
+</section>
+
+<section id="replay" aria-labelledby="replay-title">
+  <h2 id="replay-title">A weekly rule, replayed since June</h2>
+  <p class="lead">Add one rule to the filed history and compare the two paths.</p>
+  <div class="tool">
+    <form id="rep" class="inputs" autocomplete="off">
+      <label>Firm<select name="rfirm" data-firms></select></label>
+      <label>Rule<select name="rule"><option value="buyback">Buy back common when net mNAV is below</option><option value="retire">Retire preferred when its price ÷ $100 is below</option><option value="skip">Leave out filed common sales made at a net mNAV below</option></select></label>
+      <label>Limit<input name="limit" type="number" inputmode="decimal" min="0.3" max="1.5" step="any" value="1" required></label>
+      <label data-not="skip">Dollars each time, $ millions<input name="rusd" type="number" inputmode="decimal" min="1" max="2000" step="any" value="25" required></label>
+      <label data-not="skip">Paid for by<select name="rsource"><option value="coins">Selling coins</option><option value="cash">Cash on hand</option></select></label>
+      <label data-not="skip">Fees and price impact, %<input name="rcost" type="number" inputmode="decimal" min="0" max="25" step="any" value="1" required></label>
+      <div class="form-foot"><button type="button" class="btn" data-copy>Copy link</button></div>
+    </form>
+    <div class="result" id="rep-result" aria-live="polite"></div>
+  </div>
+  <div class="figure">
+    <h3 id="rep-chart-title">&nbsp;</h3>
+    <p class="note" id="rep-chart-note"></p>
+    <div id="rep-chart" class="chart"></div>
+  </div>
+  <p class="note" id="rep-note"></p>
+</section>
+
+<section id="stress" aria-labelledby="stress-title">
+  <h2 id="stress-title">A fall in the coin price</h2>
+  <p class="lead">A hypothetical on the latest filed balances. Debt and preferred stock are fixed in dollars, so a lower coin price means more coins are owed against them.</p>
+  <form id="str" class="slide" autocomplete="off">
+    <label for="drop">Coin price falls by <output id="drop-out" for="drop">50%</output></label>
+    <input id="drop" name="drop" type="range" min="0" max="90" step="1" value="50">
+  </form>
+  <div class="scroll-x" tabindex="0" role="region" aria-label="Each firm after the price fall"><table class="compare" id="str-table"></table></div>
+  <div class="figure">
+    <h3>Net coins per share left at each price fall</h3>
+    <p class="note">Percent of the latest filed figure. All three firms on one scale. The upright line is the fall you set.</p>
+    <div id="str-chart" class="chart"></div>
+  </div>
+  <p class="note" id="str-note"></p>
+</section>
+
+<section id="deal" aria-labelledby="deal-title">
+  <h2 id="deal-title">Deal terms</h2>
+  <p class="lead">Enter a share sale, with warrants if it has them. It opens on a filed one: SharpLink's June 2026 offering.</p>
+  <div class="tool">
+    <form id="dl" class="inputs" autocomplete="off">
+      <label>Start from<select name="base"><option value="filed">SharpLink's June 2026 offering</option><option value="MSTR">Strategy, latest filed week</option><option value="BMNR">BitMine, latest filed week</option><option value="SBET">SharpLink, latest filed date</option></select></label>
+      <label>Shares sold, millions<input name="shares" type="number" inputmode="decimal" min="0.01" max="1000" step="any" required></label>
+      <label>Price per share, $<input name="price" type="number" inputmode="decimal" min="0.01" max="10000" step="any" required></label>
+      <label>Market price, $<input name="market" type="number" inputmode="decimal" min="0.01" max="10000" step="any" required></label>
+      <label>Fees, % of the sale<input name="fee" type="number" inputmode="decimal" min="0" max="25" step="any" required></label>
+      <label>Warrants, millions of shares<input name="warrants" type="number" inputmode="decimal" min="0" max="1000" step="any" required></label>
+      <label>Warrant exercise price, $<input name="strike" type="number" inputmode="decimal" min="0" max="10000" step="any" required></label>
+      <div class="form-foot"><button type="button" class="btn" data-copy>Copy link</button></div>
+    </form>
+    <div class="result" id="dl-result" aria-live="polite"></div>
+  </div>
+  <p class="note" id="dl-note"></p>
+</section>
+
+<section id="disclose" aria-labelledby="disclose-title">
+  <h2 id="disclose-title">What each firm discloses</h2>
+  <p class="lead">Where a filing leaves a gap, this project has to estimate or leave a blank.</p>
+  <div id="disclose-table"></div>
+  <p class="note" id="disclose-note"></p>
+</section>
+
+<section id="limits" aria-labelledby="limits-title">
+  <h2 id="limits-title">What these figures leave out</h2>
+  <ul class="notes">
+    <li><b>Hypothetical, not filed.</b> Only the starting balances and prices come from filings and market closes. No firm made these trades.</li>
+    <li><b>One price per trade.</b> Trades fill at the week's close plus the cost you set. A large trade can move the price further. The 1% starting cost is an assumption.</li>
+    <li><b>One measure.</b> Net coins per share says nothing about taxes, legal limits, trading volume, or whether a smaller treasury suits the firm.</li>
+    <li><b>Not advice.</b> The page shows what a trade does to one figure. It does not say what a firm or an investor should do.</li>
+  </ul>
+  <p>The definition, formulas and data checks are in the <a href="index.html#method">method</a>.</p>
+</section>
+</main>
+
+<footer><p>By Rahil Bhavan. <a href="https://github.com/RahilBhavan/dat-accretion" target="_blank" rel="noopener">Code, data and tests</a>.</p></footer>
+<div class="toast" id="toast" role="status"></div>
+<noscript><p class="noscript">These tools need JavaScript. The balances behind them are in <a href="data/balances.csv">balances.csv</a>.</p></noscript>
+<script src="playbook-model.js?v=20261226"></script>
+<script src="playbook.js?v=20261226"></script>
+</body>
+</html>

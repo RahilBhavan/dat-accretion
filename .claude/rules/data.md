@@ -14,7 +14,8 @@
 | SharpLink Q2 10-Q | shares, cash, warrants, awards, net proceeds, treasury cost | anchor; reanchor on Q3 10-Q |
 | `https://query1.finance.yahoo.com/v8/finance/chart/<TICKER>` | MSTR STRC STRK STRF STRD BMNR BMNP SBET closes | |
 | CoinGecko | BTC, ETH daily closes | |
-| strategicethreserve.xyz | independent ETH holdings check | |
+| strategicethreserve.xyz | independent ETH holdings check | winding down since 2026-10-25; no replacement found (B17) |
+| BitMine 10-Q and 10-K, ETH units | period-end check of the weekly releases, 0.1% (B17) | 5/31 and 8/31; add each new one |
 | 13D, 13G, resale prospectuses (ten firms) | `data/capital/`: investors and holders | `dat/backers.py`; resale rows must sum to the registered total |
 | SEC bulk 13F data sets | `data/capital/f13_*.csv` | `dat/f13.py`; quarterly, by hand; zips over the 25 MB client cap are streamed |
 

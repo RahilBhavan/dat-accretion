@@ -44,3 +44,4 @@ table.matrix .l { white-space: nowrap; }
   .cap-page .brand span { display: none; }
   .cap-page .site-bar { position: sticky; }
 }
+@media (max-width: 360px) { .cap-page .site-bar-inner { gap: 8px; } .cap-page .top-nav a { padding: 10px 4px; font-size: var(--fs-label); } }

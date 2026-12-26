@@ -162,7 +162,7 @@ def page(title, desc, body, up, current=''):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<link rel="stylesheet" href="{root}style.css?v=20261225b"><!-- design-lint: allow static site stylesheet -->
+<link rel="stylesheet" href="{root}style.css?v=20261226b"><!-- design-lint: allow static site stylesheet -->
 <link rel="stylesheet" href="{root}capital.css?v=20261226"><!-- design-lint: allow static site stylesheet -->
 <link rel="icon" href="{root}icon.svg" type="image/svg+xml">
 <script>try {{ var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; }} catch (e) {{}}</script>

@@ -24,3 +24,7 @@ jobs:
           node site-src/balance/model.test.mjs
           node site-src/balance/build.mjs
           git diff --exit-code -- site/balance.js
+      - name: Playbook arithmetic against the engine's filed weeks
+        run: |
+          python -m dat.playbook
+          node site-src/playbook/model.test.mjs

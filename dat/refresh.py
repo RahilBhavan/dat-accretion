@@ -8,7 +8,7 @@ explains still stops the run: a source that is down is not an unread filing.
 Exit codes: 0 done; 1 a step failed; 2 done, with at least one firm held.
 """
 import csv, importlib, io, json, os, re, sys, datetime as dt
-from dat.balances import read, write, read_behind, bmnr_s_bias, BEHIND_FIELDS, BMNR_LATER, SBET_PERIOD, Q3_PERIOD
+from dat.balances import read, write, read_behind, bmnr_s_bias, BEHIND_FIELDS, BMNR_PERIOD, SBET_PERIOD, Q3_PERIOD
 from dat.parse_bmnr import merge_write
 from dat.parse_mstr import ACTION_FIELDS, STATED_FIELDS
 
@@ -20,7 +20,7 @@ FILES = {'actions.csv': ACTION_FIELDS, 'stated.csv': STATED_FIELDS}
 ROW_CLOSES = {'BMNR': ('BMNR', 'ETH'), 'SBET': ('SBET',)}  # closes a parser writes into its rows (undisclosed prices)
 # (firm, CIK, period of the 10-Q the anchors come from: Strategy Q3 10-Q (9/30; class A cover, awards, preferred check); BitMine FY-end 10-K (8/31; its balance sheet and 11/04 cover give the S counts);
 # SharpLink Q3 10-Q (9/30; its balance sheet and 11/03 cover extend SBET_BASIC, its award counts give SBET_AWARDS_Q3))
-ANCHORS = [('MSTR', 1050446, Q3_PERIOD), ('BMNR', 1829311, BMNR_LATER[0][0]), ('SBET', 1981535, SBET_PERIOD)]
+ANCHORS = [('MSTR', 1050446, Q3_PERIOD), ('BMNR', 1829311, BMNR_PERIOD), ('SBET', 1981535, SBET_PERIOD)]
 URL = re.compile(r'https://www\.sec\.gov/[^\s)]+')
 
 
