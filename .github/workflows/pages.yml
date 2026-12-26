@@ -33,6 +33,7 @@ jobs:
           mv /tmp/check.json data/check.json
       - run: DAT_DAILY_CLOSES=1 python -m dat.build_site
       - run: python -m dat.capital
+      - run: python -m dat.history_site
       - name: stage site (site/ at the root with its fonts, the CSVs under data/)
         run: |
           mkdir -p _site/data

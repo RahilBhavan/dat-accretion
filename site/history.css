@@ -1,0 +1,30 @@
+/* design-owner: rahil-design because this is the Proofline research archive. */
+main { max-width: 880px; padding-top: 20px; }
+h1 { max-width: 21ch; margin-top: 32px; }
+h3 { margin: 32px 0 16px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 22px; border-block: 2px solid var(--fg); margin: 28px 0; }
+nav a { padding: 12px 0; font-weight: 600; }
+p, ul { margin: 12px 0; }
+section { border-top: 2px solid var(--fg); margin-top: 32px; padding-block: 32px 0; }
+section:target h2 { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 6px; }
+summary span:last-child { margin-left: auto; }
+dl, ol, summary { font-variant-numeric: tabular-nums; }
+dl div { display: flex; justify-content: space-between; gap: 14px; padding-block: 6px; border-top: 1px solid var(--rule); }
+dd { font-weight: 600; }
+ol { list-style: none; padding: 0; }
+ol li { display: grid; grid-template-columns: 7em 1fr 8em 10em; column-gap: 12px; border-bottom: 1px solid var(--rule); padding: 12px 0; }
+ol li b { text-align: right; }
+small { grid-column: 2 / -1; color: var(--muted); font-size: var(--fs-label); }
+.labels { border-block: 1px solid var(--fg); font-weight: 600; }
+@media (max-width: 720px) {
+  ol li { grid-template-columns: 1fr 1.3fr; font-size: var(--fs-small); }
+  ol li span { text-align: right; }
+  ol li b:first-of-type { text-align: left; }
+  small { grid-column: 1 / -1; }
+  dl { font-size: var(--fs-label); }
+  dl div { flex-wrap: wrap; gap: 0 8px; }
+  dd { margin-left: auto; }
+}
+@media (max-width: 720px) {
+  .labels span:first-child { text-align: left; }
+}
