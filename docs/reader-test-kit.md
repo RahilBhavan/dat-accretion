@@ -63,8 +63,8 @@ Write the exact words first. Score after the session.
 | Tasks A to D | done without help inside three minutes |
 | Both directions (E) | says one firm retires preferred stock and the other sells it |
 
-Targets, chosen in advance and not statistical proof: four in five readers pass Purpose, Condition, and tasks A and B; nobody
-reads a verdict. With three or four readers, that means all of them, or all but one.
+Targets, chosen in advance and not statistical proof: at least four in five readers pass Purpose, Condition, and tasks A and B; nobody
+reads a verdict. With three or four readers, that means all of them; with five, all but one.
 
 Task D has one answer through 2026-12-20: the week ending November 29. Check for new ones before the session.
 

@@ -7,11 +7,13 @@ definition, applied to all three firms.
 
 ## Net coins per share
 
-| firm | first date | last date | coins held | diluted shares S | net coins per share |
+| firm | first date | last date | coins held, first → last | diluted shares S, first → last | change in net coins per share |
 |---|---|---|---|---|---|
-| Strategy | 2026-05-31 | 2026-12-20 | 843,706 to 855,000 BTC | 362.4M to 454.6M | −20.35% |
-| BitMine | 2026-05-31 | 2026-12-20 | 5,416,901 to 6,115,953 ETH | 583.6M to 620.4M (estimated) | +0.52% |
-| SharpLink | 2026-06-16 | 2026-11-02 | 875,776 to 895,117 ETH | 210.5M to 221.5M | −1.14% |
+| Strategy | 2026-05-31 | 2026-12-20 | 843,706 → 855,000 BTC | 362.4M → 454.6M | −20.35% |
+| BitMine | 2026-05-31 | 2026-12-20 | 5,416,901 → 6,115,953 ETH | 583.6M → 620.4M (estimated) | +0.52% |
+| SharpLink | 2026-06-16 | 2026-11-02 | 875,776 → 895,117 ETH | 210.5M → 221.5M | −1.14% |
+
+These are the values on the first and last dates, not the range between them.
 
 Net coins subtract debt and preferred stock, converted to coins at that week's price. When the coin price falls, the same
 dollar claims take more coins. Bitcoin closed at $73,501 for Strategy's first week and $45,715 for its last. In the split
@@ -19,7 +21,8 @@ below, price accounts for −$5,444.9M of Strategy's −$5,862.3M.
 
 ## Split by cause
 
-Value to common: the change in net coins per share × S × coin price, summed over the filed weeks.
+Value to common: the change in net coins per share × S × coin price, summed over the filed weeks. Each figure is
+rounded on its own, so a column can miss its total by $0.1M.
 
 | cause | Strategy | BitMine | SharpLink |
 |---|---|---|---|
@@ -29,13 +32,13 @@ Value to common: the change in net coins per share × S × coin price, summed ov
 | Common stock bought back | none filed | +$50.6M | +$4.3M |
 | Preferred sold | none filed | −$77.1M | no preferred |
 | Preferred bought back | +$129.9M | +$0.1M | no preferred |
-| Coin trades | −$33.7M | $0.0M | −$0.4M |
+| Coin trades | −$33.6M | $0.0M | −$0.4M |
 | Estimated issuance | n/a | −$20.0M | n/a |
 | Dividends, interest, staking | −$553.3M | −$17.5M | +$21.1M |
 | Residual | −$256.7M | −$75.5M | −$20.2M |
 | Observed | −$5,862.3M | +$79.5M | −$61.1M |
 
-Coin trades are neutral at the week's close. Strategy's −$33.7M is the gap between its trade prices and the closes used here.
+Coin trades are neutral at the week's close. Strategy's −$33.6M is the gap between its trade prices and the closes used here.
 Its residual is −$257.4M before 2026-08-02, when the filings did not itemize cash flows, and +$0.7M since.
 
 ## What was filed after the first week

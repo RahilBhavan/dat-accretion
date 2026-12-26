@@ -60,6 +60,8 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_worked_example_traces_to_its_row` | the worked example drifting from its filed 7/26 row: $25.0M paid, $3.893M to common as filed |
 | `test_eth_per_share_weekly_line` | BitMine's ETH per share panel missing a stated week, a point that is not 1,000 × ETH held ÷ basic shares, or a point without its release link (decision M38) |
 | `test_eth_per_share_filed_checks` | the filed checks drifting from the 10-Q: 9.3451 at 5/31, 9.5192 to 9.5653 at the 7/09 cover count, and the 7/12 week not set to that count |
+| `test_eth_per_share_waits_for_a_cover_week_with_no_release` | the page build crashing when a filed cover count falls in a week BitMine has not reported (decision B16) |
+| `test_every_later_count_names_its_filing` | a filed share count linking to the wrong filing |
 | `test_eth_per_share_error_and_note` | the printed error drifting from the unscaled rebuild of the 7/09 count (601,675,391 vs 603,226,394 filed, −0.257%), or a note that drops it, the staking bias, or picks up an em dash |
 | `test_week_items_carry_the_filed_rows_and_sum_to_the_bars` | the page's filed rows not adding up to that week's bars, or lacking a filing link (decision M45) |
 | `test_week_items_raise_when_a_filed_row_is_missing` | an attribution row and its actions.csv row not pairing up |

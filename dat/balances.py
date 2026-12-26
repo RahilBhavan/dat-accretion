@@ -166,12 +166,13 @@ BMNR_10K = 'https://www.sec.gov/Archives/edgar/data/1829311/000162828026072846/b
 # Later filed common counts, each (date, shares, week holding it, what). The 8/31 balance sheet sits one day after the 8/30
 # holdings week (the 9/07 week would add a week of issuance); no buyback in either week.
 BMNR_LATER = [('2026-08-31', 613_267_022, '2026-08-30', '10-K balance sheet'), ('2026-11-04', 626_451_021, '2026-11-08', '10-K cover')]
+BMNR_COUNT_URL = {'2026-08-31': BMNR_10K, '2026-11-04': BMNR_10K}  # the filing each BMNR_LATER count is in
 BMNR_PERIOD = '2026-08-31'  # period of the latest 10-Q/10-K the BitMine anchors come from (dat.refresh checks for newer ones)
 BMNR_RSU = 1_097_346  # unvested time-based RSUs at 5/31 (10-Q); no strike, always in S
 # Later filed RSU counts, oldest first: (date, count), each used for weeks after its date. 8/31: 10-K (options, warrants unchanged).
 BMNR_RSU_LATER = [('2026-08-31', 1_076_449)]
 # ETH units BitMine's periodic filings state: (date, units, week whose release it is compared with, filing). The 10-K's date is
-# one day after that week's end. check.py compares them with the weekly releases (decision B16).
+# one day after that week's end. check.py compares them with the weekly releases (decision B17).
 BMNR_FILED_ETH = [('2026-05-31', 5_416_945, '2026-05-31', '10-Q'), ('2026-08-31', 5_901_837, '2026-08-30', '10-K')]
 # (shares, strike) from the 10-Q; in S only while the BMNR close is above the strike.
 BMNR_DILUTIVE = [(359_124, 21.10),  # options: weighted-average exercise price (per-grant strikes not disclosed)

@@ -6,18 +6,20 @@ The background is in the [capstone lesson](course/05-capstone/01-capstone/en.md)
 
 ## BitMine 10-Q for 2026-11-30
 
-Expected around January 11, 2027. This is an inference, not a filed date: the 5/31 10-Q's cover count is dated 7/09, 39
-days after the quarter ended.
+Expected in early to mid January 2027. This is an inference, not a filed date: the 5/31 10-Q's cover count is dated 7/09,
+39 days after that quarter ended, and 39 days after 11/30 is January 8.
 
 All constants are in `dat/balances.py`.
 
 | # | constant | change |
 |---|---|---|
 | 1 | `BMNR_LATER` | Append `('2026-11-30', <balance sheet shares>, '2026-11-29', '10-Q balance sheet')`, then `(<cover date>, <cover shares>, <first week end on or after the cover date>, '10-Q cover')`. 11/30 is one day after the 11/29 week, like 8/31 and 8/30. |
+| | | Leave the cover count out until that week's release is in `stated.csv`, then add it. The code skips it until then, but the page and memo notes would already name it. |
 | 2 | `BMNR_PERIOD` | `'2026-11-30'`. Without this the hold never ends; a test fails if 1 and 2 disagree. |
 | 3 | `BMNR_RSU_LATER` | Append `('2026-11-30', <unvested time-based RSUs>)`. |
 | 4 | `BMNR_FILED_ETH` | Append `('2026-11-30', <ETH units, digital assets note>, '2026-11-29', '10-Q')`. `check.py` then compares it with the release. |
-| 5 | `BMNR_DILUTIVE` | Compare every option and warrant count and strike. If one changed, the list needs a start date per entry, as `SBET_DILUTIVE` has. |
+| 5 | `BMNR_COUNT_URL` | Add both count dates with the 10-Q's URL. The page links each count to it; a test fails if one is missing. |
+| 6 | `BMNR_DILUTIVE` | Compare every option and warrant count and strike. If one changed, the list needs a start date per entry, as `SBET_DILUTIVE` has. |
 
 Confirm in the filing, with no constant to change:
 
@@ -41,8 +43,8 @@ Two cases to expect:
 - **A buyback in the cover week.** The build raises, because it can't tell which side of the count the buyback falls on.
   Split it by trade date from the 10-Q's repurchase table or a later release before rolling.
 
-Rehearsed on 2026-12-26 on a scratch copy with synthetic counts, one set above the roll and one below. Balances, engine and
-memo finished in both, and the S bias reset to 0. That shows the code path works. It says nothing about the real counts.
+Rehearsed on 2026-12-26 on a scratch copy with synthetic counts, one set above the roll and one below, and once
+with a cover week that had no release yet. Balances, engine, memo and the page data finished each time, and the S bias reset. That shows the code path works. It says nothing about the real counts.
 
 ## Strategy 10-K for 2026-12-31
 
@@ -52,7 +54,7 @@ Not dated here: no filing date has been announced in anything this project reads
 |---|---|
 | `Q3_PERIOD`, `Q3_10Q` | the 10-K's period and URL; rename both, since `refresh.ANCHORS` and the labels use them |
 | `CLASS_A`, `CLASS_A_WEEK` | the cover count and the week that holds its date |
-| `CLASS_B`, `AWARDS`, `CONVERTS` | the cover, equity note and debt note; the pinned Step 0 test keeps its Q2 converts |
+| `CLASS_B`, `AWARDS`, `CONVERTS` | the cover, equity note and debt note; the pinned Step 0 test imports `CONVERTS`, so copy the Q2 list into the test first |
 | `PREF_ANCHOR` | keep the 6/30 anchors unless the 10-K gives unsettled STRC repurchases in shares (decision Q2). Add a 12/31 check like `Q3_STRC` |
 | source label in `build()` | names the filings D, S and F come from |
 
