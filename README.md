@@ -26,6 +26,8 @@ The current figures are not typed here, so they cannot go stale. Each refresh re
 4. `dat/engine.py` splits each week's change in net coins per share into price, in-the-money flips, each action, carry and a residual (`data/attribution.csv`). The break-even price is the liquidation preference × net mNAV.
 5. `dat/memo.py` writes the memo and map. `dat/supply_share.py` writes BitMine's share of ETH supply to `data/bmnr_supply_share.csv` and `docs/bmnr-supply-share.md`. `dat/filings.py` writes restyled copies of the cited filings. `dat/build_site.py` writes the page data for `site/`, and `dat/playbook.py` the filed inputs for the Playbook page.
 
+6. `dat/backers.py`, `dat/f13.py` and `dat/deals.py` write `data/capital/`: investors named in resale prospectuses, 13D, 13G and 13F holdings, and deal terms with their quotes. `dat/capital.py` turns them into the [capital map](https://rahilbhavan.github.io/dat-accretion/capital/). These run by hand, once a quarter.
+
 `dat/refresh.py` runs steps 2 to 5 in order. `check.py` runs the live checks.
 
 ## Run it
@@ -82,6 +84,7 @@ GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `mai
 ## Documentation
 
 - [`docs/overview.md`](docs/overview.md): what the project does and how the pieces fit. Start here.
+- [`docs/capital-map.md`](docs/capital-map.md): who funds ten treasury companies, on what terms, and how that is checked.
 - [`docs/methodology.md`](docs/methodology.md): definitions, formulas and labeled estimates.
 - [`docs/memo.md`](docs/memo.md): the one-page memo with the break-even table ([PDF](docs/memo.pdf)).
 - [`docs/findings.md`](docs/findings.md): what the filings show from 2026-05-31 to 2026-12-20 (dated snapshot).

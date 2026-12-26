@@ -271,3 +271,15 @@ failure states; widths 320 to 1440 px. Not tested: human readers, a physical pho
 | M57 | The replay states that a buyback below m = 1 adds on the day by arithmetic, and reports results that go down as plainly as up. | The rule and the measure share one formula, so a gain is not evidence that the rule works. | Presenting the replay as a backtest. |
 | M58 | The arithmetic runs in the browser from the engine's states, and a node test in CI holds it to the engine's n and m. | Any amount can be tried without a server, and the two implementations cannot drift. | Precomputed scenarios. |
 | M59 | Disclosure answers are written by hand from the linked filings, with the date they were read. | They describe what a filing leaves out, which the parsers do not record. | Deriving them from the CSVs. |
+
+## Capital map, 2026-12-26
+
+| # | decision | why | alternative |
+|---|---|---|---|
+| C1 | A second section, `site/capital/`, names who funds ten treasury companies, at what price, and what banks were paid. Strategy, BitMine and SharpLink keep the per-share analysis; the seven others are profiles only. | Holdings and mNAV are already tracked elsewhere. Investors, deal terms and fees are in filings. | Extending the per-share engine to more firms first. |
+| C2 | Investor names come from the selling-holder tables of resale prospectuses, and each table must add up to the registered total. | It is the one filing that names every PIPE buyer the issuer registered. The sum catches a dropped or misread row. | Press releases, which name a few backers and no amounts. |
+| C3 | Private people are added up, not named, unless they filed a 13D or 13G. | The question is about investors as institutions. A list of private people adds no answer. | Publishing the tables whole. |
+| C4 | Deal terms are typed by hand in `dat/deals.py` with a quote, and the build checks quote and number against the filing. | Deal prose varies too much to parse by phrase, and a typed number with no check is a guess. | Parsers per deal; unchecked notes. |
+| C5 | No page states an investor's profit. The PIPE chart compares prices on two dates only. | Filings do not say when buyers sold. | Assuming a sale at registration. |
+| C6 | Reasons are marked stated or inferred. | Filings rarely say why; a put or a warrant count shows a fact, not a motive. | Describing strategies as if filed. |
+| C7 | The pages are generated at deploy from committed CSVs and are refreshed by hand each quarter. | 13F data comes four times a year. | Adding 100 MB downloads to the weekday refresh. |

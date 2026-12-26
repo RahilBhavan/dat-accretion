@@ -1,0 +1,173 @@
+deal,field,value,unit,quote,filing_url
+SBET-2025-05-PIPE,price,6.15,USD per share,at an offering price of $6.15 per share,https://www.sec.gov/Archives/edgar/data/1981535/000164117225013081/form8-k.htm
+SBET-2025-05-PIPE,market_price,6.72,USD per share,"$6.72, which is equal to the consolidated closing bid price of the Common Stock on May 23, 2025",https://www.sec.gov/Archives/edgar/data/1981535/000164117225013081/form8-k.htm
+SBET-2025-05-PIPE,units,58699760,shares,"an aggregate of (i) 58,699,760 shares of common stock",https://www.sec.gov/Archives/edgar/data/1981535/000164117225013081/form8-k.htm
+SBET-2025-05-PIPE,warrant_units,10400553,shares,"to purchase up to an aggregate of 10,400,553 shares of Common Stock",https://www.sec.gov/Archives/edgar/data/1981535/000164117225013081/form8-k.htm
+SBET-2025-05-PIPE,gross_usd,424998961,USD,424998961,https://www.sec.gov/Archives/edgar/data/1981535/000164117225014375/primary_doc.xml
+SBET-2025-05-PIPE,investors,108,count,<totalNumberAlreadyInvested>108</totalNumberAlreadyInvested>,https://www.sec.gov/Archives/edgar/data/1981535/000164117225014375/primary_doc.xml
+SBET-2025-05-PIPE,agent,A.G.P./Alliance Global Partners,name,acted as the sole placement agent in connection with the Offering,https://www.sec.gov/Archives/edgar/data/1981535/000164117225013081/form8-k.htm
+SBET-2025-05-PIPE,agent_fee_usd,18975000,USD,18975000,https://www.sec.gov/Archives/edgar/data/1981535/000164117225014375/primary_doc.xml
+SBET-2025-05-PIPE,agent_warrants,2764013,shares,"to purchase up to 2,764,013 shares of Common Stock (equal to 4.0% of the securities sold in the offering)",https://www.sec.gov/Archives/edgar/data/1981535/000164117225013081/form8-k.htm
+SBET-2025-05-PIPE,resale_price,37.07,USD per share,"On June 11, 2025, the closing price as reported on Nasdaq was $37.07 per share",https://www.sec.gov/Archives/edgar/data/1981535/000164117225014878/forms-3asr.htm
+SBET-2025-05-ATM,program_usd,6000000000,USD,"increase the number of Shares that may be sold in the ATM Offering to $6,000,000,000",https://www.sec.gov/Archives/edgar/data/1981535/000164117225020054/form8-k.htm
+SBET-2025-05-ATM,agent,"A.G.P.; four more banks from Aug 19, 2025",name,"to add Canaccord Genuity, SOCIETE GENERALE, B. Riley, and Citizens as additional sales agents",https://www.sec.gov/Archives/edgar/data/1981535/000164117225024925/form8-k.htm
+SBET-2025-05-ATM,fee_terms,"After July 17, 2025: 2.5% on the first $1.0 billion, then 2.0%; 4.0% on forward sales",text,"2.5% of the gross sales price per Share on the first $1.0 billion of Shares sold of the ATM Sales Increase and 2.0% of the gross sales price per Share on all sales of Shares thereafter sold by means of the ATM Offering, and the Agent will be entitled to compensation at a commission rate of 4.0% for forward sales",https://www.sec.gov/Archives/edgar/data/1981535/000164117225020054/form8-k.htm
+SBET-2025-05-ATM,gross_usd,2147072919,USD,"As of September 30, 2025, we had raised total gross proceeds of $2,147,072,919 from sales of shares under our ATM Sales Agreements",https://www.sec.gov/Archives/edgar/data/1981535/000149315225021970/form10-q.htm
+SBET-2025-08-06-RD,price,19.5,USD per share,The price per Share was $19.50,https://www.sec.gov/Archives/edgar/data/1981535/000164117225022680/form8-k.htm
+SBET-2025-08-06-RD,market_price,22.14,USD per share,"On August 6, 2025, the last reported sale price of our Common Stock on Nasdaq was $22.14 per share",https://www.sec.gov/Archives/edgar/data/1981535/000164117225022677/form424b5.htm
+SBET-2025-08-06-RD,units,10256411,shares,"an aggregate of 10,256,411 shares",https://www.sec.gov/Archives/edgar/data/1981535/000164117225022680/form8-k.htm
+SBET-2025-08-06-RD,gross_usd,200000000,USD,were approximately $200 million,https://www.sec.gov/Archives/edgar/data/1981535/000164117225022680/form8-k.htm
+SBET-2025-08-06-RD,agent,A.G.P. and Societe Generale,name,"as lead placement agent and SG Americas Securities, LLC, as co-placement agent",https://www.sec.gov/Archives/edgar/data/1981535/000164117225022680/form8-k.htm
+SBET-2025-08-06-RD,agent_fee_pct,5.0,% of gross proceeds,a cash fee equal to 5.0% of the aggregate gross proceeds,https://www.sec.gov/Archives/edgar/data/1981535/000164117225022680/form8-k.htm
+SBET-2025-08-10-RD,price,21.76,USD per share,The price per Share was $21.76,https://www.sec.gov/Archives/edgar/data/1981535/000164117225023115/form8-k.htm
+SBET-2025-08-10-RD,market_price,23.92,USD per share,"On August 8, 2025, the last reported sale price of our Common Stock on Nasdaq was $23.92 per share",https://www.sec.gov/Archives/edgar/data/1981535/000164117225023114/form424b5.htm
+SBET-2025-08-10-RD,units,18382353,shares,"an aggregate of 18,382,353 shares",https://www.sec.gov/Archives/edgar/data/1981535/000164117225023115/form8-k.htm
+SBET-2025-08-10-RD,gross_usd,400000000,USD,were approximately $400 million,https://www.sec.gov/Archives/edgar/data/1981535/000164117225023115/form8-k.htm
+SBET-2025-08-10-RD,agent,A.G.P./Alliance Global Partners,name,as sole placement agent,https://www.sec.gov/Archives/edgar/data/1981535/000164117225023115/form8-k.htm
+SBET-2025-08-10-RD,agent_fee_pct,2.5,% of gross proceeds,a cash fee equal to 2.5% of the aggregate gross proceeds,https://www.sec.gov/Archives/edgar/data/1981535/000164117225023115/form8-k.htm
+SBET-2025-10-RD,price,17.0,USD per share,The price per Share was $17.00,https://www.sec.gov/Archives/edgar/data/1981535/000149315225018379/form8-k.htm
+SBET-2025-10-RD,market_price,15.15,USD per share,"On October 15, 2025, the last reported sale price of our Common Stock on Nasdaq was $15.15 per share",https://www.sec.gov/Archives/edgar/data/1981535/000149315225018377/form424b5.htm
+SBET-2025-10-RD,units,4500000,shares,"an aggregate of 4,500,000 shares",https://www.sec.gov/Archives/edgar/data/1981535/000149315225018379/form8-k.htm
+SBET-2025-10-RD,gross_usd,76500000,USD,were approximately $76.5 million,https://www.sec.gov/Archives/edgar/data/1981535/000149315225018379/form8-k.htm
+SBET-2025-10-RD,warrant_units,4500000,shares,"to purchase up to an additional 4,500,000 shares of Common Stock at an exercise price of $17.50",https://www.sec.gov/Archives/edgar/data/1981535/000149315225018379/form8-k.htm
+SBET-2025-10-RD,warrant_strike,17.5,USD per share,at an exercise price of $17.50 (the “Premium Purchase Contract”,https://www.sec.gov/Archives/edgar/data/1981535/000149315225018379/form8-k.htm
+SBET-2025-10-RD,agent,A.G.P./Alliance Global Partners,name,as sole placement agent,https://www.sec.gov/Archives/edgar/data/1981535/000149315225018379/form8-k.htm
+SBET-2025-10-RD,agent_fee_pct,2.0,% of gross proceeds,a cash fee equal to 2.0% of the aggregate gross proceeds,https://www.sec.gov/Archives/edgar/data/1981535/000149315225018379/form8-k.htm
+SBET-2026-06-RD,price,7.49,USD per share,The price per Share was $7.49,https://www.sec.gov/Archives/edgar/data/1981535/000149315226029804/form8-k.htm
+SBET-2026-06-RD,market_price,5.29,USD per share,"On June 18, 2026, the last reported sale price of our Common Stock on Nasdaq was $5.29 per share",https://www.sec.gov/Archives/edgar/data/1981535/000149315226029734/form424b5.htm
+SBET-2026-06-RD,units,10013351,shares,"an aggregate of 10,013,351 shares",https://www.sec.gov/Archives/edgar/data/1981535/000149315226029804/form8-k.htm
+SBET-2026-06-RD,gross_usd,75000000,USD,were approximately $75 million,https://www.sec.gov/Archives/edgar/data/1981535/000149315226029804/form8-k.htm
+SBET-2026-06-RD,warrant_units,10013351,shares,"10,013,351 warrants to purchase up to 10,013,351 shares of Common Stock",https://www.sec.gov/Archives/edgar/data/1981535/000149315226029804/form8-k.htm
+SBET-2026-06-RD,warrant_strike,8.15,USD per share,Each Warrant has an exercise price of $8.15 per share,https://www.sec.gov/Archives/edgar/data/1981535/000149315226029804/form8-k.htm
+SBET-2026-06-RD,agent,A.G.P./Alliance Global Partners,name,as sole placement agent,https://www.sec.gov/Archives/edgar/data/1981535/000149315226029804/form8-k.htm
+SBET-2026-06-RD,agent_fee_pct,2.0,% of gross proceeds,a cash fee equal to 2.0% of the aggregate gross proceeds,https://www.sec.gov/Archives/edgar/data/1981535/000149315226029804/form8-k.htm
+BMNR-2025-06-PIPE,price,4.5,USD per share,at an offering price of $4.50 per share,https://www.sec.gov/Archives/edgar/data/1829311/000168316825004929/bitmine_8k.htm
+BMNR-2025-06-PIPE,units,45113714,shares,"45,113,714 shares (the “PIPE Shares”)",https://www.sec.gov/Archives/edgar/data/1829311/000164117225021194/forms-3asr.htm
+BMNR-2025-06-PIPE,warrant_units,11006444,shares,"to purchase up to an aggregate of 11,006,444 shares of Common Stock",https://www.sec.gov/Archives/edgar/data/1829311/000168316825004929/bitmine_8k.htm
+BMNR-2025-06-PIPE,agent,ThinkEquity,name,is acting as the sole placement agent in connection with the Offerings,https://www.sec.gov/Archives/edgar/data/1829311/000168316825004929/bitmine_8k.htm
+BMNR-2025-06-PIPE,agent_fee_pct,2.5,% of gross proceeds,a cash placement fee equal to 2.5% of the aggregate purchase price,https://www.sec.gov/Archives/edgar/data/1829311/000168316825004929/bitmine_8k.htm
+BMNR-2025-06-PIPE,agent_warrants,1231945,shares,"to purchase up to 1,231,945 shares of Common Stock with an exercise price per share equal to $5.40",https://www.sec.gov/Archives/edgar/data/1829311/000164117225021194/forms-3asr.htm
+BMNR-2025-06-PIPE,resale_price,39.8,USD per share,"On July 25, 2025, the closing price as reported on NYSE American was $39.80 per share",https://www.sec.gov/Archives/edgar/data/1829311/000164117225021194/forms-3asr.htm
+BMNR-2025-07-ATM,program_usd,24500000000,USD,aggregate sales of up to $24.5 billion of our common stock,https://www.sec.gov/Archives/edgar/data/1829311/000162828026072846/bmnr-20260831.htm
+BMNR-2025-07-ATM,agent,Cantor and ThinkEquity,name,with each of Cantor Fitzgerald & Co. (“ Cantor ”) and ThinkEquity LLC,https://www.sec.gov/Archives/edgar/data/1829311/000164117225018433/form8-k.htm
+BMNR-2025-07-ATM,fee_terms,Up to 3.0%,text,a commission of up to 3.0% of the gross proceeds,https://www.sec.gov/Archives/edgar/data/1829311/000164117225018433/form8-k.htm
+BMNR-2025-07-ATM,gross_usd,13201500000,USD,"for aggregate gross proceeds of $13,201.5 million",https://www.sec.gov/Archives/edgar/data/1829311/000162828026072846/bmnr-20260831.htm
+BMNR-2025-07-ATM,net_usd,12940800000,USD,"net proceeds of $12,940.8 million",https://www.sec.gov/Archives/edgar/data/1829311/000162828026072846/bmnr-20260831.htm
+BMNR-2025-09-RD,price,70.0,USD per share,"5,217,715 shares (the “ Shares ”) of the Company’s common stock, $0.0001 par value per share (the “ Common Stock ”) at a price of $70.00 per share",https://www.sec.gov/Archives/edgar/data/1829311/000149315225014392/form8-k.htm
+BMNR-2025-09-RD,market_price,61.29,USD per share,"On September 19, 2025, the closing price of our Common Stock as reported on NYSE American was $61.29 per share",https://www.sec.gov/Archives/edgar/data/1829311/000149315225014391/form424b5.htm
+BMNR-2025-09-RD,units,5217715,shares,"an aggregate of (i) 5,217,715 shares",https://www.sec.gov/Archives/edgar/data/1829311/000149315225014392/form8-k.htm
+BMNR-2025-09-RD,gross_usd,365240050,USD,"Public offering price $ 70.000 $ 365,240,050.00",https://www.sec.gov/Archives/edgar/data/1829311/000149315225014391/form424b5.htm
+BMNR-2025-09-RD,warrant_units,10435430,shares,"to purchase up to 10,435,430 shares of Common Stock",https://www.sec.gov/Archives/edgar/data/1829311/000149315225014392/form8-k.htm
+BMNR-2025-09-RD,warrant_strike,87.5,USD per share,at a price of $87.50 per Warrant Share,https://www.sec.gov/Archives/edgar/data/1829311/000149315225014392/form8-k.htm
+BMNR-2025-09-RD,agent,Moelis & Company,name,We have engaged Moelis & Company LLC to act as sole placement agent,https://www.sec.gov/Archives/edgar/data/1829311/000149315225014391/form424b5.htm
+BMNR-2025-09-RD,agent_fee_usd,11870301.62,USD,"Placement agent fees(2) $ 2.275 $ 11,870,301.62",https://www.sec.gov/Archives/edgar/data/1829311/000149315225014391/form424b5.htm
+BMNR-2026-06-PREF,price,80.0,USD per share,at a public offering price of $80.00 per share,https://www.sec.gov/Archives/edgar/data/1829311/000149315226027502/form8-k.htm
+BMNR-2026-06-PREF,units,3500000,shares,"of 3,500,000 shares",https://www.sec.gov/Archives/edgar/data/1829311/000149315226027502/form8-k.htm
+BMNR-2026-06-PREF,coupon_pct,9.5,% a year,9.50% Series A Perpetual Preferred Stock,https://www.sec.gov/Archives/edgar/data/1829311/000149315226027502/form8-k.htm
+BMNR-2026-06-PREF,agent,Moelis and Cantor,name,with Moelis & Company LLC and Cantor Fitzgerald & Co. (the “ Underwriters ”),https://www.sec.gov/Archives/edgar/data/1829311/000149315226027502/form8-k.htm
+BMNR-2026-06-PREF,gross_usd,280000000,USD,received gross proceeds of $280.0 million,https://www.sec.gov/Archives/edgar/data/1829311/000162828026072846/bmnr-20260831.htm
+BMNR-2026-06-PREF,net_usd,271500000,USD,net proceeds of $271.5 million after issuance costs,https://www.sec.gov/Archives/edgar/data/1829311/000162828026072846/bmnr-20260831.htm
+MSTR-2025-07-STRC,price,90.0,USD per share,Public Offering Price $ 90.00 per share of STRC Stock,https://www.sec.gov/Archives/edgar/data/1050446/000119312525165531/d852456d424b5.htm
+MSTR-2025-07-STRC,units,28011111,shares,"28,011,111 shares of STRC Stock",https://www.sec.gov/Archives/edgar/data/1050446/000119312525165531/d852456d424b5.htm
+MSTR-2025-07-STRC,gross_usd,2520999990,USD,"Public offering price $ 90.00 $ 2,520,999,990",https://www.sec.gov/Archives/edgar/data/1050446/000119312525165531/d852456d424b5.htm
+MSTR-2025-07-STRC,agent_fee_usd,46211312,USD,"Underwriting discount and commissions(1) $ 1.6497 $ 46,211,312",https://www.sec.gov/Archives/edgar/data/1050446/000119312525165531/d852456d424b5.htm
+MSTR-2025-07-STRC,coupon_pct,9.0,% a year,The initial regular dividend rate will be 9.00% per annum,https://www.sec.gov/Archives/edgar/data/1050446/000119312525165531/d852456d424b5.htm
+MSTR-2025-11-ATM,fee_terms,Up to 2.0%,text,will be up to 2.0% of the gross proceeds of any securities sold under the Sales Agreement,https://www.sec.gov/Archives/edgar/data/1050446/000119312525263653/d87896d424b2.htm
+FWDI-2025-09-PIPE,price,18.5,USD per share,at an offering price of $18.50,https://www.sec.gov/Archives/edgar/data/38264/000168316825006734/forward_8k.htm
+FWDI-2025-09-PIPE,units,77144562,shares,"an aggregate of (i) 77,144,562 shares",https://www.sec.gov/Archives/edgar/data/38264/000168316825006838/forward_8k.htm
+FWDI-2025-09-PIPE,warrant_units,12031364,shares,"to purchase up to an aggregate of 12,031,364 shares of Common Stock",https://www.sec.gov/Archives/edgar/data/38264/000168316825006838/forward_8k.htm
+FWDI-2025-09-PIPE,gross_usd,1650000000,USD,aggregate gross proceeds of approximately $1.65 billion,https://www.sec.gov/Archives/edgar/data/38264/000168316825006838/forward_8k.htm
+FWDI-2025-09-PIPE,agent,Cantor and Galaxy Digital Partners,name,have agreed to serve as the Company’s placement agents in connection with the Private Placement,https://www.sec.gov/Archives/edgar/data/38264/000168316825006734/forward_8k.htm
+FWDI-2025-09-PIPE,fee_terms,"5% of the first $1.0 billion, then 3.75%",text,(i) 5% of the first $1.0 billion of the aggregate gross proceeds (the “ Gross Proceeds ”) raised in the Private Placement plus (ii) 3.75% of any Gross Proceeds,https://www.sec.gov/Archives/edgar/data/38264/000168316825006734/forward_8k.htm
+FWDI-2025-09-PIPE,lead_warrants_pct,10.0,% of PIPE shares,(the “ Lead Investor Warrants ”) equal to 10% of the PIPE Shares,https://www.sec.gov/Archives/edgar/data/38264/000168316825006734/forward_8k.htm
+FWDI-2025-09-PIPE,advisor_pct,5.0,% of PIPE shares,(the “ Advisor Warrants ”) equal to 5% of the PIPE Shares,https://www.sec.gov/Archives/edgar/data/38264/000168316825006734/forward_8k.htm
+FWDI-2025-09-PIPE,resale_price,14.39,USD per share,"On October 31, 2025, the last reported sale price of our common stock on The Nasdaq Capital Market was $14.39 per share",https://www.sec.gov/Archives/edgar/data/38264/000168316825007923/forward_424b5-resale.htm
+FWDI-2026-09-RD,price,8.0,USD per share,at an offering price of $8.00,https://www.sec.gov/Archives/edgar/data/38264/000168316826007389/forward_8k.htm
+FWDI-2026-09-RD,market_price,8.6,USD per share,"On September 22, 2026, the last reported sale price of our Common Stock on The Nasdaq Capital Market was $8.60 per share",https://www.sec.gov/Archives/edgar/data/38264/000168316826007369/forward_424b5.htm
+FWDI-2026-09-RD,units,3125000,shares,"an aggregate of 3,125,000 shares",https://www.sec.gov/Archives/edgar/data/38264/000168316826007389/forward_8k.htm
+FWDI-2026-09-RD,gross_usd,25000000,USD,"gross proceeds from the Offering of approximately $25,000,000",https://www.sec.gov/Archives/edgar/data/38264/000168316826007389/forward_8k.htm
+FWDI-2026-09-RD,agent,A.G.P./Alliance Global Partners,name,with A.G.P./Alliance Global Partners (the “Placement Agent”),https://www.sec.gov/Archives/edgar/data/38264/000168316826007389/forward_8k.htm
+FWDI-2026-09-RD,agent_fee_pct,5.0,% of gross proceeds,a cash fee of 5% of the gross proceeds,https://www.sec.gov/Archives/edgar/data/38264/000168316826007389/forward_8k.htm
+HSDT-2025-09-PIPE,price,6.881,USD per share,at an offering price of $6.881 per Cash Share,https://www.sec.gov/Archives/edgar/data/1610853/000110465925089774/tm2526070d1_8k.htm
+HSDT-2025-09-PIPE,units,37825277,shares,"up to (i) 37,825,277 shares of Class A common stock (the “PIPE Shares”)",https://www.sec.gov/Archives/edgar/data/1610853/000110465925100503/tm2528985-1_s3asr.htm
+HSDT-2025-09-PIPE,gross_usd,518400000,USD,we received total gross proceeds of approximately $518.4 million,https://www.sec.gov/Archives/edgar/data/1610853/000110465926037194/hsdt-20251231x10k.htm
+HSDT-2025-09-PIPE,warrant_units,73941189,shares,"73,941,189 shares of Common Stock (the “Stapled Warrant Shares”)",https://www.sec.gov/Archives/edgar/data/1610853/000110465925100503/tm2528985-1_s3asr.htm
+HSDT-2025-09-PIPE,warrant_strike,10.134,USD per share,at an exercise price of $10.134 per Cash Stapled Warrant,https://www.sec.gov/Archives/edgar/data/1610853/000110465925089774/tm2526070d1_8k.htm
+HSDT-2025-09-PIPE,resale_price,10.11,USD per share,"On October 16, 2025, the last reported sale price of our Common Stock on Nasdaq was $10.11 per share",https://www.sec.gov/Archives/edgar/data/1610853/000110465925100503/tm2528985-1_s3asr.htm
+HSDT-2026-09-RD,price,3.433,USD per share,at a purchase price of $3.433 per share,https://www.sec.gov/Archives/edgar/data/1610853/000161085326000010/solana-rdoprosuppseptember.htm
+HSDT-2026-09-RD,market_price,2.86,USD per share,"On September 29, 2026, the last reported sale price of our Class A common stock on Nasdaq was $2.86 per share",https://www.sec.gov/Archives/edgar/data/1610853/000161085326000010/solana-rdoprosuppseptember.htm
+HSDT-2026-09-RD,units,4369356,shares,"4,369,356 shares of our Class A common stock",https://www.sec.gov/Archives/edgar/data/1610853/000161085326000010/solana-rdoprosuppseptember.htm
+HSDT-2026-09-RD,warrant_units,4369356,shares,"to purchase up to an aggregate of 4,369,356 shares",https://www.sec.gov/Archives/edgar/data/1610853/000161085326000010/solana-rdoprosuppseptember.htm
+HSDT-2026-09-RD,warrant_strike,3.776,USD per share,with an exercise price of $3.776 per Class A common stock,https://www.sec.gov/Archives/edgar/data/1610853/000161085326000010/solana-rdoprosuppseptember.htm
+HSDT-2026-09-RD,agent,Clear Street,name,We engaged Clear Street LLC to act as our exclusive placement agent,https://www.sec.gov/Archives/edgar/data/1610853/000161085326000010/solana-rdoprosuppseptember.htm
+HSDT-2026-09-RD,gross_usd,14999999.15,USD,"Offering Price $3.433 $3.776 $14,999,999.15",https://www.sec.gov/Archives/edgar/data/1610853/000161085326000010/solana-rdoprosuppseptember.htm
+HSDT-2026-09-RD,agent_fee_usd,599999.97,USD,"Placement Agent Fees (1) $0.137 — $599,999.97",https://www.sec.gov/Archives/edgar/data/1610853/000161085326000010/solana-rdoprosuppseptember.htm
+DFDV-2025-04-NOTES-PIPE,gross_usd,41950000,USD,"issued to the Investors $41,950,000",https://www.sec.gov/Archives/edgar/data/1805526/000121390025029172/ea0237322-8k_janover.htm
+DFDV-2025-04-NOTES-PIPE,conversion_price,9.74,USD per share,The conversion price has been set at $9.74 (as adjusted for the Stock Split),https://www.sec.gov/Archives/edgar/data/1805526/000121390025046229/ea0241653-s3a1_defi.htm
+DFDV-2025-07-NOTES,gross_usd,112500000,USD,The aggregate principal amount of notes sold in the offering was $112.5 million,https://www.sec.gov/Archives/edgar/data/1805526/000121390025061793/ea0248227-8k_defi.htm
+DFDV-2025-07-NOTES,net_usd,108100000,USD,were approximately $108.1 million after deducting the Initial Purchasers’ discounts,https://www.sec.gov/Archives/edgar/data/1805526/000121390025061793/ea0248227-8k_defi.htm
+DFDV-2025-07-NOTES,coupon_pct,5.5,% a year,5.50% Convertible Senior Notes due 2030,https://www.sec.gov/Archives/edgar/data/1805526/000121390025061793/ea0248227-8k_defi.htm
+DFDV-2025-07-NOTES,agent,Cantor,name,"Cantor Fitzgerald & Co., as representative of the several initial purchasers",https://www.sec.gov/Archives/edgar/data/1805526/000121390025061793/ea0248227-8k_defi.htm
+DFDV-2025-08-PIPE,price,12.5,USD per share,The purchase price for one share of Common Stock was $12.50,https://www.sec.gov/Archives/edgar/data/1805526/000095017025111256/dfdv-20250824.htm
+DFDV-2025-08-PIPE,units,4187953,shares,"4,187,953 shares",https://www.sec.gov/Archives/edgar/data/1805526/000095017025111256/dfdv-20250824.htm
+DFDV-2025-08-PIPE,warrant_units,5812089,shares,"to acquire up to 5,812,089 shares",https://www.sec.gov/Archives/edgar/data/1805526/000095017025111256/dfdv-20250824.htm
+DFDV-2025-08-PIPE,gross_usd,125000000,USD,approximately $125.0 million total purchase price,https://www.sec.gov/Archives/edgar/data/1805526/000095017025111256/dfdv-20250824.htm
+DFDV-2025-08-PIPE,agent,Cantor,name,"with Cantor Fitzgerald & Co., as placement agent",https://www.sec.gov/Archives/edgar/data/1805526/000095017025111256/dfdv-20250824.htm
+DFDV-2025-08-PIPE,fee_terms,"6.0%, leaving out money from certain investors",text,"a cash fee equal to 6.0% of the gross proceeds from any sale of securities, excluding the gross proceeds received from certain investors",https://www.sec.gov/Archives/edgar/data/1805526/000095017025111256/dfdv-20250824.htm
+UPXI-2025-04-PIPE,price,2.28,USD per share,at an offering price of $2.28 per share,https://www.sec.gov/Archives/edgar/data/1775194/000147793225002944/upxi_8k.htm
+UPXI-2025-04-PIPE,units,35970383,shares,"35,970,383 shares of common stock",https://www.sec.gov/Archives/edgar/data/1775194/000147793225002944/upxi_8k.htm
+UPXI-2025-04-PIPE,warrant_units,7889266,shares,"to purchase 7,889,266 shares of Common Stock",https://www.sec.gov/Archives/edgar/data/1775194/000147793225002944/upxi_8k.htm
+UPXI-2025-04-PIPE,gross_usd,100000000,USD,aggregate gross proceeds to the Company of $100 million,https://www.sec.gov/Archives/edgar/data/1775194/000147793225002944/upxi_8k.htm
+UPXI-2025-04-PIPE,agent,A.G.P./Alliance Global Partners,name,acted as the sole placement agent in connection with the offering,https://www.sec.gov/Archives/edgar/data/1775194/000147793225002944/upxi_8k.htm
+UPXI-2025-04-PIPE,fee_terms,7.0% of the cash raised,text,a cash fee equal to 7.0% of the gross cash proceeds,https://www.sec.gov/Archives/edgar/data/1775194/000147793225002944/upxi_8k.htm
+UPXI-2025-04-PIPE,resale_price,12.77,USD per share,"On May 21, 2025, the closing price as reported on the Nasdaq was $12.77 per share",https://www.sec.gov/Archives/edgar/data/1775194/000147793225004766/upxi_424b3.htm
+UPXI-2025-07-PIPE,price,4.0,USD per share,at an offering price of $4.00 per share (and at a price of $4.94 per share for certain members of the Company's Management,https://www.sec.gov/Archives/edgar/data/1775194/000147793225005090/upxi_8k.htm
+UPXI-2025-07-PIPE,units,12457186,shares,"12,457,186 shares of common stock",https://www.sec.gov/Archives/edgar/data/1775194/000147793225005090/upxi_8k.htm
+UPXI-2025-07-PIPE,agent,A.G.P./Alliance Global Partners,name,acted as the sole placement agent in connection with the Equity Offering,https://www.sec.gov/Archives/edgar/data/1775194/000147793225005090/upxi_8k.htm
+UPXI-2025-07-PIPE,gross_usd,50000000,USD,aggregate gross proceeds to the Company of $50 million,https://www.sec.gov/Archives/edgar/data/1775194/000147793225005090/upxi_8k.htm
+UPXI-2025-07-PIPE,fee_terms,5.0% of the cash raised,text,a cash fee equal to 5.0% of the gross cash proceeds,https://www.sec.gov/Archives/edgar/data/1775194/000147793225005090/upxi_8k.htm
+UPXI-2025-07-NOTES,gross_usd,151169169,USD,"original principal amount of $151,169,169",https://www.sec.gov/Archives/edgar/data/1775194/000147793225005150/upxi_8k.htm
+UPXI-2025-07-NOTES,coupon_pct,2.0,% a year,two percent (2%) per annum,https://www.sec.gov/Archives/edgar/data/1775194/000147793225005150/upxi_8k.htm
+UPXI-2025-07-NOTES,conversion_price,4.25,USD per share,at a conversion price of $4.25 per share,https://www.sec.gov/Archives/edgar/data/1775194/000147793225005150/upxi_8k.htm
+UPXI-2025-11-PIPE,price,3.04,USD per share,representing a purchase price of $3.04 per share of Common Stock and accompanying Warrant,https://www.sec.gov/Archives/edgar/data/1775194/000147793225008713/upxi_8k.htm
+UPXI-2025-11-PIPE,units,3289474,shares,"3,289,474 shares of common stock",https://www.sec.gov/Archives/edgar/data/1775194/000147793225008713/upxi_8k.htm
+UPXI-2025-11-PIPE,gross_usd,10000000,USD,"an aggregate purchase price of $10,000,000",https://www.sec.gov/Archives/edgar/data/1775194/000147793225008713/upxi_8k.htm
+UPXI-2025-11-PIPE,warrant_units,3289474,shares,"to purchase up to 3,289,474 shares of Common Stock",https://www.sec.gov/Archives/edgar/data/1775194/000147793225008713/upxi_8k.htm
+UPXI-2025-11-PIPE,warrant_strike,4.0,USD per share,at an exercise price of $4.00 per Warrant Share,https://www.sec.gov/Archives/edgar/data/1775194/000147793225008713/upxi_8k.htm
+UPXI-2025-11-PIPE,agent,A.G.P./Alliance Global Partners,name,acted as the sole placement agent,https://www.sec.gov/Archives/edgar/data/1775194/000147793225008713/upxi_8k.htm
+UPXI-2025-11-PIPE,fee_terms,5.0% of the cash raised,text,a cash fee equal to 5.0% of the gross cash proceeds,https://www.sec.gov/Archives/edgar/data/1775194/000147793225008713/upxi_8k.htm
+UPXI-2026-02-RD,price,1.17,USD per share,at a combined offering price of $1.17 per share of Common Stock and accompanying Warrant,https://www.sec.gov/Archives/edgar/data/1775194/000147793226000712/upxi_8k.htm
+UPXI-2026-02-RD,market_price,1.09,USD per share,"On February 6, 2026, the last reported sales price of our Common Stock on The Nasdaq Capital Market was $1.09 per share",https://www.sec.gov/Archives/edgar/data/1775194/000147793226000694/upxi_424b5.htm
+UPXI-2026-02-RD,units,6337000,shares,"6,337,000 shares",https://www.sec.gov/Archives/edgar/data/1775194/000147793226000712/upxi_8k.htm
+UPXI-2026-02-RD,gross_usd,7400000,USD,gross proceeds of approximately $7.4 million,https://www.sec.gov/Archives/edgar/data/1775194/000147793226000712/upxi_8k.htm
+UPXI-2026-02-RD,warrant_units,6337000,shares,"to purchase up to 6,337,000 shares of Common Stock",https://www.sec.gov/Archives/edgar/data/1775194/000147793226000712/upxi_8k.htm
+UPXI-2026-02-RD,warrant_strike,1.5,USD per share,Each Warrant has an exercise price of $1.50 per Warrant Share,https://www.sec.gov/Archives/edgar/data/1775194/000147793226000712/upxi_8k.htm
+UPXI-2026-02-RD,agent,A.G.P./Alliance Global Partners,name,which acted as the exclusive placement agent,https://www.sec.gov/Archives/edgar/data/1775194/000147793226000712/upxi_8k.htm
+UPXI-2026-02-RD,agent_fee_pct,5.0,% of gross proceeds,a cash fee equal to 5.0% of the gross proceeds,https://www.sec.gov/Archives/edgar/data/1775194/000147793226000712/upxi_8k.htm
+ASST-2025-05-PIPE,price,1.35,USD per share,at a price of $1.35 per share,https://www.sec.gov/Archives/edgar/data/1920406/000121390025047570/ea0243449-8k425_asset.htm
+ASST-2025-05-PIPE,units,346043350,shares,"an aggregate of 346,043,350 shares",https://www.sec.gov/Archives/edgar/data/1920406/000121390025047570/ea0243449-8k425_asset.htm
+ASST-2025-05-PIPE,gross_usd,750300000,USD,aggregate gross proceeds from the Private Placement of approximately $750.3 million,https://www.sec.gov/Archives/edgar/data/1920406/000121390025047570/ea0243449-8k425_asset.htm
+ASST-2025-05-PIPE,warrant_units,555814812,shares,"555,814,812 warrants to purchase shares of Class A Common Stock",https://www.sec.gov/Archives/edgar/data/1920406/000121390025047570/ea0243449-8k425_asset.htm
+ASST-2025-05-PIPE,warrant_strike,1.35,USD per share,Each Traditional Warrant to be issued in the Private Placement will have an exercise price of $1.35 per share,https://www.sec.gov/Archives/edgar/data/1920406/000121390025047570/ea0243449-8k425_asset.htm
+ASST-2025-05-PIPE,agent,Cantor,name,Cantor Fitzgerald & Co. acted as lead placement agent for the Private Placement,https://www.sec.gov/Archives/edgar/data/1920406/000121390025047570/ea0243449-8k425_asset.htm
+ASST-2025-05-PIPE,resale_price,1.81,USD per share,"On October 9, 2025, the last reported sale price of our Class A Common Stock on the NASDAQ Global Market was $1.81 per share",https://www.sec.gov/Archives/edgar/data/1920406/000114036125037938/ny20056805x1_424b7.htm
+ASST-2025-11-PREF,price,80.0,USD per share,at a public offering price of $80 per share,https://www.sec.gov/Archives/edgar/data/1920406/000114036125041295/ny20056805x8_8k.htm
+ASST-2025-11-PREF,units,2000000,shares,"of 2,000,000 shares",https://www.sec.gov/Archives/edgar/data/1920406/000114036125041295/ny20056805x8_8k.htm
+ASST-2025-11-PREF,coupon_pct,12.0,% a year,The initial monthly regular dividend rate per annum is 12.00%,https://www.sec.gov/Archives/edgar/data/1920406/000114036125041295/ny20056805x8_8k.htm
+ASST-2025-11-PREF,net_usd,149300000,USD,The net proceeds from the Offering were approximately $149.3 million,https://www.sec.gov/Archives/edgar/data/1920406/000114036125041295/ny20056805x8_8k.htm
+ASST-2025-11-PREF,agent,Barclays and Cantor,name,"with Barclays Capital Inc. and Cantor Fitzgerald & Co., as the joint book-running managers",https://www.sec.gov/Archives/edgar/data/1920406/000114036125041295/ny20056805x8_8k.htm
+NAKA-2025-05-PIPE,price,1.12,USD per share,at a purchase price of $1.12 per share,https://www.sec.gov/Archives/edgar/data/1946573/000121390025041722/ea0241620-8k_kindly.htm
+NAKA-2025-05-PIPE,gross_usd,510000000,USD,in an aggregate amount of $510 million,https://www.sec.gov/Archives/edgar/data/1946573/000121390025041722/ea0241620-8k_kindly.htm
+NAKA-2025-05-PIPE,resale_price,3.95,USD per share,"On September 11, 2025, the last reported sale price of our Common Stock on Nasdaq was $3.95 per share",https://www.sec.gov/Archives/edgar/data/1946573/000121390025087372/ea0257133-s3asr_kindly.htm
+NAKA-2025-06-PIPE,price,5.0,USD per share,at a purchase price of $5.00 per share,https://www.sec.gov/Archives/edgar/data/1946573/000164117225015752/form8-k.htm
+NAKA-2025-06-PIPE,units,10300000,shares,"up to 10,300,000 shares",https://www.sec.gov/Archives/edgar/data/1946573/000164117225015752/form8-k.htm
+NAKA-2025-06-PIPE,gross_usd,51500000,USD,in an aggregate amount of approximately $51.5 million,https://www.sec.gov/Archives/edgar/data/1946573/000164117225015752/form8-k.htm
+NAKA-2025-05-NOTE,gross_usd,200000000,USD,in aggregate principal amount of $200.0 million,https://www.sec.gov/Archives/edgar/data/1946573/000121390025041722/ea0241620-8k_kindly.htm
+NAKA-2025-05-NOTE,issue_pct,96,% of principal,equal to 96% of the Principal Amount,https://www.sec.gov/Archives/edgar/data/1946573/000121390025041722/ea0241620-8k_kindly.htm
+NAKA-2025-05-NOTE,conversion_price,2.8,USD per share,at an initial conversion price of $2.80,https://www.sec.gov/Archives/edgar/data/1946573/000121390025041722/ea0241620-8k_kindly.htm
+XXI-2025-04-NOTES,gross_usd,486500000,USD,the Convertible Notes is $486.5 million,https://www.sec.gov/Archives/edgar/data/2070457/000121390026040725/ea0285344-424b3_twenty.htm
+XXI-2025-04-NOTES,coupon_pct,1.0,% a year,accrue interest at a rate of 1.00% per annum,https://www.sec.gov/Archives/edgar/data/2070457/000121390026040725/ea0285344-424b3_twenty.htm
+XXI-2025-04-PIPE,price,10.0,USD per share,"purchased, the April Equity PIPE Shares for an aggregate purchase price of $200 million ($10.00 per share)",https://www.sec.gov/Archives/edgar/data/2070457/000121390026040725/ea0285344-424b3_twenty.htm
+XXI-2025-04-PIPE,gross_usd,200000000,USD,aggregate purchase price of $200 million,https://www.sec.gov/Archives/edgar/data/2070457/000121390026040725/ea0285344-424b3_twenty.htm
+XXI-2025-06-PIPE,price,21.0,USD per share,"purchased, the June Equity PIPE Shares for an aggregate purchase price of $165 million ($21.00 per share)",https://www.sec.gov/Archives/edgar/data/2070457/000121390026040725/ea0285344-424b3_twenty.htm
+XXI-2025-06-PIPE,gross_usd,165000000,USD,aggregate purchase price of $165 million,https://www.sec.gov/Archives/edgar/data/2070457/000121390026040725/ea0285344-424b3_twenty.htm

@@ -354,3 +354,4 @@ footer { border-top: 2px solid var(--fg); padding: 26px 0 44px; font-size: var(-
 @media (max-width: 400px) { .site-bar-inner:has(.bar-link) { gap: 8px; } .site-bar-inner:has(.bar-link) .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print { .site-bar, .picker, .tab-bar, .toast, .result-actions { display: none; } }
+@media (min-width: 761px) and (max-width: 880px) { .site-bar-inner:has(.bar-link) { gap: 12px; } .site-bar-inner:has(.bar-link) .top-nav { gap: 0; } .site-bar-inner:has(.bar-link) .top-nav a { padding: 10px 8px; } }

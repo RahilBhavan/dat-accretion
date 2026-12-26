@@ -1,0 +1,33 @@
+deal,firm,date,kind,title,filing_url
+SBET-2025-05-PIPE,SBET,2025-05-26,PIPE,May 2025 PIPE,https://www.sec.gov/Archives/edgar/data/1981535/000164117225013081/form8-k.htm
+SBET-2025-05-ATM,SBET,2025-05-30,At-the-market,At-the-market program,https://www.sec.gov/Archives/edgar/data/1981535/000164117225020054/form8-k.htm
+SBET-2025-08-06-RD,SBET,2025-08-06,Registered direct,"August 6, 2025 registered direct",https://www.sec.gov/Archives/edgar/data/1981535/000164117225022680/form8-k.htm
+SBET-2025-08-10-RD,SBET,2025-08-10,Registered direct,"August 10, 2025 registered direct",https://www.sec.gov/Archives/edgar/data/1981535/000164117225023115/form8-k.htm
+SBET-2025-10-RD,SBET,2025-10-15,Registered direct,October 2025 registered direct,https://www.sec.gov/Archives/edgar/data/1981535/000149315225018379/form8-k.htm
+SBET-2026-06-RD,SBET,2026-06-22,Registered direct,June 2026 registered direct,https://www.sec.gov/Archives/edgar/data/1981535/000149315226029804/form8-k.htm
+BMNR-2025-06-PIPE,BMNR,2025-06-30,PIPE,June 2025 PIPE,https://www.sec.gov/Archives/edgar/data/1829311/000168316825004929/bitmine_8k.htm
+BMNR-2025-07-ATM,BMNR,2025-07-09,At-the-market,"At-the-market program (year to August 31, 2026)",https://www.sec.gov/Archives/edgar/data/1829311/000162828026072846/bmnr-20260831.htm
+BMNR-2025-09-RD,BMNR,2025-09-22,Registered direct,September 2025 registered direct,https://www.sec.gov/Archives/edgar/data/1829311/000149315225014391/form424b5.htm
+BMNR-2026-06-PREF,BMNR,2026-06-04,Preferred stock,BMNP 9.50% preferred,https://www.sec.gov/Archives/edgar/data/1829311/000149315226027502/form8-k.htm
+MSTR-2025-07-STRC,MSTR,2025-07-25,Preferred stock,STRC preferred offering,https://www.sec.gov/Archives/edgar/data/1050446/000119312525165531/d852456d424b5.htm
+MSTR-2025-11-ATM,MSTR,2025-11-04,At-the-market,Common and preferred at-the-market programs,https://www.sec.gov/Archives/edgar/data/1050446/000119312525263653/d87896d424b2.htm
+FWDI-2025-09-PIPE,FWDI,2025-09-06,PIPE,September 2025 PIPE,https://www.sec.gov/Archives/edgar/data/38264/000168316825006734/forward_8k.htm
+FWDI-2026-09-RD,FWDI,2026-09-22,Registered direct,September 2026 registered direct,https://www.sec.gov/Archives/edgar/data/38264/000168316826007389/forward_8k.htm
+HSDT-2025-09-PIPE,HSDT,2025-09-15,PIPE,September 2025 PIPE,https://www.sec.gov/Archives/edgar/data/1610853/000110465925089774/tm2526070d1_8k.htm
+HSDT-2026-09-RD,HSDT,2026-09-30,Registered direct,September 2026 registered direct,https://www.sec.gov/Archives/edgar/data/1610853/000161085326000010/solana-rdoprosuppseptember.htm
+DFDV-2025-04-NOTES-PIPE,DFDV,2025-04-04,Convertible notes,April 2025 convertible notes,https://www.sec.gov/Archives/edgar/data/1805526/000121390025029172/ea0237322-8k_janover.htm
+DFDV-2025-07-NOTES,DFDV,2025-07-01,Convertible notes,July 2025 convertible notes,https://www.sec.gov/Archives/edgar/data/1805526/000121390025061793/ea0248227-8k_defi.htm
+DFDV-2025-08-PIPE,DFDV,2025-08-24,PIPE,August 2025 PIPE,https://www.sec.gov/Archives/edgar/data/1805526/000095017025111256/dfdv-20250824.htm
+UPXI-2025-04-PIPE,UPXI,2025-04-20,PIPE,April 2025 PIPE,https://www.sec.gov/Archives/edgar/data/1775194/000147793225002944/upxi_8k.htm
+UPXI-2025-07-PIPE,UPXI,2025-07-11,PIPE,July 2025 PIPE,https://www.sec.gov/Archives/edgar/data/1775194/000147793225005090/upxi_8k.htm
+UPXI-2025-07-NOTES,UPXI,2025-07-16,Convertible notes,"July 2025 secured convertible notes, paid in SOL",https://www.sec.gov/Archives/edgar/data/1775194/000147793225005150/upxi_8k.htm
+UPXI-2025-11-PIPE,UPXI,2025-11-26,PIPE,November 2025 PIPE,https://www.sec.gov/Archives/edgar/data/1775194/000147793225008713/upxi_8k.htm
+UPXI-2026-02-RD,UPXI,2026-02-06,Registered direct,February 2026 registered direct,https://www.sec.gov/Archives/edgar/data/1775194/000147793226000712/upxi_8k.htm
+ASST-2025-05-PIPE,ASST,2025-05-26,PIPE,May 2025 PIPE,https://www.sec.gov/Archives/edgar/data/1920406/000121390025047570/ea0243449-8k425_asset.htm
+ASST-2025-11-PREF,ASST,2025-11-05,Preferred stock,SATA preferred offering,https://www.sec.gov/Archives/edgar/data/1920406/000114036125041295/ny20056805x8_8k.htm
+NAKA-2025-05-PIPE,NAKA,2025-05-12,PIPE,May 2025 PIPE,https://www.sec.gov/Archives/edgar/data/1946573/000121390025041722/ea0241620-8k_kindly.htm
+NAKA-2025-06-PIPE,NAKA,2025-06-19,PIPE,June 2025 PIPE,https://www.sec.gov/Archives/edgar/data/1946573/000164117225015752/form8-k.htm
+NAKA-2025-05-NOTE,NAKA,2025-05-12,Convertible notes,Secured convertible debenture to Yorkville,https://www.sec.gov/Archives/edgar/data/1946573/000121390025041722/ea0241620-8k_kindly.htm
+XXI-2025-04-NOTES,XXI,2025-04-22,Convertible notes,1.00% secured convertible notes due 2030,https://www.sec.gov/Archives/edgar/data/2070457/000121390026040725/ea0285344-424b3_twenty.htm
+XXI-2025-04-PIPE,XXI,2025-04-22,PIPE,April 2025 equity PIPE,https://www.sec.gov/Archives/edgar/data/2070457/000121390026040725/ea0285344-424b3_twenty.htm
+XXI-2025-06-PIPE,XXI,2025-06-19,PIPE,June 2025 equity PIPE,https://www.sec.gov/Archives/edgar/data/2070457/000121390026040725/ea0285344-424b3_twenty.htm

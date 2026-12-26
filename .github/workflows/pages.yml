@@ -32,11 +32,13 @@ jobs:
           python -c 'import json; assert json.load(open("/tmp/check.json"))["status"] == "pass"'
           mv /tmp/check.json data/check.json
       - run: python -m dat.build_site
+      - run: python -m dat.capital
       - name: stage site (site/ at the root with its fonts, the CSVs under data/)
         run: |
           mkdir -p _site/data
           cp -r site/. _site/
           cp data/*.csv _site/data/
+          cp -r data/capital _site/data/capital
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
   deploy:
