@@ -15,6 +15,7 @@ The current figures are not typed here, so they cannot go stale. Each refresh re
 - **Break-even.** [`docs/memo.md`](docs/memo.md) opens with each firm's net mNAV, the preferred stock's break-even price and its last close for the latest filed week. It also counts the weeks each preferred closed below its break-even.
 - **Actions.** [`data/actions.csv`](data/actions.csv) has one row per share sale, buyback, preferred trade, coin purchase or sale, and carry item, each with its sec.gov `filing_url`.
 - **Coverage.** Strategy and BitMine are measured on the dates in their weekly filings. SharpLink is measured only on the dates its filings state ETH holdings, and nothing is carried forward between them. [`data/behind.csv`](data/behind.csv) lists any firm held at an earlier week because a later filing is not yet included.
+- **Playbook.** [`playbook.html`](https://rahilbhavan.github.io/dat-accretion/playbook.html) tries hypothetical trades, weekly rules, coin price falls and deal terms on the filed balances.
 - **Checks.** The offline pytest suite runs on every PR and push to `main` (the `ci` badge above). The live done check, `check.py`, compares the rebuild with Strategy's API, tests the weekly residuals and fetches every filing URL. The page shows its latest result.
 
 ## How it works
@@ -23,7 +24,7 @@ The current figures are not typed here, so they cannot go stale. Each refresh re
 2. `dat/parse_mstr.py`, `dat/parse_bmnr.py` and `dat/parse_sbet.py` read 8-K tables by row label (an unknown label raises) and write `data/actions.csv` and `data/stated.csv`. `dat/edgar.py` fetches filings and caches them in `data/raw/`.
 3. `dat/prices.py` writes Yahoo and CoinGecko daily closes to `data/prices.csv`. `dat/balances.py` rolls 10-Q anchors forward into `data/balances.csv` and `data/weekly.csv`.
 4. `dat/engine.py` splits each week's change in net coins per share into price, in-the-money flips, each action, carry and a residual (`data/attribution.csv`). The break-even price is the liquidation preference × net mNAV.
-5. `dat/memo.py` writes the memo and map. `dat/supply_share.py` writes BitMine's share of ETH supply to `data/bmnr_supply_share.csv` and `docs/bmnr-supply-share.md`. `dat/filings.py` writes restyled copies of the cited filings. `dat/build_site.py` writes the page data for `site/`.
+5. `dat/memo.py` writes the memo and map. `dat/supply_share.py` writes BitMine's share of ETH supply to `data/bmnr_supply_share.csv` and `docs/bmnr-supply-share.md`. `dat/filings.py` writes restyled copies of the cited filings. `dat/build_site.py` writes the page data for `site/`, and `dat/playbook.py` the filed inputs for the Playbook page.
 
 `dat/refresh.py` runs steps 2 to 5 in order. `check.py` runs the live checks.
 
@@ -42,7 +43,8 @@ Rebuild the memo and the page data from the committed CSVs (offline):
 
 ```bash
 .venv/bin/python -m dat.memo         # docs/memo.md, docs/memo.html, docs/map.svg
-.venv/bin/python -m dat.build_site   # site/data.json
+.venv/bin/python -m dat.build_site   # site/data.json and site/playbook.json
+node site-src/playbook/model.test.mjs # the Playbook's arithmetic against the filed weeks
 node site-src/balance/build.mjs      # site/balance.js
 ```
 
@@ -70,7 +72,7 @@ GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `mai
 - `data/`: the committed CSVs (actions, stated, balances, weekly, prices, attribution, staking).
 - `docs/`: memo, methodology, decisions, build notes and a course.
 - `site/`: the static page, self-hosted fonts and restyled filing copies.
-- `site-src/`: Node source for the balance figure, and the share card's HTML.
+- `site-src/`: Node source for the balance figure, the Playbook's model test, and the share card's HTML.
 - `tests/`: pytest suite, offline.
 - `check.py`: the live done check.
 - `.claude/rules/`: the method, data and framing rules the code follows.

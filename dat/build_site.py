@@ -10,6 +10,7 @@ from dat.balances import (read, read_behind, bmnr_s_bias, bmnr_flows, BMNR_10Q, 
 from dat.engine import states, state_net, CHECK_FROM
 from dat.parse_bmnr import excluded_holdings
 from dat.filings import page_name
+from dat import playbook
 
 CATEGORIES = ['issue_common', 'buyback_common', 'issue_pref', 'retire_pref', 'coins', 'carry', 'residual']
 GROUP = {'est_issuance': 'issue_common', 'buy_coin': 'coins', 'sell_coin': 'coins'}  # attribution action -> bar
@@ -421,6 +422,7 @@ def main(data_dir='data', out='site/data.json'):
     with open(out, 'w') as f:
         json.dump(d, f, indent=1, sort_keys=True)
         f.write('\n')
+    playbook.main(data_dir, os.path.join(os.path.dirname(out), 'playbook.json'))
     for h in d['headline']:
         print(h['sentence'])
         print(h['close_sentence'])

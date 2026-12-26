@@ -253,3 +253,13 @@ failure states; widths 320 to 1440 px. Not tested: human readers, a physical pho
 | B15 | A BitMine offering-closing sentence takes the last such date on or before the filing date, so a January release about a December closing is dated to December. An offering that a later release restates but no week booked raises. | The year came from the release's own date, which would put a December closing eleven months in the future. | Fixing it in January. |
 | Q6 | The preferred anchors stay at the Q2 10-Q (Q2 confirmed), and each Strategy `source` label says so: D and S from the Q3 10-Q, F from the Q2 10-Q, rolled. | The old label named one filing for all three. | Re-anchoring STRC (see Q2). |
 | L12 | SharpLink's snapshot-age rule still fails past 6 weeks, unlike BitMine's (B12), and now has a test at 43 days. | The age is measured from SharpLink's own last filed date, so the calendar cannot trip it. | The B12 rule for both. |
+
+## Playbook, 2026-12-26
+
+| # | decision | why | alternative |
+|---|---|---|---|
+| M53 | Hypotheticals get their own page, `site/playbook.html`: one trade, a weekly rule replayed, a coin price fall, deal terms, and what each firm discloses. The filed page links to it and is otherwise unchanged. | Readers asked what a firm could do differently. Mixing that with filed figures would blur which numbers are facts. | A section on the filed page; loosening the "facts, never verdicts" rule. |
+| M54 | Deal terms give figures, with no letter grade or score. | A grade is a verdict. | The "deal grader" first proposed. |
+| M55 | The replay states that a buyback below m = 1 adds on the day by arithmetic, and reports results that go down as plainly as up. | The rule and the measure share one formula, so a gain is not evidence that the rule works. | Presenting the replay as a backtest. |
+| M56 | The arithmetic runs in the browser from the engine's states, and a node test in CI holds it to the engine's n and m. | Any amount can be tried without a server, and the two implementations cannot drift. | Precomputed scenarios. |
+| M57 | Disclosure answers are written by hand from the linked filings, with the date they were read. | They describe what a filing leaves out, which the parsers do not record. | Deriving them from the CSVs. |
