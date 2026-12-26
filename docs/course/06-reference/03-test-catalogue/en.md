@@ -33,6 +33,7 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_bmnr_flows_unexplained` | wrong unexplained ΔR for BitMine, the input to its share estimate |
 | `test_bmnr_segments_scale_to_anchor_then_accumulate` | BitMine S not landing on the 7/09 anchor exactly, or negative cash adding shares (decision B3) |
 | `test_bmnr_buyback_in_anchor_week_raises` | a buyback in the anchor week being rolled without a split |
+| `test_bmnr_gap_with_nothing_to_scale_is_spread_evenly` | a division by zero, or negative scaling, when a segment has no estimate or the filed count is below the roll (decision B16) |
 | `test_bmnr_follow_on_bmnp_sale_raises` | a second BMNP `issue_pref` row building on, when q = close/100 no longer holds after a follow-on sale (decision B10) |
 | `test_quarter_end_row_rolls_r_by_filed_flows` | the 9/30 holdings-only row taking R from anywhere but the 9/27 R plus the filed flows dated after it, or 6/30 not being carried (decision S18) |
 | `test_bmnr_segments_scale_each_to_the_next_filed_count` | a segment between two filed counts not landing on the later one (decision Q3) |
@@ -75,6 +76,7 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_residuals_offline_all_pass` | a committed in-scope Strategy week failing the residual test |
 | `test_crash_still_writes_fail_record` | a crash leaving no `check.json` |
 | `test_a_retired_source_and_report_only_residuals_are_not_counted_as_passes` | checks that compared nothing being counted as passes (decision O16) |
+| `test_bitmine_weekly_eth_matches_the_filed_period_end_counts` | BitMine's weekly ETH drifting over 0.1% from the units its 10-Q and 10-K state (decision B17) |
 
 ## test_edgar.py
 
@@ -103,6 +105,7 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | test | guards against |
 |---|---|
 | `test_main_writes_memo_with_computed_counts` | a memo title whose counts are not computed from `weekly.csv` (decision M4) |
+| `test_memo_states_both_sides_of_bmnp` | the memo reading as if BitMine only sells BMNP, when its filings also show buybacks (decision M54) |
 | `test_stale_bias_fails` | a new BitMine week passing without a recomputed bias (decision M5) |
 | `test_each_week_uses_its_own_bias` | a week judged by the latest bias instead of its own |
 | `test_bias_that_flips_weeks_is_stated` | a bias that moves BitMine weeks across the line going unstated: the footnote must name every week where m × (1 − bias) is at or below q |
@@ -210,6 +213,7 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 |---|---|
 | `test_steps_order` | pipeline steps running out of order |
 | `test_reanchor_watches_sharplink_after_its_q3_anchor` | SharpLink's next 10-Q not raising the reanchor alert (decision O4) |
+| `test_reanchor_watches_bitmine_after_its_latest_anchored_period` | BitMine staying held after a re-anchor because the watched period did not move (decision B16) |
 | `test_reanchor_filter_keeps_only_periods_after_the_anchor` | the anchor's own 10-Q triggering the alert |
 | `test_bmnr_s_bias_pin` | the BitMine S bias moving off 0.12% at 2026-09-20, or not resetting at a filed count (decisions B5, Q3) |
 | `test_bmnr_s_bias_zero_before_first_estimate` | a bias before the first estimated week |

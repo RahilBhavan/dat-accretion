@@ -65,6 +65,8 @@ claimed. Below is a reusable protocol for a future human test.
 
 ### Run with 3 to 5 people
 
+For the page as redesigned on 2026-12-25, use [`reader-test-kit.md`](reader-test-kit.md) instead.
+
 Include an analyst, a journalist or researcher, and a numerate reader without a finance background.
 Use the deployed page at https://rahilbhavan.github.io/dat-accretion/ and record the commit, data date,
 viewport and test date. Each participant works alone; do not explain the metric before the test.

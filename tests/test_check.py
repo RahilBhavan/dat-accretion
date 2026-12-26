@@ -65,3 +65,9 @@ def test_a_retired_source_and_report_only_residuals_are_not_counted_as_passes(tm
     assert capsys.readouterr().out.strip().endswith('PASS: 2/2 checks pass, 1 not compared')
     assert check.main(str(tmp_path), [ok, lambda d: [retired, failed]]) == 1
     assert capsys.readouterr().out.strip().endswith('FAIL: 2/3 checks pass, 1 not compared')
+
+
+def test_bitmine_weekly_eth_matches_the_filed_period_end_counts():
+    assert all(r['ok'] for r in check.bmnr_filed_eth('data'))
+    off, = check.bmnr_filed_eth('data', [('2026-08-31', 5_890_000, '2026-08-30', '10-K')])  # 0.19% apart
+    assert not off['ok'] and not check.skipped(off)

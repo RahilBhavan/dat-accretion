@@ -166,8 +166,13 @@ BMNR_10K = 'https://www.sec.gov/Archives/edgar/data/1829311/000162828026072846/b
 # Later filed common counts, each (date, shares, week holding it, what). The 8/31 balance sheet sits one day after the 8/30
 # holdings week (the 9/07 week would add a week of issuance); no buyback in either week.
 BMNR_LATER = [('2026-08-31', 613_267_022, '2026-08-30', '10-K balance sheet'), ('2026-11-04', 626_451_021, '2026-11-08', '10-K cover')]
+BMNR_PERIOD = '2026-08-31'  # period of the latest 10-Q/10-K the BitMine anchors come from (dat.refresh checks for newer ones)
 BMNR_RSU = 1_097_346  # unvested time-based RSUs at 5/31 (10-Q); no strike, always in S
-BMNR_RSU_10K = ('2026-08-31', 1_076_449)  # same at 8/31 (10-K); used for weeks after 8/31 (options, warrants unchanged)
+# Later filed RSU counts, oldest first: (date, count), each used for weeks after its date. 8/31: 10-K (options, warrants unchanged).
+BMNR_RSU_LATER = [('2026-08-31', 1_076_449)]
+# ETH units BitMine's periodic filings state: (date, units, week whose release it is compared with, filing). The 10-K's date is
+# one day after that week's end. check.py compares them with the weekly releases (decision B16).
+BMNR_FILED_ETH = [('2026-05-31', 5_416_945, '2026-05-31', '10-Q'), ('2026-08-31', 5_901_837, '2026-08-30', '10-K')]
 # (shares, strike) from the 10-Q; in S only while the BMNR close is above the strike.
 BMNR_DILUTIVE = [(359_124, 21.10),  # options: weighted-average exercise price (per-grant strikes not disclosed)
                  (2_820_774, 5.40),  # strategic advisor warrants
@@ -178,7 +183,7 @@ BMNR_DILUTIVE = [(359_124, 21.10),  # options: weighted-average exercise price (
 
 
 def bmnr_rsu(week):
-    return BMNR_RSU_10K[1] if week > BMNR_RSU_10K[0] else BMNR_RSU
+    return next((n for d, n in reversed(BMNR_RSU_LATER) if week > d), BMNR_RSU)
 
 
 def bmnr_flows(stated, actions):
@@ -202,7 +207,8 @@ def bmnr_segments(weeks, flows, closes, actions):
     """-> ({week: (basic shares, estimated shares added that week, label)}, [(anchor week, scale)], first segment's weeks).
     Estimate = max(unexplained dR, 0) / BMNR close. Weeks up to a filed count (A1 7/09 cover, then the FY-end 10-K's 8/31
     balance sheet and 11/04 cover, BMNR_LATER): estimates scaled so the previous anchor + issuance - buybacks = that
-    count there. Weeks after the last anchor: that count + unscaled estimates - buybacks."""
+    count there. If no week in a segment has an estimate, or the count is below the roll, the gap is spread evenly over its
+    weeks (scale None): there is nothing to scale. Weeks after the last anchor: that count + unscaled estimates - buybacks."""
     bb = {}
     for a in actions:
         if a['action'] == 'buyback_common':
@@ -220,19 +226,21 @@ def bmnr_segments(weeks, flows, closes, actions):
             out[w] = (float(BMNR_A0[1]), 0.0, 'S anchored 10-Q 5/31 balance sheet')
     for wk, n, what, d in anchors:
         seg = [w for w in weeks if prev < w <= wk]
-        scale = (n - level + sum(bb.get(w, 0) for w in seg)) / sum(est[w] for w in seg)
+        gap, total = n - level + sum(bb.get(w, 0) for w in seg), sum(est[w] for w in seg)
+        scale = gap / total if total and gap >= 0 else None
         scales.append((wk, scale))
         first = first or seg
         for w in seg:
-            add = est[w] * scale
+            add = gap / len(seg) if scale is None else est[w] * scale
             level += add - bb.get(w, 0)
             if w == wk:
                 level = float(n)
                 out[w] = (level, add, f'S anchored {what} (week holding it)' if w >= d else
                           f'S anchored {what} (one day after the {md(w)} week end)')
             else:
-                out[w] = (level, add, f'S estimated: {md(prev)} anchor + unexplained dR / BMNR close x {scale:.4f} '
-                                      f'(scaled to the {md(d)} count)')
+                how = ('an even weekly share of the gap' if scale is None else
+                       f'unexplained dR / BMNR close x {scale:.4f}')
+                out[w] = (level, add, f'S estimated: {md(prev)} anchor + {how} (scaled to the {md(d)} count)')
         prev = wk
     for w in (x for x in weeks if x > prev):
         d = anchors[-1][3]
@@ -320,7 +328,8 @@ def build_bmnr(stated, actions, prices):
         lines.append(f"{w} {'anchored' if 'anchored' in label else 'estimated'} basic={b:,.0f} est_added={add:,.0f} "
                      f"({un}) S={x['S']:,.0f} m={x['mnav']:.4f} q={q if q == '' else f'{q:.4f}'}")
     lines.append(f'BMNR: issuance estimates {between[0][5:]}..{between[-1][5:]} scaled x{scales[0][1]:.4f} to land on the 7/09 10-Q cover count')
-    lines += [f'BMNR: issuance estimates to {wk[5:]} scaled x{k:.4f} to land on the filed count' for wk, k in scales[1:]]
+    lines += [f'BMNR: issuance estimates to {wk[5:]} ' + ('spread evenly' if k is None else f'scaled x{k:.4f}')
+              + ' to land on the filed count' for wk, k in scales[1:]]
     return bal, weekly, lines
 
 

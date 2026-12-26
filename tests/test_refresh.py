@@ -19,6 +19,12 @@ def test_reanchor_watches_sharplink_after_its_q3_anchor():
     assert ('SBET', 1981535, '2026-09-30') in refresh.ANCHORS
 
 
+def test_reanchor_watches_bitmine_after_its_latest_anchored_period():
+    from dat.balances import BMNR_LATER, BMNR_PERIOD
+    assert ('BMNR', 1829311, BMNR_PERIOD) in refresh.ANCHORS
+    assert BMNR_PERIOD == max(d for d, _, _, what in BMNR_LATER if 'balance sheet' in what)  # else the hold never ends
+
+
 def test_reanchor_filter_keeps_only_periods_after_the_anchor():
     fs = [{'form': '10-Q', 'period': '2026-06-30', 'url': 'q2'}, {'form': '10-Q', 'period': '2026-09-30', 'url': 'q3'}]
     assert refresh.newer(fs, '2026-06-30') == [fs[1]]

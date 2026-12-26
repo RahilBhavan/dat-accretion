@@ -159,6 +159,21 @@ def test_bmnr_rsu_switches_to_the_10k_count_after_8_31():
     assert bmnr_rsu('2026-08-30') == BMNR_RSU == 1_097_346 and bmnr_rsu('2026-09-07') == 1_076_449
 
 
+@pytest.mark.parametrize('unexplained, count', [(-5, 626_500_000), (300, 626_300_000)])
+def test_bmnr_gap_with_nothing_to_scale_is_spread_evenly(monkeypatch, unexplained, count):
+    """December 2026 shape: every week's unexplained dR is negative, so all estimates are 0; or the count is below the roll."""
+    from dat import balances
+    later = [('2026-11-04', 626_451_021, '2026-11-08', '10-K cover'), ('2027-01-08', count, '2027-01-10', '10-Q cover')]
+    monkeypatch.setattr(balances, 'BMNR_LATER', later)
+    weeks = ['2026-05-31', '2026-07-12', '2026-11-08', '2027-01-03', '2027-01-10']
+    flows = {w: (0, 0, 100) for w in weeks[1:3]} | {w: (0, 0, unexplained) for w in weeks[3:]}
+    out, scales, _ = balances.bmnr_segments(weeks, flows, dict.fromkeys(weeks, 10.0), [])
+    gap = count - 626_451_021
+    assert scales[-1] == ('2027-01-10', None)
+    assert out['2027-01-03'][:2] == (626_451_021 + gap / 2, gap / 2) and 'even weekly share' in out['2027-01-03'][2]
+    assert out['2027-01-10'][0] == count
+
+
 def test_bmnr_buyback_in_anchor_week_raises():
     weeks = ['2026-05-31', '2026-07-12']
     with pytest.raises(ValueError, match='holds the 2026-07-09 anchor'):

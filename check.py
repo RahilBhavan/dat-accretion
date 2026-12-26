@@ -6,6 +6,9 @@
      while dat.refresh holds Strategy back (data/behind.csv): the API has moved past the rows on purpose.
 3.   BitMine rolled ETH vs strategicethreserve.xyz at its snapshot week (dat.parse_bmnr.check); SharpLink stated
      ETH vs the same site at its snapshot date, staleness measured against SharpLink's last filed date (dat.parse_sbet.check).
+3c.  BitMine's weekly ETH vs the units its 10-Q and 10-K state at period end (dat.balances.BMNR_FILED_ETH), within 0.1%. The
+     same company states both, but the 10-K's balance sheet is audited and the 10-Q is a separate filing. It says nothing
+     about weeks after the latest of them.
 4.   Residual test for every in-scope week (dat.engine.residual_test; MSTR from 2026-08-02). SharpLink residuals
      are reported per filed date, not tested (method.md).
 5.   Every unique actions.csv filing_url fetches from EDGAR (dat.edgar client: UA, 0.2s throttle; not cached).
@@ -13,7 +16,7 @@ Network failures are failures. Writes <data_dir>/check.json {status, run_at, che
 """
 import contextlib, datetime as dt, io, json, os, signal, sys
 from decimal import Decimal
-from dat.balances import load, read, read_behind
+from dat.balances import load, read, read_behind, BMNR_FILED_ETH
 
 TOL = 0.005
 
@@ -100,6 +103,16 @@ def bmnr_eth(data_dir):
     return [eth_result('BitMine ETH vs strategicethreserve.xyz', buf.getvalue(), code)]
 
 
+def bmnr_filed_eth(data_dir, filed=BMNR_FILED_ETH):
+    """#3c the weekly release's ETH vs the units the 10-Q or 10-K states at period end."""
+    coins, out = {r['week_end']: int(r['coins']) for r in load(data_dir, 'BMNR')[2]}, []
+    for date, units, week, form in filed:
+        d = coins[week] / units - 1
+        out.append(result(f'BitMine ETH vs {form} {date}', f'release for week {week} {coins[week]:,} vs {form} {units:,}: '
+                                                            f'{d:+.4%} (tolerance 0.1%)', abs(d) <= 0.001))
+    return out
+
+
 def sbet_eth(data_dir):
     """#3b stated SharpLink ETH vs strategicethreserve.xyz at its snapshotDate (dat.parse_sbet.check)."""
     from dat.parse_sbet import check
@@ -163,7 +176,7 @@ def filing_urls(data_dir):
                                                    + (f'; failed: {", ".join(bad)}' if bad else ''), urls and not bad)]
 
 
-CHECKS = [kpi, bmnr_eth, sbet_eth, residuals, sbet_residuals, filing_urls]
+CHECKS = [kpi, bmnr_eth, bmnr_filed_eth, sbet_eth, residuals, sbet_residuals, filing_urls]
 
 
 def run(data_dir='data', checks=CHECKS):
