@@ -118,3 +118,9 @@ Every number traces to a filing through `filing_url`. The CSVs in `data/` are co
 [MIT](LICENSE) for this project's code and analysis. Third-party filings and price data belong to their owners. `site-src/anatomy-kit/` carries its own MIT license.
 
 Part of [Rahil Bhavan's projects](https://github.com/RahilBhavan).
+
+## Between filings
+
+The daily Pages build runs `DAT_DAILY_CLOSES=1 python -m dat.build_site` after the existing check passes. For Strategy and BitMine it matches the common, preferred and coin closes by date, then runs the last balance through the engine at those prices. Exchange and UTC closes have different cutoffs. Dilution follows the common close. Holdings and financing stay fixed. A held firm gets no new comparison. SharpLink has no preferred. The dated inputs are in `daily` in the deployed page’s data.json. If a feed fails, the build warns and uses committed closes for that firm. The filing history and memo stay unchanged.
+
+The trade list converts the engine’s `dn_per_dollar` to dollars of value to common holders per $100 transacted using the period’s diluted share count and closing coin price. This measures a change in net asset backing, not a cash distribution or a market return.

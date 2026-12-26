@@ -97,7 +97,7 @@ function rowsOf(w) {
     const how = common ? num(i.units) + ' shares at ' + (isEst(i) ? 'the ' + price(i.price) + ' close (dollars estimated)' : price(i.price)) + (i.m ? ', or $' + i.m.toFixed(2) + ' per $1 of net coins' : '')
       : pref ? usd(i.units) + ' of claims at ' + price(i.price) + ' per $100'
       : num(i.units) + ' ' + i.ticker + ' at ' + price(i.price) + (isEst(i) ? ' (estimated)' : '') + ', valued at the week\'s close' + (w.firm === 'BMNR' ? '. Staking rewards are not separated' : '');
-    rows.push({ what: what[i.action] + ' · ' + usd(i.usd), how, bp: i.bp, cls: common ? 'common' : pref ? 'pref' : 'coins', urls: [i.url], tenQ: tenQ(i) });
+    rows.push({ per100: i.per100, received: i.action.startsWith('issue_') || i.action === 'sell_coin', what: what[i.action] + ' · ' + usd(i.usd), how, bp: i.bp, cls: common ? 'common' : pref ? 'pref' : 'coins', urls: [i.url], tenQ: tenQ(i) });
   }
   if (Math.abs(w.est_issuance || 0) >= 0.5) rows.push({ what: 'Estimated share issuance', how: 'Not disclosed weekly; inferred from the change in cash', bp: w.est_issuance * k, cls: 'est', urls: [] });
   const carry = w.items.filter(i => i.action === 'carry');
@@ -110,8 +110,34 @@ function rowsOf(w) {
   return rows;
 }
 
+function drawDaily(w, f) {
+  const box = $('daily'), rows = DATA.daily?.[w.firm];
+  box.hidden = true;
+  box.replaceChildren();
+  if (w !== latest(w.firm) || !rows) return;
+  box.hidden = false;
+  if (!rows.length) {
+    box.textContent = 'No complete set of later closes is available in this build.';
+    return;
+  }
+  const last = rows.at(-1), be = breakEven(last), gap = last.close - be;
+  const tight = w.firm === 'BMNR' && Math.abs(gap) / be * 100 < DATA.eth_per_share.bias_pct;
+  const where = Math.abs(gap) < 0.005 ? 'within half a cent of' : price(Math.abs(gap)) + (gap < 0 ? ' below' : ' above');
+  box.innerHTML = '<h3>After the filing period</h3><p>At the ' + longDate(last.date) + ' close, ' + f.pref + ' was <b>'
+    + price(last.close) + '</b>, ' + where + ' the updated break-even of <b>' + price(be) + '</b>.</p>'
+    + '<p class="note">This estimate holds the balance sheet fixed at ' + longDate(w.week_end) + '.'
+    + (w.firm === 'BMNR' ? ' BitMine’s share count is estimated.' : '') + (tight ? ' The estimate could change which side the close falls on.' : '') + '</p>'
+    + '<details class="fold"><summary>Daily closes and inputs</summary><table aria-label="Closes since the last balance, in US dollars">'
+    + '<thead><tr><th>Date</th><th>' + f.pref + '</th><th>Break-even</th></tr></thead>'
+    + rows.slice().reverse().map(r => '<tbody><tr><th scope="row">' + shortDate(r.date) + '</th><td>' + price(r.close)
+      + '</td><td>' + price(breakEven(r)) + '</td></tr><tr><td colspan="3">' + w.firm + ' ' + price(r.s) + ' · '
+      + f.coin + ' ' + price(r.p) + ' · m ' + r.m.toFixed(3) + '</td></tr></tbody>').join('')
+    + '</table><p class="note">Yahoo Finance exchange closes and CoinGecko UTC closes for the same date. Break-even uses unrounded net mNAV.</p></details>';
+}
+
 function drawWeek() {
   const w = current(), f = FIRM[w.firm];
+  drawDaily(w, f);
   const primary = w.filing_urls[0];
   $('week-when').innerHTML = f.name + ', ' + whenText(w) + '. Source: ' + link(primary, 'SEC filing') + (w.filing_urls.length > 1 ? ' and ' + (w.filing_urls.length - 1) + ' more, linked by row' : '') + '.';
   if (!w.value) {
@@ -128,10 +154,13 @@ function drawWeek() {
   const pct = v => (v - lo) / span * 100, net = rows.reduce((a, r) => a + r.bp, 0), k = toBp(w);
   const other = [['the ' + f.coinName + ' price move', w.price * k], [w.firm === 'MSTR' ? 'converts crossing their conversion price' : 'warrants and options crossing their exercise price', w.itm_flip * k]].filter(x => Math.abs(x[1]) >= 0.05);
   $('receipt').innerHTML = '<ul class="rc" style="--zero:' + pct(0).toFixed(2) + '%">' + rows.map(r => '<li><span class="what">' + esc(r.what) + '<span class="how">' + esc(r.how)
-    + r.urls.map((u, j) => ' · ' + link(u, 'filing' + (r.urls.length > 1 ? ' ' + (j + 1) : ''), 'Filing for: ' + r.what)).join('') + (r.tenQ ? ' · dollars from the ' + link(r.tenQ, '10-Q', '10-Q for: ' + r.what) : '') + '</span></span><span class="bar" aria-hidden="true"><i class="fill-' + r.cls + '" style="left:' + pct(Math.min(0, r.bp)).toFixed(2)
+    + r.urls.map((u, j) => ' · ' + link(u, 'filing' + (r.urls.length > 1 ? ' ' + (j + 1) : ''), 'Filing for: ' + r.what)).join('') + (r.tenQ ? ' · dollars from the ' + link(r.tenQ, '10-Q', '10-Q for: ' + r.what) : '')
+    + (r.per100 == null ? '' : '<strong class="rate">' + cash2(r.per100) + ' to common holders per $100 ' + (r.received ? 'received' : 'spent') + '</strong>')
+    + '</span></span><span class="bar" aria-hidden="true"><i class="fill-' + r.cls + '" style="left:' + pct(Math.min(0, r.bp)).toFixed(2)
     + '%;width:max(2px,' + (Math.abs(r.bp) / span * 100).toFixed(2) + '%)"></i></span><span class="bp">' + bps(r.bp) + '</span></li>').join('')
     + '<li class="sum"><span class="what">Net, before coin price</span><span class="bar"></span><span class="bp">' + bps(net) + '</span></li></ul>'
     + '<p class="after">' + (other.length ? 'Not drawn: ' + listed(other.map(x => x[0] + ' (' + bps(x[1]) + ')')) + '. ' : '') + 'Total change in net coins per share: <b>' + bps(w.observed * k) + '</b>. '
+    + (has ? 'Each $100 figure values the change in net coins per share across all diluted shares at the period’s closing coin price. ' : '')
     + '1 bp is 0.01%. Bars use this week\'s own scale.</p>';
   drawGauge(w);
 }
