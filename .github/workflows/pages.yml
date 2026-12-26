@@ -31,7 +31,7 @@ jobs:
           git show FETCH_HEAD:data/check.json > /tmp/check.json
           python -c 'import json; assert json.load(open("/tmp/check.json"))["status"] == "pass"'
           mv /tmp/check.json data/check.json
-      - run: python -m dat.build_site
+      - run: DAT_DAILY_CLOSES=1 python -m dat.build_site
       - run: python -m dat.capital
       - name: stage site (site/ at the root with its fonts, the CSVs under data/)
         run: |

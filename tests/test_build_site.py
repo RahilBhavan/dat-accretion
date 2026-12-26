@@ -209,3 +209,62 @@ def test_eth_per_share_error_and_note(site):
     assert '859,002 (0.14%) over' in note and 'No share count has been filed since' not in note
     assert f"{site['eth_per_share']['bias_pct']:.2f}% of S by {site['eth_per_share']['bias_week']}" in note
     assert '—' not in note and 'estimated basic share count' in note
+
+
+def test_trade_rates_reconcile_to_exact_attribution(site):
+    for w in site['weeks']:
+        if not w['items']:
+            continue
+        for item in w['items']:
+            if item['action'] == 'carry':
+                assert item['per100'] is None
+            else:
+                value = item['per100'] * item['usd'] / 100
+                assert value / (w['n'] * w['S'] * w['p']) * 10000 == pytest.approx(item['bp'], abs=0.0001)
+
+
+def test_daily_uses_only_complete_sessions_after_last_balance(site):
+    from dat.build_site import FIRMS
+    from dat.daily import closes
+    book = closes('data/prices.csv')
+    assert 'SBET' not in site['daily']
+    for firm, rows in site['daily'].items():
+        w = max(r['week_end'] for r in site['weeks'] if r['firm'] == firm)
+        f = FIRMS[firm]
+        assert [r['date'] for r in rows] == sorted(day for day, q in book.items()
+            if day > w and {firm, f['pref'], f['coin']} <= q.keys())
+        for r in rows:
+            q = book[r['date']]
+            assert (r['s'], r['close'], r['p']) == (q[firm], q[f['pref']], q[f['coin']])
+
+
+def test_daily_reprices_filed_balance_and_skips_partial_quotes():
+    from dat import daily, engine
+    from dat.build_site import FIRMS
+    firm = 'MSTR'
+    def pick(name):
+        return [r for r in read('data/' + name + '.csv') if r['firm'] == firm]
+    weekly = {r['week_end']: r for r in pick('weekly')}
+    day = '2026-12-20'
+    st = engine.states(firm, pick('balances'), weekly, pick('stated'), pick('actions'))[day]
+    quotes = daily.closes('data/prices.csv')['2026-12-21']
+    row, = daily.reprice({'2026-12-21': quotes}, firm, FIRMS[firm], day, st)
+    assert row['m'] == pytest.approx(1.046082024, rel=1e-6)
+    for ticker in ('BTC', 'STRC', 'MSTR'):
+        partial = {k: v for k, v in quotes.items() if k != ticker}
+        assert daily.reprice({'2026-12-21': partial}, firm, FIRMS[firm], day, st) == []
+
+
+def test_daily_network_failure_keeps_committed_prices(monkeypatch, capsys):
+    from dat import daily
+    def unavailable(**kwargs):
+        raise TimeoutError()
+    monkeypatch.setattr(daily.prices, 'fetch', unavailable)
+    assert daily.closes('data/prices.csv', True) == daily.closes('data/prices.csv')
+    assert 'warning' in capsys.readouterr().err
+
+
+def test_held_firm_does_not_get_a_daily_comparison(monkeypatch):
+    from dat import build_site
+    monkeypatch.setattr(build_site, 'behind', lambda data_dir: [{'firm': 'BMNR'}])
+    assert set(build_site.build()['daily']) == {'MSTR'}

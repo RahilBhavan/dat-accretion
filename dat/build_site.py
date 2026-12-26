@@ -10,7 +10,7 @@ from dat.balances import (read, read_behind, bmnr_s_bias, bmnr_flows, BMNR_10Q, 
 from dat.engine import states, state_net, CHECK_FROM
 from dat.parse_bmnr import excluded_holdings
 from dat.filings import page_name
-from dat import playbook
+from dat import daily, playbook
 
 CATEGORIES = ['issue_common', 'buyback_common', 'issue_pref', 'retire_pref', 'coins', 'carry', 'residual']
 GROUP = {'est_issuance': 'issue_common', 'buy_coin': 'coins', 'sell_coin': 'coins'}  # attribution action -> bar
@@ -152,7 +152,7 @@ def behind_sentence(b):
     return f"{b['name']} is shown as of {b['last_week']}: a later filing is not yet included."
 
 
-def week_items(acts, attr, n):
+def week_items(acts, attr, n, value_scale=None):
     """One firm-week's filed rows for the page's itemised list, in attribution order: what the filing says (usd, units,
     average price) from actions.csv, and the effect from attribution.csv in basis points of that week's n.
     Attribution writes one row per actions.csv row, in order (method.md), so rows pair up by action and ticker."""
@@ -169,7 +169,10 @@ def week_items(acts, attr, n):
         a = rows.pop(0)
         if abs(float(a['usd']) - float(r['usd'])) > 1:
             raise ValueError(f"{r['firm']} {r['week_end']}: {r['action']} usd {a['usd']} differs from attribution {r['usd']}")
-        out.append({'action': r['action'], 'ticker': r['ticker'], 'usd': float(a['usd']), 'units': float(a['units']),
+        # Same value to common as the bars, normalized before rounding to basis points.
+        rate = fnum(r.get('dn_per_dollar'))
+        out.append({'per100': rate * value_scale * 100 if rate is not None and value_scale is not None else None,
+                    'action': r['action'], 'ticker': r['ticker'], 'usd': float(a['usd']), 'units': float(a['units']),
                     'price': fnum(a['avg_price']), 'm': fnum(r['m']), 'q': fnum(r['q']),
                     'bp': round(float(r['dn_exact']) / n * 1e4, 4), 'url': a['filing_url'], 'note': a['note'] or None})
     if any(left.values()):
@@ -339,11 +342,14 @@ def filing_pages(urls, site_dir='site'):
             if u and os.path.exists(os.path.join(site_dir, 'filings', page_name(u)))}
 
 
-def build(data_dir='data', online=False, site_dir='site'):
+def build(data_dir='data', online=False, site_dir='site', live_prices=False):
     path = lambda f: os.path.join(data_dir, f)
     all_w, all_a, all_act, all_bal, all_st = (read(path(f)) for f in
                                               ('weekly.csv', 'attribution.csv', 'actions.csv', 'balances.csv', 'stated.csv'))
     weeks, headline = [], []
+    quotes = daily.closes(path('prices.csv'), live_prices)
+    repriced = {}
+    held = behind(data_dir)
     now = dt.datetime.now(dt.timezone.utc)
     for firm in ('MSTR', 'BMNR', 'SBET'):
         pick = lambda rows: [r for r in rows if r['firm'] == firm]
@@ -375,10 +381,13 @@ def build(data_dir='data', online=False, site_dir='site'):
                            itm_flip=cents(math.fsum(usd(a) for a in attr if a['action'] == 'itm_flip')),
                            actions_value=cents(math.fsum(v for c, v in val.items() if c != 'residual')),
                            observed=cents((cur['n'] - prev['n']) * S * p),
-                           items=week_items([a for a in pick(all_act) if a['week_end'] == w], attr, cur['n']))
+                           items=week_items([a for a in pick(all_act) if a['week_end'] == w], attr, cur['n'], S * p))
             weeks.append(row)
             prev = cur
         last = wk[-1]
+        if FIRMS[firm]['pref'] and not any(b['firm'] == firm for b in held):
+            day = last['week_end']
+            repriced[firm] = daily.reprice(quotes, firm, FIRMS[firm], day, sts[day])
         if firm == 'SBET':
             h = {'firm': firm, 'name': FIRMS[firm]['name'], 'pref': None, 'week_end': last['week_end'],
                  'price_date': last['price_date'], 'm': float(last['m']), 'break_even': None, 'q': None,
@@ -415,11 +424,11 @@ def build(data_dir='data', online=False, site_dir='site'):
             'counts': counts_sentence(counts(all_w)), 'example': example(all_act, all_a, all_bal),
             'categories': CATEGORIES, 'headline': headline, 'weeks': weeks, 'totals': totals, 'notes': notes, 'check': check,
             'pages': filing_pages({u for w in weeks for u in w['filing_urls']} | {r['filing_url'] for r in all_act}, site_dir),
-            'eth_per_share': eth_per_share(data_dir), 'behind': behind(data_dir)}
+            'eth_per_share': eth_per_share(data_dir), 'behind': held, 'daily': repriced}
 
 
 def main(data_dir='data', out='site/data.json'):
-    d = build(data_dir, online=True)
+    d = build(data_dir, online=True, live_prices=os.getenv('DAT_DAILY_CLOSES') == '1')
     with open(out, 'w') as f:
         json.dump(d, f, indent=1, sort_keys=True)
         f.write('\n')
