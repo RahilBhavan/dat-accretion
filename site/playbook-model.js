@@ -54,20 +54,24 @@
   //   skip: leave out filed common sales made below the limit, and hold fewer coins by the same dollars.
   function replay(firm, { rule, limit, usd, source, cost }) {
     const d = { C: 0, R: 0, common: 0, pref: 0 }, rows = [];
-    let spent = 0, trades = 0, short = 0, covered = 0;
+    let spent = 0, trades = 0, short = 0, covered = 0, retired = 0;
     for (const w of firm.weeks) {
       let st = { ...copy(w), C: w.C + d.C, R: w.R + d.R, common: w.common + d.common };
-      // Preferred the rule already retired cannot be retired again by a later filing.
-      if (firm.pref && d.pref) st.prefs[firm.pref] = Math.max(0, (st.prefs[firm.pref] || 0) + d.pref);
+      // Preferred the rule already retired cannot be retired again: the filed purchase shrinks, and its cash stays.
+      if (firm.pref && d.pref) {
+        const left = (st.prefs[firm.pref] || 0) + d.pref;
+        if (left < 0 && w.retired.units) st.R += Math.min(-left, w.retired.units) * w.retired.usd / w.retired.units;
+        st.prefs[firm.pref] = Math.max(0, left);
+      }
       // Cash the rule spent that the firm went on to use: coins are sold at this week's close to cover it.
       if (st.R < 0) { covered -= st.R; st.C += st.R / st.p; st.R = 0; }
       let done = 0;
       if (rule === 'skip') {
         for (const x of w.sales) if (x.m < limit) { st.common -= x.units; st.C -= x.usd / w.p; done += x.usd; }
-      } else if (!w.partial) {
+      } else if (!w.partial && w !== firm.weeks[0]) {  // the first row is the anchor the history is counted from
         const on = rule === 'buyback' ? net(st, firm).m < limit : w.q != null && w.q < limit && st.prefs[firm.pref] > 0;
         if (on) {
-          try { const r = simulate(st, firm, { source, what: rule === 'buyback' ? 'common' : 'pref', usd, cost }); st = r.state; done = usd; }
+          try { const r = simulate(st, firm, { source, what: rule === 'buyback' ? 'common' : 'pref', usd, cost }); if (rule === 'retire') retired += st.prefs[firm.pref] - r.state.prefs[firm.pref]; st = r.state; done = usd; }
           catch (e) { if (!(e instanceof Limit)) throw e; short++; }
         }
       }
@@ -77,7 +81,7 @@
       rows.push({ week_end: w.week_end, filed: w.n, rule: x.n, done, state: st, net: x });
     }
     const last = firm.weeks[firm.weeks.length - 1], end = rows[rows.length - 1];
-    return { rows, spent, trades, short, covered, d, end, filed: net(last, firm), change: end.rule / end.filed - 1 };
+    return { rows, spent, trades, short, covered, retired, d, end, filed: net(last, firm), change: end.rule / end.filed - 1 };
   }
 
   // Coin price falls by `drop` (0 to 1). Which converts and warrants count as shares stays as filed.

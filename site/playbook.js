@@ -23,6 +23,7 @@ const longDate = iso => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US',
 const link = (u, text) => '<a href="' + esc(DATA.pages[u] || u) + '" target="_blank" rel="noopener">' + text + '</a>';
 const last = f => f.weeks[f.weeks.length - 1];
 const perShare = (f, n) => { const u = UNIT[f.coin]; return num(n * u.per, u.digits) + ' ' + u.unit; };
+const estimated = f => f.name === 'BitMine' ? 'BitMine\'s share count is estimated between its 10-Q and 10-K counts. ' : '';
 const verb = r => Math.abs(r) < 5e-7 ? 'does not change' : r > 0 ? 'adds to' : 'subtracts from';
 const rows = xs => '<dl>' + xs.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('') + '</dl>';
 const card = (label, big, unit, body) => '<p class="result-label">' + label + '</p><p class="result-num">' + big + '</p><p class="result-unit">' + unit + '</p>' + body;
@@ -61,7 +62,7 @@ const USE = { common: 'Buying back common', pref: 'Retiring preferred', coins: '
 function simulate() {
   const form = $('sim'), f = options(form, 'firm', [['source', (v, x) => v === 'pref' && !x.pref], ['what', (v, x) => (v === 'pref' && !x.pref) || v === val(form, 'source') || (v === 'hold' && val(form, 'source') === 'cash')]]);
   const w = last(f), bad = invalid(form);
-  $('sim-note').innerHTML = 'Starts from ' + f.name + ' on ' + longDate(w.week_end) + ': common at ' + price(w.s) + (f.pref ? ', ' + f.pref + ' at ' + price(100 * w.q) : '') + ', ' + f.coin + ' at ' + price(w.p) + '. ' + esc(f.rate_note) + ' ' + link(f.rate_url, 'Filing') + '.';
+  $('sim-note').innerHTML = 'Starts from ' + f.name + ' on ' + longDate(w.week_end) + ': common at ' + price(w.s) + (f.pref ? ', ' + f.pref + ' at ' + price(100 * w.q) : '') + ', ' + f.coin + ' at ' + price(w.p) + '. ' + estimated(f) + esc(f.rate_note) + (f.rate_until && w.week_end > f.rate_until ? ' That period has ended, so the current rate may differ.' : '') + ' ' + link(f.rate_url, 'Filing') + '.';
   $('sim-table').innerHTML = '';
   if (bad) { $('sim-result').innerHTML = problem(bad); return; }
   const source = val(form, 'source'), what = val(form, 'what'), x = dec(form, 'usd') * 1e6;
@@ -91,18 +92,18 @@ function replay() {
   const r = M.replay(f, { rule, limit, usd: dec(form, 'rusd') * 1e6, source, cost: dec(form, 'rcost') / 100 });
   const c0 = r.filed, c1 = r.end.net, count = k => num(k) + (f.pref ? ' week' : ' filed date') + (k === 1 ? '' : 's');
   const facts = rule === 'skip' ? [['Sales left out', count(r.trades) + ', ' + usd(r.spent)], ['Shares not issued', num(-r.d.common / 1e6, 1) + 'M']]
-    : [['Trades made', count(r.trades) + ', ' + usd(r.spent)], rule === 'buyback' ? ['Shares bought back', num(-r.d.common / 1e6, 1) + 'M'] : [f.pref + ' retired', usd(-r.d.pref)]];
+    : [['Trades made', count(r.trades) + ', ' + usd(r.spent)], rule === 'buyback' ? ['Shares bought back', num(-r.d.common / 1e6, 1) + 'M'] : [f.pref + ' retired by the rule', usd(r.retired)]];
   const coins = Math.abs(r.d.C) >= .5 ? [['Fewer coins held', num(-r.d.C) + ' ' + f.coin]] : [];
   $('rep-result').innerHTML = card(f.name + ', by ' + longDate(r.end.week_end) + ', hypothetical', pct(r.change, 2), 'net coins per share against the filed path',
     rows([...facts, ...coins, ['Net claims, share of coin value', share(c0.claims) + ' to ' + share(c1.claims)]])
     + (r.short ? '<p>In ' + count(r.short) + ' the firm did not have enough ' + (rule === 'retire' ? 'money or preferred' : source) + ' left, so no trade was made.</p>' : '')
-    + (r.covered ? '<p>The firm later used some of the cash this rule spent, so ' + usd(r.covered) + ' of coins are sold to cover it.</p>' : '') + (r.trades ? '' : '<p>The limit was never met, so the rule made no trade.</p>'));
+    + (r.covered ? '<p>The firm later used some of the cash this rule spent, so ' + usd(r.covered) + ' of coins are sold to cover it.</p>' : '') + (r.trades || r.short ? '' : '<p>The limit was never met, so the rule made no trade.</p>'));
   $('rep-chart-title').textContent = f.name + ': net ' + UNIT[f.coin].unit;
   $('rep-chart-note').textContent = 'Solid: with the rule. Dashed: as filed. Marks show where the rule acted. The scale does not start at zero.';
   const k = UNIT[f.coin].per, t = x => Date.parse(x.week_end + 'T00:00:00Z');
   chart($('rep-chart'), { label: f.name + ' net coins per share, filed and with the rule', height: 300, fmt: v => num(v, UNIT[f.coin].digits ? 2 : 0), xs: r.rows.map(t), xfmt: v => new Date(v).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }), months: true,
     lines: [{ name: 'Filed', cls: 'ref', ys: r.rows.map(x => x.filed * k) }, { name: 'With rule', cls: 'line', ys: r.rows.map(x => x.rule * k), marks: r.rows.map(x => x.done > 0) }] });
-  $('rep-note').textContent = (rule === 'skip' ? 'Each sale left out lowers coins held by the same dollars, at that week\'s coin close.'
+  $('rep-note').textContent = estimated(f) + (rule === 'skip' ? 'Each sale left out lowers coins held by the same dollars, at that week\'s coin close.'
     : 'A buyback below net mNAV 1, or a preferred retired below $100, adds on the day by arithmetic, before costs. Later coin prices can raise or lower the result. The replay shows how much a rule would have moved, not that the rule works.')
     + ' It holds the filed history and every price fixed. It leaves out staking income on coins sold' + (f.pref ? ', dividends saved on preferred retired,' : '') + ' and any effect on the share price.' + (f.pref ? '' : ' SharpLink states its holdings only on some dates, so the rule acts on those.');
 }
@@ -115,11 +116,11 @@ function stress() {
   $('str-table').innerHTML = '<thead><tr><th scope="col">After the fall</th>' + fs.map(f => '<th scope="col">' + f.name + '</th>').join('') + '</tr></thead><tbody>'
     + row('Coin price', (x, f) => f.coin + ' ' + price(x.p)) + row('Net coins per share', x => x.n <= 0 ? 'None left' : pct(x.change)) + row('Assets per $1 of debt and preferred', x => isNaN(x.assets) ? 'No claims' : '$' + x.assets.toFixed(2))
     + row('Coin price where net coins reach zero', (x, f) => x.zero ? price(x.zero) : 'None') + row('Dollar assets cover preferred dividends for', x => years(x.cover)) + '</tbody>';
-  const steps = Array.from({ length: 91 }, (_, i) => i), cls = ['line', 'line mid', 'ref'];
-  chart($('str-chart'), { label: 'Percent of net coins per share left as the coin price falls, for each firm', height: 340, xs: steps, xfmt: v => (v ? MINUS : '') + v + '%', ticks: [0, 30, 60, 90], lo: 0, hi: 125, yticks: [0, 25, 50, 75, 100, 125], fmt: v => v + '%', cursor: drop * 100,
+  const steps = Array.from({ length: 91 }, (_, i) => i), top = Math.max(125, 25 * Math.ceil(4 * Math.max(...fs.map(f => 1 + M.stress(last(f), f, .9).change)))), cls = ['line', 'line mid', 'ref'];
+  chart($('str-chart'), { label: 'Percent of net coins per share left as the coin price falls, for each firm', height: 340, xs: steps, xfmt: v => (v ? MINUS : '') + v + '%', ticks: [0, 30, 60, 90], lo: 0, hi: top, yticks: Array.from({ length: top / 25 + 1 }, (_, i) => 25 * i), fmt: v => v + '%', cursor: drop * 100,
     lines: fs.map((f, i) => ({ name: f.name, cls: cls[i], ys: steps.map(d => { const y = 100 * (1 + M.stress(last(f), f, d / 100).change); return y < 0 ? null : y; }) })) });
-  $('str-note').textContent = 'From ' + fs.map(f => f.name + '\'s ' + longDate(last(f).week_end)).join(', ') + ' balances. Share counts, dollar assets and which converts and warrants count as shares are held as filed. '
-    + 'BitMine\'s dollar assets include marketable securities, which could fall too. Dividend cover leaves out note interest and operating costs.';
+  $('str-note').textContent = 'A firm with more cash than claims, such as SharpLink, rises here because its dollars are worth more coins. From ' + fs.map(f => f.name + '\'s ' + longDate(last(f).week_end)).join(', ') + ' balances. Share counts, dollar assets and which converts and warrants count as shares are held as filed. '
+    + estimated(DATA.firms.BMNR) + 'Its dollar assets include marketable securities, which could fall too. Dividend cover leaves out note interest and operating costs.';
 }
 
 // ---- deal terms ----
@@ -132,12 +133,12 @@ function base() {
 }
 function fillDeal() { const b = base(); for (const [k, v] of Object.entries(b.fill)) $('dl').elements[k].value = v; }
 function deal() {
-  const form = $('dl'), b = base(), bad = invalid(form);
-  $('dl-note').innerHTML = b.note + ' Exercise is shown at the same coin price; holders would exercise only when the share price is above the exercise price.';
+  const form = $('dl'), b = base(), bad = invalid(form), asFiled = val(form, 'base') === 'filed' && Object.entries(b.fill).every(([k, v]) => dec(form, k) === v);
+  $('dl-note').innerHTML = (val(form, 'base') === 'filed' && !asFiled ? 'You changed the terms, so this is no longer the filed deal. It opened on: ' : '') + b.note + ' ' + estimated(b) + ' Exercise is shown at the same coin price; holders would exercise only when the share price is above the exercise price.';
   if (bad) { $('dl-result').innerHTML = problem(bad); return; }
   const warrants = dec(form, 'warrants') * 1e6, sold = dec(form, 'price'), market = dec(form, 'market');
   const r = M.deal({ n: b.n, S: b.S, p: b.p, shares: dec(form, 'shares') * 1e6, price: sold, fee: dec(form, 'fee') / 100, warrants, strike: dec(form, 'strike') }), gap = sold / market - 1;
-  $('dl-result').innerHTML = card(b.name + ', shares sold', bps(r.sold), 'The sale ' + verb(r.sold) + ' net coins per share',
+  $('dl-result').innerHTML = card(b.name + (asFiled ? ', terms as filed' : ', hypothetical'), bps(r.sold), 'The sale ' + verb(r.sold) + ' net coins per share',
     rows([['Net coin value per share', price(r.nav)], ['Received per share, after fees', price(r.netPrice)], ['Break-even sale price', price(r.breakEven)], ['Against the market price', Math.abs(gap) < 5e-4 ? 'At market' : share(Math.abs(gap)) + (gap < 0 ? ' discount' : ' premium')],
       ['Raised, after fees', usd(r.cash)], ['New shares, of the total after', share(r.dilution)], ...(warrants ? [['If all warrants are exercised', bps(r.exercised)], ['New shares then', share(r.full)]] : [])]));
 }

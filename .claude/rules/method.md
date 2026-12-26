@@ -99,7 +99,8 @@ exact recompute, not the first-order formula.
 - Trades fill at the week's closes. A stock sale of x dollars brings in x·(1 − cost); a stock purchase pays price·(1 + cost).
   The 1% opening cost is an assumption. Coin trades have no cost.
 - Replay carries the rule's trades as a difference from the filed states. The filed history, prices and estimated issuance stay
-  fixed. A quarter-end holdings row gets no trade. Leaving out a filed sale holds fewer coins by the same dollars at that week's
+  fixed. The anchor week and quarter-end holdings rows get no trade. If a
+  later filing retires preferred the rule already retired, that purchase shrinks and its cash is kept, at the filed average price. Leaving out a filed sale holds fewer coins by the same dollars at that week's
   coin close. If the rule spent cash the firm later used, coins are sold at that week's close to cover it.
 - Stress holds S, R and in-the-money status as filed. Net coins reach zero at p = (D + F − R) / C.
 - Dividend cover = R / Σ(notional × stated rate); note interest is excluded. A new preferred needs a rate in `RATES`, or the build

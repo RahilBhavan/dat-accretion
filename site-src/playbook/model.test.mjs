@@ -47,13 +47,20 @@ for (const [k, f] of firms) {
 {
   const f = DATA.firms.BMNR, at = cost => M.replay(f, { rule: 'buyback', limit: 1, usd: 5e7, source: 'coins', cost });
   assert.ok(at(0).trades > 0 && at(.05).change < at(0).change);
-  const w = f.weeks.find(x => x.m > 1.02 && !x.partial), one = { ...f, weeks: [w] };
+  const w = f.weeks.find(x => x.m > 1.02 && !x.partial), one = { ...f, weeks: [w, { ...w }] };
   assert.ok(M.replay(one, { rule: 'buyback', limit: 9, usd: 5e7, source: 'coins', cost: 0 }).change < 0);
   // Cash funding stops when the cash runs out, and says so.
   const c = M.replay(f, { rule: 'buyback', limit: 9, usd: 4e8, source: 'cash', cost: 0 });
   assert.ok(c.short > 0 && c.covered > 0 && c.rows.every(x => x.state.R >= 0), 'cash never goes below zero');
   const p = M.replay(f, { rule: 'retire', limit: 9, usd: 5e7, source: 'coins', cost: 0 });
   assert.ok(p.rows.every(x => (x.state.prefs.BMNP || 0) >= 0), 'preferred never goes below zero');
+}
+{ // Retiring preferred before the firm did: the filed purchase's cash is kept, so no money is spent twice.
+  const w = { week_end: 'a', C: 100, R: 1000, p: 10, s: 5, q: .5, common: 100, prefs: { X: 400 }, options: [], sales: [], retired: { usd: 0, units: 0 } };
+  const f = { pref: 'X', converts: [], conv: {}, rates: {}, weeks: [w, { ...w, week_end: 'b' }, { ...w, week_end: 'c', q: 2, R: 800, prefs: { X: 0 }, retired: { usd: 200, units: 400 } }] };
+  const r = M.replay(f, { rule: 'retire', limit: 1, usd: 200, source: 'cash', cost: 0 });
+  assert.equal(r.trades, 1); assert.equal(r.retired, 400);
+  assert.equal(r.end.state.R, 800); near(r.end.rule, M.net(f.weeks[2], f).n, 1e-12, "same balance as filed");
 }
 { // Skipping one filed sale, with fewer coins held, gives back that sale's own effect.
   const f = DATA.firms.SBET, r = M.replay(f, { rule: 'skip', limit: 9, usd: 0, source: 'coins', cost: 0 });

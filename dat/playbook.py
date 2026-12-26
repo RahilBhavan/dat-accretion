@@ -19,6 +19,7 @@ SBET_Q3 = SEC + '1981535/000149315226050719/ex99-1.htm'
 SBET_DEAL = SEC + '1981535/000149315226029804/form8-k.htm'
 SBET_BUYBACK = SEC + '1981535/000149315226031202/form8-k.htm'
 SBET_10Q = SEC + '1981535/000149315226050483/form10-q.htm'
+BMNP_TERMS = SEC + '1829311/000149315226028140/ex3-1.htm'  # Certificate of Designations
 MSTR_10Q = SEC + '1050446/000105044626000060/mstr-20260930.htm'
 FWP = SEC + '1050446/000119312526363557/d431748dfwp.htm'
 
@@ -27,7 +28,8 @@ RATES = {'MSTR': {'STRF': .10, 'STRC': .12, 'STRK': .08, 'STRD': .10, 'STRE': .1
 RATE_SOURCE = {
     'MSTR': ('STRC pays 12.00%, the rate stated for record dates through 2026-12-31; STRF, STRD and STRE pay 10%; STRK pays 8%. '
              'Convertible note interest is not included.', MSTR_RATES),
-    'BMNR': ('BMNP pays 9.50% on $100.', BMNR_WEEK), 'SBET': ('SharpLink has no preferred stock or debt.', SBET_10Q)}
+    'BMNR': ('BMNP pays 9.50% on $100.', BMNP_TERMS), 'SBET': ('SharpLink has no preferred stock or debt.', SBET_10Q)}
+RATE_UNTIL = {'MSTR': '2026-12-31'}  # last record date the stated STRC rate covers; the page and the build warn after it
 FIRMS = {'MSTR': ('Strategy', 'BTC', 'STRC'), 'BMNR': ('BitMine', 'ETH', 'BMNP'), 'SBET': ('SharpLink', 'ETH', None)}
 
 READ_ON = '2026-12-26'
@@ -36,7 +38,7 @@ DISCLOSURES = [
     ('Coins held', {
         'MSTR': ('Weekly', 'Total BTC in each Monday 8-K.', MSTR_WEEK),
         'BMNR': ('Weekly', 'Total ETH in each weekly release.', BMNR_WEEK),
-        'SBET': ('Some dates', 'Six dates since June 2026, in deal and results filings.', SBET_Q3)}),
+        'SBET': ('Some dates', 'Total ETH on the dates a filing chooses to state it, not weekly.', SBET_Q3)}),
     ('Cash', {
         'MSTR': ('Weekly', 'USD Reserve and USD Cash, stated separately.', MSTR_WEEK),
         'BMNR': ('Weekly, combined', 'One figure for cash and marketable securities.', BMNR_WEEK),
@@ -86,10 +88,13 @@ def firm_weeks(data_dir, firm):
         st, x = sts[w], state_net(sts[w])
         sales = [{'usd': float(a['usd']), 'units': float(a['units']), 'm': sale_m[(w, format(float(a['usd']), '.0f'))]}
                  for a in actions if a['action'] == 'issue_common' and a['week_end'] == w and w != bal[0]['date']]
+        retired = [a for a in actions if a['action'] == 'retire_pref' and a['ticker'] == FIRMS[firm][2] and a['week_end'] == w]
         out.append({'week_end': w, 'C': st['C'], 'R': st['R'], 'p': st['p'], 's': st['s'],
                     'q': float(weekly[w]['q']) if weekly[w]['q'] else None, 'common': st['basic'] + st['awards'],
                     'prefs': st['prefs'], 'options': [list(o) for o in st['options']], 'n': x['n'], 'm': x['mnav'],
-                    'S': x['S'], 'sales': sales, 'partial': partial(firm, w)})
+                    'S': x['S'], 'sales': sales,
+                    'retired': {'usd': sum(float(a['usd']) for a in retired), 'units': sum(float(a['units']) for a in retired)},
+                     'partial': partial(firm, w)})
     return out, sts
 
 
@@ -113,7 +118,7 @@ def build(data_dir='data', pages=None):
         if missing:
             raise ValueError(f'{firm}: no stated dividend rate for {sorted(missing)}; add it to dat/playbook.py RATES')
         firms[firm] = {'name': name, 'coin': coin, 'pref': pref, 'weeks': weeks, 'converts': [list(c) for c in last['converts']],
-                       'conv': last['conv'], 'rates': RATES[firm], 'rate_note': text, 'rate_url': url}
+                       'conv': last['conv'], 'rates': RATES[firm], 'rate_until': RATE_UNTIL.get(firm), 'rate_note': text, 'rate_url': url}
     disc = [{'what': what, 'firms': {f: {'answer': a, 'detail': d, 'url': u} for f, (a, d, u) in by.items()}}
             for what, by in DISCLOSURES]
     urls = {c['url'] for r in disc for c in r['firms'].values()} | {f['rate_url'] for f in firms.values()} | {DEAL['url']}
@@ -127,6 +132,9 @@ def main(data_dir='data', out='site/playbook.json'):
     with open(out, 'w') as f:
         json.dump(d, f, indent=1, sort_keys=True)
         f.write('\n')
+    for k, f in d['firms'].items():
+        if f['rate_until'] and f['weeks'][-1]['week_end'] > f['rate_until']:
+            print(f"WARNING {k}: the stated preferred rate covered record dates to {f['rate_until']}; update dat/playbook.py RATES", file=sys.stderr)
     print(f"{out}: {', '.join(k + ' ' + v['weeks'][-1]['week_end'] for k, v in d['firms'].items())}")
     return 0
 
