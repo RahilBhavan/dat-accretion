@@ -283,3 +283,18 @@ failure states; widths 320 to 1440 px. Not tested: human readers, a physical pho
 | C5 | No page states an investor's profit. The PIPE chart compares prices on two dates only. | Filings do not say when buyers sold. | Assuming a sale at registration. |
 | C6 | Reasons are marked stated or inferred. | Filings rarely say why; a put or a warrant count shows a fact, not a motive. | Describing strategies as if filed. |
 | C7 | The pages are generated at deploy from committed CSVs and are refreshed by hand each quarter. | 13F data comes four times a year. | Adding 100 MB downloads to the weekday refresh. |
+
+### Capital map figures (2026-12-26)
+
+Compare investor families by the share of units in the parsed resale table, including ungrouped holders.
+XXI uses note principal. A holding report alone has no comparable denominator. Bar lengths start at zero,
+with a single upper bound rounded up to the next ten percentage points. Keep the numerical labels for
+subpixel values. Group fees by instrument and flag gross less net, which includes other expenses.
+
+Run `python -m dat.capital_prices` to renew the Yahoo snapshot after reviewing the date window and splits
+in that module. Update the retrieval date in the caption. The source is Yahoo Finance chart v8, quote.close
+in exchange-local time, fetched 2026-12-26. Yahoo restates history for splits. Translate only earlier
+common deal prices to that basis and keep filed prices alongside. Verify against 13F medians after splits.
+Daily paths use log prices to keep large moves legible. The history includes predecessor trading and begins
+at the first available close within the window. Two investor sales use the transaction dates verified in
+13D amendments 000110465926041001 and 000149315226046897. Build offline with `python -m dat.capital`.

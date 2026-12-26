@@ -137,3 +137,46 @@ def test_a_tiered_or_partial_fee_is_never_turned_into_dollars(d):
         if r['words'] and r['usd']:
             assert 'gross minus net' in r['basis'] or r['deal'] == 'FWDI-2025-09-PIPE', r['deal']
         assert r['usd'] or r['words'], r['deal']
+
+
+def test_daily_history_matches_split_adjusted_13f(d):
+    from dat.capital_prices import adjusted, END
+    daily = {(r['firm'], r['date']): float(r['close']) for r in d['daily']}
+    assert len(daily) == len(d['daily'])
+    assert {f for f, day in daily if day == END} == set(backers.FIRMS)
+    assert all(v > 0 for v in daily.values())
+    for (f, day), median in d['price'].items():
+        assert daily[f, day] == pytest.approx(adjusted(f, day, median), rel=.005)
+    assert adjusted('ASST', '2025-05-26', 1.35) == 27
+    assert adjusted('NAKA', '2025-06-19', 5) == 200
+    assert adjusted('SBET', '2025-05-26', 6.15) == 6.15
+
+
+def test_timeline_shows_transactions_and_separates_other_instruments(d, pages):
+    assert ('2026-03-18', 'Multicoin sale', 4.44) in [r[:3] for r in capital.events(d, 'FWDI')]
+    assert ('2026-10-08', 'Consensys Software sale', 8.39) in [r[:3] for r in capital.events(d, 'SBET')]
+    assert all(p is None for _, _, p, _ in capital.events(d, 'MSTR'))
+    for f in backers.FIRMS:
+        page = pages[f'firms/{f}.html']
+        assert page.count('data-index=') == len(capital.events(d, f))
+        assert 'id="closes"' in page and 'daily.csv' in page
+
+
+def test_matrix_includes_all_rows_in_denominator_and_groups_vehicles(d, pages):
+    shares = capital.registered_shares(d)
+    assert shares['pantera', 'DFDV'] == pytest.approx(.4195, abs=.0001)
+    assert len([s for s, _ in shares if s == 'republic-digital']) == 8
+    page = pages['index.html']
+    assert 'XXI (note face value)' in page
+    for spec in backers.RESALE:
+        f = spec['firm']
+        assert f'href="firms/{f}.html">{f}</a>' in page
+        assert 'id="resale"' in pages[f'firms/{f}.html']
+
+
+def test_fee_bars_show_only_comparable_rates_with_cost_flag(d, pages):
+    page = pages['index.html']
+    fees = [r for r in capital.fees(d) if r['eff']]
+    assert page.count('class="cost"') == len(fees)
+    assert page.count('%*</b>') == sum(r['basis'].startswith('gross minus net') for r in fees)
+    assert next(r['filing_url'] for r in fees if r['deal'] == 'SBET-2025-05-PIPE') == d['term']['SBET-2025-05-PIPE']['agent_fee_usd']['filing_url']
