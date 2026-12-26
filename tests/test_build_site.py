@@ -185,6 +185,18 @@ def test_eth_per_share_filed_checks(site):
         assert all(u.startswith('https://www.sec.gov/') for u in f['eth_urls'])
 
 
+def test_eth_per_share_waits_for_a_cover_week_with_no_release(monkeypatch):
+    from dat import build_site
+    before = build_site.eth_per_share('data')
+    monkeypatch.setattr(build_site, 'BMNR_LATER', build_site.BMNR_LATER + [('2098-12-30', 1, '2099-01-04', '10-Q cover')])
+    assert build_site.eth_per_share('data') == before
+
+
+def test_every_later_count_names_its_filing():
+    from dat.balances import BMNR_COUNT_URL, BMNR_LATER
+    assert set(BMNR_COUNT_URL) == {d for d, _, _, _ in BMNR_LATER}
+
+
 def test_eth_per_share_error_and_note(site):
     c, note = site['eth_per_share']['check'], site['eth_per_share']['note']
     # The 7/09 count rebuilt from 5/31 with the unscaled estimate (dat.balances.bmnr_segments without its scale).

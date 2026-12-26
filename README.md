@@ -4,7 +4,7 @@
 
 **Live:** https://rahilbhavan.github.io/dat-accretion/
 
-<img src="docs/map.svg" width="240" alt="Break-even map of net mNAV m against preferred price q, one mark per firm-week from June to October 2026. Every Strategy and BitMine week sits above the m = q line. SharpLink, which has no preferred, sits at q = 1 with m below 1.">
+<img src="docs/map.svg" width="240" alt="Break-even map of net mNAV m against preferred price q, one mark per firm-week since the end of May 2026. Strategy's rotation adds above the m = q line and BitMine's below it. SharpLink, which has no preferred, sits at q = 1. The memo counts the weeks on each side.">
 
 This project measures every capital action by Strategy (BTC), BitMine (ETH) and SharpLink (ETH) since 2026-06-01 on one ruler: Strategy's own net coins per share definition, applied to all three firms. Python parsers read SEC 8-K and 10-Q filings into a ledger where each row links to its filing. A standard-library engine gives each action's per-share effect at disclosed prices and the price at which that effect changes sign. The output is a static page, a one-page memo, and the CSVs behind them.
 
@@ -84,6 +84,7 @@ GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `mai
 - [`docs/overview.md`](docs/overview.md): what the project does and how the pieces fit. Start here.
 - [`docs/methodology.md`](docs/methodology.md): definitions, formulas and labeled estimates.
 - [`docs/memo.md`](docs/memo.md): the one-page memo with the break-even table ([PDF](docs/memo.pdf)).
+- [`docs/findings.md`](docs/findings.md): what the filings show from 2026-05-31 to 2026-12-20 (dated snapshot).
 - [`docs/decisions.md`](docs/decisions.md): every decision, why, and the alternative it rules out.
 - [`docs/how-it-was-made.md`](docs/how-it-was-made.md): the build, step by step.
 - [`docs/build-notes.md`](docs/build-notes.md): problems hit while building and what they did to the numbers.
@@ -96,7 +97,7 @@ GitHub Actions runs four workflows. `ci` runs pytest on each PR and push to `mai
 - SEC EDGAR: Strategy 8-Ks and Q2 and Q3 10-Qs (CIK 1050446), BitMine 8-K releases, 10-Q and FY-end 10-K (CIK 1829311), SharpLink 8-Ks and Q2 and Q3 10-Qs (CIK 1981535). Filings dated from 2026-06-01. Requests send an identifying User-Agent and stay under EDGAR's rate limit.
 - Strategy's KPI API (`api.strategy.com/btc/bitcoinKpis`): current value only, saved daily to the `data` branch.
 - Yahoo Finance daily closes for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET, from 2026-05-25. CoinGecko BTC and ETH daily closes.
-- strategicethreserve.xyz: was the independent check of BitMine's and SharpLink's ETH holdings. Its page said on 2026-10-25 that it is winding down and no longer lists holdings, so `check.py` prints the check as SKIP and leaves it out of the pass count; the 8-Ks are the only source for ETH holdings after its last snapshot (2026-08-23).
+- strategicethreserve.xyz: was the independent check of BitMine's and SharpLink's ETH holdings. Its page said on 2026-10-25 that it is winding down and no longer lists holdings, so `check.py` prints the check as SKIP and leaves it out of the pass count; it was the last outside source. `check.py` also compares BitMine's weekly ETH with the units its 10-Q (5/31) and 10-K (8/31) state, within 0.1%. Those are BitMine's own filings, and nothing checks the weeks after them until the next one.
 
 Every number traces to a filing through `filing_url`. The CSVs in `data/` are committed. Raw filings are cached in `data/raw/` (gitignored) and can be fetched again from EDGAR.
 

@@ -16,6 +16,16 @@ def test_main_writes_memo_with_computed_counts(tmp_path):
     assert (tmp_path / 'map.svg').read_text().startswith('<svg') and '<svg' in (tmp_path / 'memo.html').read_text()
 
 
+def test_memo_states_both_sides_of_bmnp():
+    row = lambda act, week: {'ticker': 'BMNP', 'action': act, 'week_end': week}
+    sale = row('issue_pref', '2026-06-14')
+    text = memo.bmnp_trades([sale, row('retire_pref', '2026-12-20')])
+    assert '1 BMNP sale, week ending 2026-06-14; and 1 BMNP buyback, week ending 2026-12-20.' in text
+    assert 'no BMNP buyback' in memo.bmnp_trades([sale])
+    two = [sale] + [row('retire_pref', w) for w in ('2026-12-27', '2026-12-20')]
+    assert '2 BMNP buybacks, latest week ending 2026-12-27' in memo.bmnp_trades(two)
+
+
 def test_stale_bias_fails():
     rows = read('data/weekly.csv') + [{'firm': 'BMNR', 'week_end': '2099-12-27', 'm': '1.03', 'q': '0.98'}]
     with pytest.raises(ValueError, match='rerun'):

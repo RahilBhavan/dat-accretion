@@ -254,12 +254,20 @@ failure states; widths 320 to 1440 px. Not tested: human readers, a physical pho
 | Q6 | The preferred anchors stay at the Q2 10-Q (Q2 confirmed), and each Strategy `source` label says so: D and S from the Q3 10-Q, F from the Q2 10-Q, rolled. | The old label named one filing for all three. | Re-anchoring STRC (see Q2). |
 | L12 | SharpLink's snapshot-age rule still fails past 6 weeks, unlike BitMine's (B12), and now has a test at 43 days. | The age is measured from SharpLink's own last filed date, so the calendar cannot trip it. | The B12 rule for both. |
 
+## Next-filing preparation, 2026-12-26
+
+| # | decision | why | alternative |
+|---|---|---|---|
+| M54 | The memo's key says a rotation is a test, not a record of trades, and counts BitMine's filed BMNP sales and buybacks from actions.csv. The README's map text no longer says which side of the line the weeks fall on. | The memo described BitMine as selling BMNP after the 12/20 week booked a BMNP buyback; M45 fixed the page only. The README said every week sat above the line, which stopped being true in October. | Rewording by hand each time the trades change. |
+| B16 | When a segment between two filed BitMine counts has no estimated issuance, or the later count is below the roll, the gap is spread evenly over the segment's weeks. `BMNR_PERIOD` names the period the refresh watches, and RSU counts are a dated list. A cover count whose week has no release yet is skipped by the page build too, and `BMNR_COUNT_URL` gives each count its own filing link. | The three weeks to 12/20 all have an estimate of 0, so the next cover count could divide by zero. The watched period was read from the first later count, so adding the 11/30 10-Q would not have ended the hold. No published row changes. | Putting the whole gap in the last week, which would show a one-week jump no filing describes. |
+| B17 | `check.py` compares BitMine's weekly ETH with the ETH units in its 10-Q (5,416,945 at 5/31) and 10-K (5,901,837 at 8/31), within 0.1%. No independent source replaces strategicethreserve.xyz. | Checked 2026-12-26: that site now shows one BitMine figure, 6,109,405, equal to the 12/13 release; CoinGecko says it relies mainly on press releases and filings; SharpLink's dashboard uses internal company records. Arkham labels BitMine wallets, but its pages could not be read here, and its labels are its own attribution. | Checking against a tracker that copies the releases, which would always pass. |
+
 ## Playbook, 2026-12-26
 
 | # | decision | why | alternative |
 |---|---|---|---|
-| M53 | Hypotheticals get their own page, `site/playbook.html`: one trade, a weekly rule replayed, a coin price fall, deal terms, and what each firm discloses. The filed page links to it and is otherwise unchanged. | Readers asked what a firm could do differently. Mixing that with filed figures would blur which numbers are facts. | A section on the filed page; loosening the "facts, never verdicts" rule. |
-| M54 | Deal terms give figures, with no letter grade or score. | A grade is a verdict. | The "deal grader" first proposed. |
-| M55 | The replay states that a buyback below m = 1 adds on the day by arithmetic, and reports results that go down as plainly as up. | The rule and the measure share one formula, so a gain is not evidence that the rule works. | Presenting the replay as a backtest. |
-| M56 | The arithmetic runs in the browser from the engine's states, and a node test in CI holds it to the engine's n and m. | Any amount can be tried without a server, and the two implementations cannot drift. | Precomputed scenarios. |
-| M57 | Disclosure answers are written by hand from the linked filings, with the date they were read. | They describe what a filing leaves out, which the parsers do not record. | Deriving them from the CSVs. |
+| M55 | Hypotheticals get their own page, `site/playbook.html`: one trade, a weekly rule replayed, a coin price fall, deal terms, and what each firm discloses. The filed page links to it and is otherwise unchanged. | Readers asked what a firm could do differently. Mixing that with filed figures would blur which numbers are facts. | A section on the filed page; loosening the "facts, never verdicts" rule. |
+| M56 | Deal terms give figures, with no letter grade or score. | A grade is a verdict. | The "deal grader" first proposed. |
+| M57 | The replay states that a buyback below m = 1 adds on the day by arithmetic, and reports results that go down as plainly as up. | The rule and the measure share one formula, so a gain is not evidence that the rule works. | Presenting the replay as a backtest. |
+| M58 | The arithmetic runs in the browser from the engine's states, and a node test in CI holds it to the engine's n and m. | Any amount can be tried without a server, and the two implementations cannot drift. | Precomputed scenarios. |
+| M59 | Disclosure answers are written by hand from the linked filings, with the date they were read. | They describe what a filing leaves out, which the parsers do not record. | Deriving them from the CSVs. |

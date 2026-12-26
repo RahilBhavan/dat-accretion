@@ -177,7 +177,8 @@ BMNR close (unexplained = ΔR − disclosed cash flows). Between consecutive anc
 previous anchor + issuance = the next anchor exactly (x1.0704 to 7/09, x1.0014 to 8/31, x0.9466 to 11/04); after the
 last anchor they accumulate unscaled until the next filed count. The 8/31 count sits one day after the 8/30 holdings
 week, so that week carries it (the 9/07 week would hold a week of later issuance); the 11/04 count is carried by the
-11/08 week. No buyback falls in an anchor week (the roll raises if one does). Estimates live in balances.csv (`source` says
+11/08 week. No buyback falls in an anchor week (the roll raises if one does). When no week in a segment has an estimate, or the filed
+count is below the roll, the gap is spread evenly over the segment's weeks (B16). Estimates live in balances.csv (`source` says
 "S estimated"), never as actions.csv rows. Awards and warrants follow the in-the-money rule at the week's BMNR close;
 time-based RSUs are 1,097,346 (5/31 10-Q) up to 8/31 and 1,076,449 (8/31 10-K) after; options, warrants and CVI
 warrants are unchanged in the 10-K. Known bias: "acquired" ETH includes staking (~2,500 ETH/week), so it is costed as a

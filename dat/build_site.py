@@ -5,7 +5,7 @@ Per firm-week: m, q, n, p, s, S, dollars moved, filing links, and each attributi
 Observed value to common is recomputed through the engine's states, so the bars can be checked against it.
 """
 import datetime as dt, itertools, json, math, os, sys
-from dat.balances import (read, read_behind, bmnr_s_bias, bmnr_flows, BMNR_10Q, BMNR_10K, BMNR_A0, BMNR_A1, BMNR_LATER,
+from dat.balances import (read, read_behind, bmnr_s_bias, bmnr_flows, BMNR_10Q, BMNR_COUNT_URL, BMNR_A0, BMNR_A1, BMNR_LATER,
                           bmnr_rsu, BMNR_DILUTIVE, SBET_BASIC)
 from dat.engine import states, state_net, CHECK_FROM
 from dat.parse_bmnr import excluded_holdings
@@ -262,6 +262,7 @@ def eth_per_share(data_dir='data'):
         rows.append({'week_end': w, 'eth': int(st['coins']), 'basic': basic, 'per_1000': round(1000 * int(st['coins']) / basic, 4),
                      'estimated': 'anchored' not in b['source'], 'filing_url': st['filing_url']})
     by = {r['week_end']: r for r in rows}
+    counted = [c for c in BMNR_LATER if c[2] in weeks]  # a cover count whose week has no release yet waits, as in bmnr_segments
     # The 7/09 cover count sits between two stated weeks: the range spans ETH held on either side of it.
     before = max(w for w in weeks if w <= BMNR_A1[0])
     a0, lo, hi = by[BMNR_A0[0]], by[before], by[a1_week]
@@ -270,10 +271,10 @@ def eth_per_share(data_dir='data'):
              {'date': BMNR_A1[0], 'shares': BMNR_A1[1], 'what': '10-Q cover', 'share_url': BMNR_10Q,
               'eth_weeks': [before, a1_week], 'eth_urls': [lo['filing_url'], hi['filing_url']],
               'per_1000': [round(1000 * lo['eth'] / BMNR_A1[1], 4), round(1000 * hi['eth'] / BMNR_A1[1], 4)]}]
-    for d, n, wk, what in BMNR_LATER:  # each later count sits between two stated weeks (the first is one day after its week)
+    for d, n, wk, what in counted:  # each later count sits between two stated weeks (the first is one day after its week)
         i = weeks.index(wk)
-        pair = [weeks[i - 1], wk] if wk >= d else [wk, weeks[i + 1]]
-        filed.append({'date': d, 'shares': n, 'what': what, 'share_url': BMNR_10K, 'eth_weeks': pair,
+        pair = [weeks[i - 1], wk] if wk >= d else weeks[i:i + 2]  # the next week's release may not be out yet
+        filed.append({'date': d, 'shares': n, 'what': what, 'share_url': BMNR_COUNT_URL[d], 'eth_weeks': pair,
                       'eth_urls': [by[x]['filing_url'] for x in pair], 'per_1000': [round(1000 * by[x]['eth'] / n, 4) for x in pair]})
     # Out of sample: the same estimate, unscaled, from the 5/31 count to the week holding 7/09.
     flows, prices = bmnr_flows(stated, actions), load(path('prices.csv'))
@@ -287,7 +288,7 @@ def eth_per_share(data_dir='data'):
              'error': round(err), 'error_pct': round(100 * err / BMNR_A1[1], 3)}
     # Out of sample again: from each filed count, the unscaled estimate to the next filed count (BMNR_LATER).
     later, prev_w, prev_n = [], a1_week, BMNR_A1[1]
-    for d, n, wk, what in BMNR_LATER:
+    for d, n, wk, what in counted:
         seg = [w for w in weeks if prev_w < w <= wk]
         est = math.fsum(max(float(flows[w][2]), 0) / close_on_or_before(prices, 'BMNR', w)[1] for w in seg)
         bt = math.fsum(float(a['units']) for a in actions if a['action'] == 'buyback_common' and a['week_end'] in seg)
