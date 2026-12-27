@@ -1,20 +1,30 @@
 {
  "status": "pass",
- "run_at": "2026-12-26T01:25:00Z",
+ "run_at": "2026-12-27T00:57:17Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
-   "compared": "rebuilt 129,643.8052 vs API 129,872.2474: -0.176% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $49,971.00 (API latestPrice), MSTR $65.90 (Yahoo)",
+   "compared": "rebuilt 128,824.3193 vs API 129,056.5101: -0.180% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $49,280.00 (API latestPrice), MSTR $65.90 (Yahoo)",
    "ok": true
   },
   {
    "name": "amplification vs API",
-   "compared": "rebuilt 1.4508 vs API 1.4479: +0.200% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $49,971.00 (API latestPrice), MSTR $65.90 (Yahoo)",
+   "compared": "rebuilt 1.4600 vs API 1.4571: +0.201% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $49,280.00 (API latestPrice), MSTR $65.90 (Yahoo)",
    "ok": true
   },
   {
    "name": "BitMine ETH vs strategicethreserve.xyz",
    "compared": "NOT COMPARED: strategicethreserve.xyz RETIRED, no independent ETH check: https://www.strategicethreserve.xyz/ says it is winding down and lists no BMNR holdings or snapshotDate; rolled ETH after the last site snapshot is not independently checked (stated holdings in the 8-Ks remain the source)",
+   "ok": true
+  },
+  {
+   "name": "BitMine ETH vs 10-Q 2026-05-31",
+   "compared": "release for week 2026-05-31 5,416,901 vs 10-Q 5,416,945: -0.0008% (tolerance 0.1%)",
+   "ok": true
+  },
+  {
+   "name": "BitMine ETH vs 10-K 2026-08-31",
+   "compared": "release for week 2026-08-30 5,901,112 vs 10-K 5,901,837: -0.0123% (tolerance 0.1%)",
    "ok": true
   },
   {
