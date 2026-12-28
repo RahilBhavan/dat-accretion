@@ -1,15 +1,15 @@
 {
  "status": "pass",
- "run_at": "2026-12-28T01:24:03Z",
+ "run_at": "2026-12-28T23:36:41Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
-   "compared": "rebuilt 128,581.6126 vs API 128,814.6477: -0.181% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $49,079.00 (API latestPrice), MSTR $65.90 (Yahoo)",
+   "compared": "NOT COMPARED: Strategy is held at week 2026-12-20 since 2026-12-28 (ValueError: 0001193125-26-509243 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm): unknown BTC column 'btcpurchased/sold')",
    "ok": true
   },
   {
    "name": "amplification vs API",
-   "compared": "rebuilt 1.4628 vs API 1.4598: +0.204% (tolerance 0.5%); state from 8-K for week 2026-12-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm; the API may reflect a newer 8-K), BTC $49,079.00 (API latestPrice), MSTR $65.90 (Yahoo)",
+   "compared": "NOT COMPARED: Strategy is held at week 2026-12-20 since 2026-12-28 (ValueError: 0001193125-26-509243 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm): unknown BTC column 'btcpurchased/sold')",
    "ok": true
   },
   {
