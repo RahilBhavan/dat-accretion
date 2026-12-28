@@ -6,7 +6,7 @@
 | BitMine | 2026-12-20 | 0.861 | BMNP $96.00 | $86.12 | BMNP above break-even |
 | SharpLink | 2026-11-02 (last filed) | 0.697 | no preferred | m = 1 | issue if m > 1; buy back if m < 1 |
 
-<sub>STRC closed at $95.08 on 2026-12-18 (q = 0.9508). BMNP closed at $96.00 on 2026-12-18 (q = 0.9600). SBET closed at $6.49 on 2026-11-02. SharpLink's filings state ETH holdings only on 2026-06-16, 2026-06-28, 2026-06-30, 2026-08-03, 2026-09-30, 2026-11-02.</sub>
+<sub>STRC closed at $95.08 on 2026-12-18 (q = 0.9508). BMNP closed at $96.00 on 2026-12-18 (q = 0.9600). SBET closed at $6.49 on 2026-11-02. SharpLink's filings state ETH holdings only on 2026-06-16, 2026-06-28, 2026-06-30, 2026-08-03, 2026-09-30, 2026-11-02. BitMine is shown as of 2026-12-20: a later filing is not yet included. Strategy is shown as of 2026-12-20: a later filing is not yet included.</sub>
 
 <sub>Key. m, net mNAV: share price over net coin value per share. q: preferred close over its $100 notional. Net sats: net bitcoin per share in satoshis (100 million per BTC). Rotation: for Strategy, sell common and retire STRC; for BitMine, sell BMNP and buy back common. STRC: Strategy's perpetual preferred, $100 stated amount. BMNP: BitMine's 9.50% cumulative preferred, $100 liquidation preference. A rotation is a test, not a record of trades: BitMine's filings show 1 BMNP sale, week ending 2026-06-14; and 1 BMNP buyback, week ending 2026-12-20. A preferred buyback alone adds while its price is below $100, at any m.</sub>
 
