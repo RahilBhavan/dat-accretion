@@ -81,6 +81,8 @@ def partial(firm, week):
 def firm_weeks(data_dir, firm):
     bal, weekly, stated, actions = load(data_dir, firm)
     sts = states(firm, bal, weekly, stated, actions)
+    reports = {r['week_end']:r['filed'] for r in stated}
+    from dat.observation import issue
     sale_m = {(r['week_end'], r['usd']): float(r['m']) for r in read(os.path.join(data_dir, 'attribution.csv'))
               if r['firm'] == firm and r['action'] == 'issue_common'}
     out = []
@@ -89,7 +91,7 @@ def firm_weeks(data_dir, firm):
         sales = [{'usd': float(a['usd']), 'units': float(a['units']), 'm': sale_m[(w, format(float(a['usd']), '.0f'))]}
                  for a in actions if a['action'] == 'issue_common' and a['week_end'] == w and w != bal[0]['date']]
         retired = [a for a in actions if a['action'] == 'retire_pref' and a['ticker'] == FIRMS[firm][2] and a['week_end'] == w]
-        out.append({'week_end': w, 'C': st['C'], 'R': st['R'], 'p': st['p'], 's': st['s'],
+        out.append({'week_end': w, 'filed':reports[w], 'price_date':weekly[w]['price_date'], 'offering':issue(dict(firm=firm,week_end=w)), 'C': st['C'], 'R': st['R'], 'p': st['p'], 's': st['s'],
                     'q': float(weekly[w]['q']) if weekly[w]['q'] else None, 'common': st['basic'] + st['awards'],
                     'prefs': st['prefs'], 'options': [list(o) for o in st['options']], 'n': x['n'], 'm': x['mnav'],
                     'S': x['S'], 'sales': sales,

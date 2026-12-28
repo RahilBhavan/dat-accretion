@@ -362,3 +362,15 @@ footer { border-top: 2px solid var(--fg); padding: 26px 0 44px; font-size: var(-
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print { .site-bar, .picker, .tab-bar, .toast, .result-actions { display: none; } }
 @media (min-width: 761px) and (max-width: 880px) { .site-bar-inner:has(.bar-link) { gap: 12px; } .site-bar-inner:has(.bar-link) .top-nav { gap: 0; } .site-bar-inner:has(.bar-link) .top-nav a { padding: 10px 8px; } }
+@media (max-width: 540px) {
+  .filing-page .site-bar-inner, .filing-page .top-nav { flex-wrap: wrap; height: auto; gap: 4px; }
+  .filing-page .site-bar { position: static; height: auto; }
+  .filing-page .top-nav a { padding: 10px 6px; }
+}
+body.evidence main { max-width: 860px; padding-block: 1.5rem 4rem; }
+body.evidence section { padding-block: 2rem; }
+body.evidence h2 { margin-block: 2.25rem 1rem; }
+body.evidence p { margin-block: 1rem; max-width: 70ch; }
+body.evidence [role=region] { margin-block: 1.5rem; }
+#missing:not([hidden]) { padding: 1.5rem 0; }
+body.evidence { display: block; margin: 0; }

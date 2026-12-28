@@ -33,9 +33,14 @@ def last_weeks(data_dir):
     return {f: max(r['week_end'] for r in rows if r['firm'] == f) for f, _, _ in ANCHORS}
 
 
-def newer(filings, period):
-    """Filings whose report period is after `period` (the anchor's)."""
-    return [f for f in filings if f['period'] > period]
+# Record only reviewed same-period amendment accessions, with a reconciliation in the commit.
+REVIEWED_AMENDMENTS = frozenset()
+
+
+def newer(filings, period, reviewed=REVIEWED_AMENDMENTS):
+    """Later periods and unreviewed amendments to the current anchor."""
+    return [f for f in filings if f['period'] > period or (f['period'] == period and f.get('form','').endswith('/A')
+                                               and f.get('accession') not in reviewed)]
 
 
 def reanchor_filings():
@@ -170,6 +175,23 @@ def main(data_dir='data'):
         step(name, data_dir)
     print('last week: ' + ', '.join(f'{f} {before[f]} -> {after[f]}' for f in after))
     return 2 if held else 0
+
+
+def corrections(before, after):
+    """Existing prices, deleted rows and backfills count. Ordinary daily appends do not."""
+    import csv
+    from io import StringIO
+
+    def records(text):
+        return {(row['ticker'], row['date']): float(row['close'])
+                for row in csv.DictReader(StringIO(text))}
+
+    old, new = records(before), records(after)
+    last = {}
+    for ticker, day in old:
+        last[ticker] = max(day, last.get(ticker, ''))
+    return any(new.get(key) != price for key, price in old.items()) or any(
+        day <= last.get(ticker, '') and (ticker, day) not in old for ticker, day in new)
 
 
 if __name__ == '__main__':

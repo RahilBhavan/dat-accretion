@@ -65,16 +65,17 @@ Break-even is $100 × net mNAV. Strategy's rotation adds while STRC is below it.
 
 - **STRC closed below break-even in 31 of 32 filed weeks.** The exception is the week ending 2026-11-29: STRC closed at
   $98.90 against $96.84. A week later break-even was $115.12 and STRC closed at $87.06.
-- **BMNP crossed once.** It was below break-even in the 18 weeks ending 2026-06-14 to 2026-10-11, and above it in the 10
-  weeks ending 2026-10-18 to 2026-12-20. In the week ending 2026-10-11 the gap was $0.14, smaller than the possible error in
-  BitMine's estimated share count, so that week could sit on either side.
+- **BMNP crossed once in 27 market closes.** It closed below break-even for 17 weeks from June 21 through October 11,
+  then above for 10 weeks through December 20. The June 14 observation uses the $80 issue price. On October 11,
+  removing estimated staking rewards from cash purchases and refitting to filed counts moves the common multiple
+  from 0.996660 to 0.997243. Both exceed the preferred ratio of 0.995300.
 - **BitMine's BMNP sale and its common buybacks fell in different weeks.** The sale was booked in the week ending 2026-06-14.
   The buybacks run from the week ending 2026-07-19 to the week ending 2026-12-13; BMNP was above break-even in 2 of those 7
   weeks (10/25 and 12/13).
 
 ## Limits
 
-- BitMine's share count is estimated between filings and carries an upward bias, up to 0.32% of S by 2026-12-20. Its next
+- BitMine's share count is estimated between filings and may change when the company files again. The refit removes 0.039% of December 20 diluted shares. The separate 0.32% bound ignores anchor scaling. Its next
   10-Q will replace those estimates, so its rows here can change.
 - BitMine's and SharpLink's residuals are reported, not tested.
 - SharpLink has six filed dates. Nothing is filled in between them.

@@ -64,6 +64,7 @@ function simulate() {
   const form = $('sim'), f = options(form, 'firm', [['source', (v, x) => v === 'pref' && !x.pref], ['what', (v, x) => (v === 'pref' && !x.pref) || v === val(form, 'source') || (v === 'hold' && val(form, 'source') === 'cash')]]);
   const w = last(f), bad = invalid(form);
   $('sim-note').innerHTML = 'Starts from ' + f.name + ' on ' + longDate(w.week_end) + ': common at ' + price(w.s) + (f.pref ? ', ' + f.pref + ' at ' + price(100 * w.q) : '') + ', ' + f.coin + ' at ' + price(w.p) + '. ' + estimated(f) + esc(f.rate_note) + rateEnded(f) + ' ' + link(f.rate_url, 'Filing') + '.';
+  $('sim-note').append(' Quotes ' + w.price_date + ', filed ' + w.filed + '.');
   $('sim-table').innerHTML = '';
   if (bad) { $('sim-result').innerHTML = problem(bad); return; }
   const source = val(form, 'source'), what = val(form, 'what'), x = dec(form, 'usd') * 1e6;
@@ -74,6 +75,11 @@ function simulate() {
   $('sim-result').innerHTML = card(f.name + ', ' + usd(x) + ', hypothetical', bps(ch), 'This trade ' + verb(ch) + ' net coins per share',
     rows([[SOURCE[source], bps(r.sourceDn / a.n)], [USE[what], bps(r.useDn / a.n)], ['Value to common', signed(usd(Math.abs((b.n - a.n) * b.S * w.p)), ch)]])
     + (f.pref ? '<p>Break-even: ' + f.pref + ' at ' + price(100 * a.m) + ' for a trade between common and preferred, before costs.</p>' : '<p>Break-even: common at ' + price(w.p * a.n) + ', before costs.</p>'));
+  $('sim-note').append(' Changes diluted shares by ' + ((b.S / a.S - 1) * 100).toFixed(2) + '%. Share authorization and market depth unknown.');
+  if (['common','pref'].includes(source) && ['common','pref'].includes(what)) {
+    const c = dec(form, 'cost') / 100, factor = (1 - c) / (1 + c);
+    $('sim-note').append(' After both costs, break-even is ' + price(100 * a.m * (source === 'pref' ? 1 / factor : factor)) + ' before dividends. Check issuance floors separately.');
+  }
   const line = (k, g) => '<tr><th scope="row">' + k + '</th><td>' + g(a, w, r.cover[0]) + '</td><td>' + g(b, r.state, r.cover[1]) + '</td></tr>';
   $('sim-table').innerHTML = '<thead><tr><th scope="col">' + f.name + '</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>'
     + line('Net coins per share', z => perShare(f, z.n)) + line('Coins held', (z, s) => num(s.C) + ' ' + f.coin) + line('Diluted shares', z => (z.S / 1e6).toFixed(1) + 'M') + line('Dollar assets', (z, s) => usd(s.R))
@@ -86,11 +92,17 @@ function replay() {
   const f = options(form, 'rfirm', [['rule', (v, x) => (v === 'retire' && !x.pref) || (v === 'skip' && !x.weeks.some(w => w.sales.length))]]);
   form.querySelectorAll('[data-not]').forEach(l => { l.hidden = val(form, 'rule') === l.dataset.not; });
   if (rule !== val(form, 'rule')) return replay();
+  $('decisions').replaceChildren();
+  $('rep-csv').removeAttribute('href');
   $('rep-chart').innerHTML = $('rep-chart-title').textContent = $('rep-chart-note').textContent = $('rep-note').textContent = '';
   const bad = invalid(form);
   if (bad) { $('rep-result').innerHTML = problem(bad); return; }
   const limit = dec(form, 'limit'), source = val(form, 'rsource');
   const r = M.replay(f, { rule, limit, usd: dec(form, 'rusd') * 1e6, source, cost: dec(form, 'rcost') / 100 });
+  const matrix = [['Firm','Balance','Quote','Filed','Rule','Source','Cost %','Limit','Signal','Shares','USD','Filed net/share','Rule net/share','Decision'],
+    ...r.rows.map((x,i) => [val(form,'rfirm'),x.week_end,f.weeks[i].price_date,f.weeks[i].filed,rule,rule==='skip'?'':source,rule==='skip'?'':dec(form,'rcost'),limit,x.signal ?? '',x.quantity,x.done,x.filed,x.rule,x.reason])];
+  $('decisions').innerHTML = matrix.map((row,i) => '<tr>' + row.map(x => i ? '<td>' + esc(String(x)) + '</td>' : '<th scope="col">' + x + '</th>').join('') + '</tr>').join('');
+  $('rep-csv').href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(matrix.map(row => row.join(',')).join('\n'));
   const c0 = r.filed, c1 = r.end.net, count = k => num(k) + (f.pref ? ' week' : ' filed date') + (k === 1 ? '' : 's');
   const facts = rule === 'skip' ? [['Sales left out', count(r.trades) + ', ' + usd(r.spent)], ['Shares not issued', num(-r.d.common / 1e6, 1) + 'M']]
     : [['Trades made', count(r.trades) + ', ' + usd(r.spent)], rule === 'buyback' ? ['Shares bought back', num(-r.d.common / 1e6, 1) + 'M'] : [f.pref + ' retired by the rule', usd(r.retired)]];
@@ -185,9 +197,11 @@ function toast(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $('toast').classList.remove('on'); $('toast').textContent = ''; }, 2600);
 }
+const vintage = () => FIRMS.map(k => k + '-' + last(DATA.firms[k]).week_end).join('_');
 function copy(form) {
   const to = new URL(location.pathname, location.origin);
   to.search = new URLSearchParams(new FormData(form));
+  to.searchParams.set('vintage', vintage());
   to.hash = form.closest('section').id;
   const url = to.href;
   const failed = () => { history.replaceState(null, '', url); toast('Copy failed. The link is now in the address bar.'); };
@@ -222,6 +236,19 @@ fetch('playbook.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status
   document.querySelectorAll('[data-firms]').forEach(s => { s.innerHTML = FIRMS.map(k => '<option value="' + k + '">' + d.firms[k].name + '</option>').join(''); });
   $('rep').elements.rfirm.value = 'BMNR';
   const q = new URLSearchParams(location.search), tools = { sim: simulate, rep: replay, str: stress, dl: deal };
+  $('vintage').textContent = (q.has('vintage') && vintage() !== q.get('vintage') ? 'Balance dates changed since this link was copied. ' : '') + 'Uses the latest available balances. Revisions can change the results.';
+  $('match').onclick = () => {
+    const el = $('sim').elements;
+    el.firm.value = 'BMNR';
+    simulate();
+    el.source.value = 'pref';
+    simulate();
+    el.what.value = 'common';
+    const factor = .99 * .995 / 1.005;
+    el.cost.value = 100 * (1 - factor) / (1 + factor);
+    simulate();
+    $('sim-note').append(' Equivalent price threshold for a 1% fee and 0.5% slippage per leg at zero carry and unchanged dilution. The stress case uses December 20 balances.');
+  };
   if (q.has('base')) fromLink({ elements: [$('dl').elements.base] }, q);
   fillDeal();
   for (const [id, run] of Object.entries(tools)) {

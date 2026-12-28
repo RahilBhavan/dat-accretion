@@ -499,5 +499,18 @@ def main(data_dir='data'):
     return 1 if bad or missing or not strc_ok or not q3_ok else 0
 
 
+def staking_sensitivity(data_dir='data'):
+    """Signed share reduction after repricing inferred rewards and refitting every anchor."""
+    bal, weekly, stated, actions = load(data_dir, 'BMNR')
+    flows = bmnr_flows(stated, actions)
+    stake = {r['week_end']: float(r['eth_est']) for r in read(os.path.join(data_dir, 'staking.csv'))}
+    adjusted = {w: (d, flow, float(rest) - stake[w] * weekly[w]['p'])
+                for w, (d, flow, rest) in flows.items()}
+    def fit(values):
+        return bmnr_segments(sorted(weekly), values, {w:r['s'] for w,r in weekly.items()}, actions)[0]
+    base, revised = fit(flows), fit(adjusted)
+    return {r['date']: (base[r['date']][0] - revised[r['date']][0]) / float(r['shares_diluted']) for r in bal}
+
+
 if __name__ == '__main__':
     sys.exit(main(*sys.argv[1:]))

@@ -170,7 +170,7 @@ def split_svg(d, firm, asof):
 def gap_rows(weeks, firm):
     return [{'week_end': w['week_end'], 'close': round(LIQ_PREF * w['q'], 2), 'be': round(LIQ_PREF * w['m'], 2),
              'gap': round(round(LIQ_PREF * w['q'], 2) - round(LIQ_PREF * w['m'], 2), 2)}
-            for w in weeks if w['firm'] == firm and w['m'] is not None and w['q'] is not None]
+            for w in weeks if w['firm'] == firm and w['m'] is not None and w['q'] is not None and w.get('preferred_source') != 'issue']
 
 
 def gap_counts(rows):
@@ -240,7 +240,7 @@ def ease(t):
 
 def replay(d, asof):
     pts = {f: {w['week_end']: (w['q'], w['m']) for w in d['weeks']
-               if w['firm'] == f and w['m'] is not None and w['q'] is not None} for f in ('MSTR', 'BMNR')}
+               if w['firm'] == f and w['m'] is not None and w['q'] is not None and w.get('preferred_source') != 'issue'} for f in ('MSTR', 'BMNR')}
     dates = sorted(set(pts['MSTR']) | set(pts['BMNR']))
     qs = [q for f in pts for q, _ in pts[f].values()]
     ms = [m for f in pts for _, m in pts[f].values()]

@@ -46,14 +46,19 @@ jobs:
           [ "$code" = 0 ] || [ "$code" = 2 ]
       # memo.pdf differs on every build (Chrome stamps the creation time), so it alone is not a change; it rides
       # along in the commit below when something else changed. data/check.json is gitignored (the data branch has it).
-      # A scheduled run publishes only when a filing changed the rows or a hold started or ended: prices move every day,
+      # A scheduled run picks up changes to filed or derived rows, staking inputs and holds. Daily prices move often,
       # and a week's figures use that week's closes. A run started by hand publishes any change.
       # Asked before the PDF, pytest and check.py: with nothing to publish, those three are skipped (decision O18).
       - name: anything changed?
         id: diff
         run: |
           paths=(data docs site ':!docs/memo.pdf')
-          [ "${{ github.event_name }}" != schedule ] || paths=(data/actions.csv data/stated.csv data/behind.csv)
+          [ "${{ github.event_name }}" != schedule ] || paths=(data/actions.csv data/stated.csv data/behind.csv data/staking.csv data/balances.csv data/attribution.csv data/weekly.csv)
+          if [ "${{ github.event_name }}" = schedule ]; then
+            git show HEAD:data/prices.csv > "$RUNNER_TEMP/old-prices.csv"
+            correction=$(python -c 'import sys; from dat.refresh import corrections; print(corrections(open(sys.argv[1]).read(), open("data/prices.csv").read()))' "$RUNNER_TEMP/old-prices.csv")
+            if [ "$correction" = True ]; then paths+=(data/prices.csv); fi
+          fi
           if [ -n "$(git status --porcelain -- data/behind.csv)" ]; then echo "held=changed" >> "$GITHUB_OUTPUT"; fi
           if [ -z "$(git status --porcelain -- "${paths[@]}")" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"; echo "no change in ${paths[*]}"
