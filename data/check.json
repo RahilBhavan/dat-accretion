@@ -1,6 +1,6 @@
 {
  "status": "pass",
- "run_at": "2026-12-29T03:47:25Z",
+ "run_at": "2026-12-29T09:36:13Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
@@ -167,5 +167,6 @@
    "compared": "67 of 67 unique URLs returned 200",
    "ok": true
   }
- ]
+ ],
+ "inputs_sha256": "692e5e94fdf3fcefdb7b1cc4558d8697096ddfef7834711f6987ca434ceb95fd"
 }
