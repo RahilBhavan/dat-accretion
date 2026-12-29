@@ -31,6 +31,7 @@ jobs:
           git show FETCH_HEAD:data/check.json > /tmp/check.json
           python -c 'import json; assert json.load(open("/tmp/check.json"))["status"] == "pass"'
           mv /tmp/check.json data/check.json
+      - run: python -m dat.receipt
       - run: DAT_DAILY_CLOSES=1 python -m dat.build_site
       - run: python -m dat.capital
       - run: python -m dat.history_site
@@ -40,6 +41,7 @@ jobs:
           cp -r site/. _site/
           cp data/*.csv _site/data/
           cp -r data/capital _site/data/capital
+          python -m dat.stage _site
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
   deploy:

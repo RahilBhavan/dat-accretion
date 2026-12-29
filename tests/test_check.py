@@ -17,7 +17,7 @@ def offline(data_dir):
 def test_all_pass_exit_0_and_shape(tmp_path):
     assert check.main(str(tmp_path), [ok]) == 0
     d = json.loads((tmp_path / 'check.json').read_text())
-    assert set(d) == {'status', 'run_at', 'checks'} and d['status'] == 'pass'
+    assert set(d) == {'status', 'run_at', 'checks', 'inputs_sha256'} and d['status'] == 'pass'
     assert dt.datetime.strptime(d['run_at'], '%Y-%m-%dT%H:%M:%SZ')
     assert d['checks'] == [{'name': 'a', 'compared': '1 vs 1', 'ok': True}, {'name': 'b', 'compared': '2 vs 2', 'ok': True}]
 

@@ -63,6 +63,10 @@ def render():
     events = read('history_events.csv')
     gaps = ''.join(f'<li>{link(r["gap_url"], r["gap_period"])} · {number(r["difference"])} BTC '
                    f'before the {link(r["filing_url"], r["filed"])} update</li>' for r in events if r['gap_period'])
+    gaps_by_period = {r['gap_period']: number(r['difference']) for r in events if r['gap_period']}
+    coverage = ''.join(f'<tr><th scope="row">{link(r["filing_url"], r["period"])}</th>'
+                       f'<td>{number(r["held"])}</td><td>{gaps_by_period.get(r["period"], "None flagged")}</td>'
+                       '<td>Quarter only</td><td>Aggregate only</td></tr>' for r in qs)
     events.extend(weekly())
     events.sort(key=lambda r: r['filed'])
     years = sorted({r['filed'][:4] for r in events})
@@ -82,8 +86,9 @@ def render():
     return f'''<!doctype html>
 <!-- design-owner: rahil-design because this is Rahil's public research archive. Proofline 1.0.0 -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Strategy bitcoin holdings, financing records and quarterly coverage since 2020.">
 <title>Strategy’s bitcoin and financing history since 2020</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="history.css"></head>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="history.css"></head>
 <body id="top"><main>
 <a class="brand" href="index.html">← DAT Accretion</a>
 <h1>Strategy’s bitcoin purchases and financing</h1>
@@ -92,6 +97,9 @@ def render():
 <p>Open a quarter for cash flows. Select a filing date for the original SEC document.</p>
 <p class="note">Quarterly totals run through {qs[-1]['period']}. Quarterly flows use the change in year-to-date totals. The first includes July 2020. Negative amounts are outflows.</p>
 <p class="note">The filing list shows reported windows. Some overlap or span quarters, so use the quarterly totals for sums. Units are BTC or shares as reported, including pre-split shares. ATM means at-the-market stock sale. Dollar amounts are transaction sizes unless labeled otherwise. Cash flows alone cannot tie each purchase to a specific financing.</p>
+<details class="fold"><summary>Quarterly coverage and limits</summary>
+<p>Filed holdings control the totals. Gaps are already inside those totals. Unflagged rows can still lack exact transaction dates or funding links. The matrix describes the quarterly source alone.</p>
+<div role="region" tabindex="0" aria-label="Quarter coverage" style="overflow:auto"><table><thead><tr><th>Period</th><th>Held BTC</th><th>BTC gap</th><th>Timing</th><th>Funding</th></tr></thead><tbody>{coverage}</tbody></table></div></details>
 <details class="fold" id="gaps"><summary>{len([r for r in events if r['gap_period']])} gaps in the purchase record</summary>
 <p>These differences between successive holdings and itemized purchases are covered by quarterly totals. They are not individual trades. Each link opens the quarterly report or the next disclosure.</p>
 <ul>{gaps}</ul><p>Quarterly financing lines can include several transactions. The list below covers selected financing disclosures and does not itemize every cash flow. Weekly attribution starts in June 2026.</p></details>

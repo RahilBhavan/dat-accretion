@@ -7,7 +7,8 @@ memo.html (README, "Memo"); refresh.yml builds it on weekdays, CI does not. Font
 resolves from docs/ both locally and in refresh.yml (file://$PWD/docs/memo.html).
 """
 import html, math, os, sys
-from dat.balances import read, bmnr_s_bias
+from dat.observation import issue
+from dat.balances import staking_sensitivity, read, bmnr_s_bias
 from dat.build_site import build, behind_sentence, FIRMS, counts, counts_sentence, title, s_bias_text, listed, BMNR_COUNTS
 
 PAGE = 'https://rahilbhavan.github.io/dat-accretion/'
@@ -27,40 +28,37 @@ SERIF = '"Source Serif 4", Georgia, serif'
 
 
 def _bmnr(weekly):
-    return [r for r in weekly if r['firm'] == 'BMNR' and r['m'] and r['q']]
+    return [r for r in weekly if r['firm'] == 'BMNR' and r['m'] and r['q'] and not issue(r)]
 
 
 def week_biases(data_dir, weekly):
-    """{BitMine week with m and q: its own S bias} (dat.balances.bmnr_s_bias as of that week)."""
-    return {r['week_end']: bmnr_s_bias(data_dir, r['week_end'])[0] for r in _bmnr(weekly)}
+    """Signed fractional reductions from refitting both paths to the same filed counts."""
+    path = staking_sensitivity(data_dir)
+    return {r['week_end']: path[r['week_end']] for r in _bmnr(weekly)}
 
 
 def bias_flips(weekly, biases):
-    """BitMine weeks where m is above q but removing that week's own S bias puts it at or below q (the rotation would
-    add there). Weeks with m already at or below q are not flips: the bias does not explain that gap."""
+    """Count only strict changes of direction."""
     missing = [r['week_end'] for r in _bmnr(weekly) if r['week_end'] not in biases]
     if missing:  # raise, not assert: must hold under python -O too
         raise ValueError(f'BitMine weeks {missing} have no S bias: rerun dat.balances')
-    return [r['week_end'] for r in _bmnr(weekly) if float(r['m']) > float(r['q']) >= float(r['m']) * (1 - biases[r['week_end']])]
+    return [r['week_end'] for r in _bmnr(weekly) if (float(r['m']) - float(r['q'])) * (float(r['m']) * (1 - biases[r['week_end']]) - float(r['q'])) < 0]
 
 
 def closest(weekly, biases):
-    """Footnote on the weeks nearest m = q, from weekly.csv. biases: {BitMine week: S bias as a share of S at that
-    week} (dat.balances.bmnr_s_bias). Each week is tested against its own bias; the text states the latest."""
-    rows = lambda f: [r for r in weekly if r['firm'] == f and r['m'] and r['q']]
+    rows = lambda f: [r for r in weekly if r['firm'] == f and r['m'] and r['q'] and not issue(r)]
     near = {}
     for f in ('MSTR', 'BMNR'):
         r = min(rows(f), key=lambda r: abs(float(r['m']) / float(r['q']) - 1))
         d = float(r['m']) / float(r['q']) - 1
-        near[f] = f"{FIRMS[f]['name']} {r['week_end']}, m {abs(d):.2%} {'above' if d > 0 else 'below'} q"
+        gap = f"{abs(d):.2%} {'above' if d > 0 else 'below'} q" if d else "equal to q"
+        near[f] = f"{FIRMS[f]['name']} {r['week_end']}, m {gap}"
     cross = bias_flips(weekly, biases)
     asof = max(r['week_end'] for r in rows('BMNR'))
-    tail = ("removing it moves no BitMine week from above q to at or below it." if not cross else
-            f"removing it moves m from above q to at or below it in {len(cross)} of {len(rows('BMNR'))} BitMine weeks "
-            f"({', '.join(cross)}), where BitMine's rotation would add.")
-    return (f"Closest weeks to the line: {near['MSTR']}; {near['BMNR']}. BitMine's estimated diluted share count S "
-            f"carries {s_bias_text(biases[asof], asof)} because its releases count staked ETH as purchased, which this "
-            f"memo costs as cash; the bias raises m by the same proportion, and {tail}")
+    tail = ', '.join(cross) or 'none'
+    return (f"Closest closes to the line were {near['MSTR']} and {near['BMNR']}. Removing estimated rewards from "
+            f"cash purchases and refitting to filed anchors changes estimated shares by {-biases[asof]:+.3%} on {asof}. "
+            f"Direction reversals in {len(rows('BMNR'))} quoted weeks: {tail}.")
 
 
 def mark(firm, cx, cy, r, style):
@@ -92,7 +90,7 @@ def map_svg(weeks, ppu=420):
     weeks are open marks joined in date order, each firm's line in its own dash pattern."""
     # SharpLink has no preferred (q None): its marks sit at q = 1, where m = q is m = 1 (as on the page).
     pts = [{**w, 'qx': 1.0 if w['q'] is None else w['q']} for w in weeks
-           if w['m'] is not None and (w['q'] is not None or w['firm'] == 'SBET')]
+           if w.get('preferred_source') != 'issue' and w['m'] is not None and (w['q'] is not None or w['firm'] == 'SBET')]
     (qlo, qhi), (mlo, mhi) = domain(pts)
     mlo -= 0.07  # a strip under the data for the BitMine region label (below the diagonal, as q > m there)
     M = {'l': 36, 'r': 78, 't': 52, 'b': 88}
@@ -104,7 +102,7 @@ def map_svg(weeks, ppu=420):
     qs, ms = [w['qx'] for w in pts], [w['m'] for w in pts]
     base = M['t'] + ph
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
-         'aria-label="Break-even map: net mNAV m against preferred price over notional q, one mark per firm-week" '
+         'aria-label="Break-even map: net mNAV m against preferred price over notional q, one mark per quoted firm-week or SharpLink observation" '
          f'font-family=\'{MONO}\' font-size="10" fill="#222">',
          f'<style>\n{FONT_FACE}\n</style>',
          f'<rect width="{W}" height="{H}" fill="#fff"/>']
@@ -156,7 +154,7 @@ def map_svg(weeks, ppu=420):
 
 def table(d, flips=()):
     """Answer first: each firm's latest m, preferred close and break-even. -> (header, rows, caption).
-    flips: BitMine weeks where the S bias puts m at or below q (bias_flips); the BitMine row is marked when its week
+    flips: BitMine weeks where the staking refit changes the sign of m minus q (bias_flips); the BitMine row is marked when its week
     is one of them, and the caption says why."""
     h = {x['firm']: x for x in d['headline']}
     rows, extra = [], []
@@ -165,7 +163,7 @@ def table(d, flips=()):
         cond = f"{x['pref']} {side} break-even"
         if f == 'BMNR' and x['week_end'] in flips:
             cond += '*'
-            extra.append(f"*BitMine's {x['week_end']} gap between m and q is within the S-estimate bias; see the "
+            extra.append(f"*BitMine's {x['week_end']} gap between m and q changes sign under the staking refit; see the "
                          "note under the map.")
         rows.append([FIRMS[f]['name'], x['week_end'], f"{x['m']:.3f}", f"{x['pref']} ${x['pref_close']:.2f}",
                      f"${x['break_even']:.2f}", cond])
@@ -244,7 +242,7 @@ def footnote(c, weekly, biases, stated):
     cash = listed(sorted(r['week_end'] for r in stated if r['firm'] == 'SBET' and r['usd_reserve']))
     return [closest(weekly, biases),
         f"Period: Strategy weeks ending {m0} to {m1} ({n} filed dates, including the {quarter} quarter-end holdings "
-        f"rows); BitMine weeks ending {b0} to {b1} ({k} weeks with a BMNP price; BMNP was issued 2026-06-10); SharpLink "
+        f"rows); BitMine weeks ending {b0} to {b1} ({k} market closes, excluding the $80 issue on 2026-06-10); SharpLink "
         f"filed holdings dates {s0} to {s1} ({y} dates; SharpLink states holdings only on those dates, and this memo "
         "carries nothing forward between them).",
         "Sources: Strategy weekly 8-Ks, Q2 and Q3 10-Qs (EDGAR CIK 1050446); BitMine weekly 8-K releases, the 5/31 10-Q and the 8/31 10-K (EDGAR CIK "
@@ -271,7 +269,7 @@ def md(t, tab, key, paras, cause, notes):
     ch, crows, ccap = cause
     return '\n\n'.join([f'# {t}', md_grid(header, rows), f'<sub>{caption}</sub>', f'<sub>{key}</sub>', *paras,
                         md_grid(ch, crows), f'<sub>{ccap}</sub>',
-                        '![Break-even map: m against q, one mark per firm-week](map.svg)',
+                        '![Break-even map: m against q, one mark per quoted firm-week or SharpLink observation](map.svg)',
                         '---', *(f'<sub>{x}</sub>' for x in notes),
                         f'<sub>Page: {PAGE}. Method: {REPO}/blob/main/docs/methodology.md. '
                         f'Code and data: {REPO}. Definition source: {FWP}.</sub>']) + '\n'
@@ -329,6 +327,7 @@ def main(data_dir='data', out='docs'):
     c = counts(weekly)
     biases = week_biases(data_dir, weekly)
     notes = footnote(c, weekly, biases, read(os.path.join(data_dir, 'stated.csv')))
+    notes[0] += ' Separate unscaled estimate: ' + s_bias_text(*bmnr_s_bias(data_dir)) + '.'
     t, paras, svg = title(d['headline']), paragraphs(c), map_svg(d['weeks'])
     key = KEY + ' ' + bmnp_trades(read(os.path.join(data_dir, 'actions.csv')))
     tab, cause = table(d, bias_flips(weekly, biases)), causes(d)

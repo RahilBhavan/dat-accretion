@@ -22,3 +22,8 @@ data/check.json
 # uv lock: CI installs with pip from requirements-dev.txt, compiled from pyproject (see that file's header)
 uv.lock
 site/history.html
+
+site/research.html
+site/pilot.csv
+site/diagnostics.csv
+site/orders.csv

@@ -677,12 +677,12 @@ const p = dialPoint("price", be, 12);
 beDot.setAttribute("cx", p[0].toFixed(2));
 beDot.setAttribute("cy", p[1].toFixed(2));
 }
-outs.m.textContent = b.text.m;
+outs.m.textContent = opts.bare ? shown.m.toFixed(6) : b.text.m;
 }
 if (shown.price !== drawn.price) {
 drawn.price = shown.price;
 pointers.price.setAttribute("d", knobPointer("price", shareOf("price", shown.price)));
-outs.price.textContent = b.text.price;
+outs.price.textContent = opts.bare ? "$" + shown.price.toFixed(4) : b.text.price;
 }
 const one = b.text.breakEven;
 const two = b.text.perRaise;
@@ -701,8 +701,8 @@ const b = balance(target.m, target.price);
 const t = b.text;
 if (opts.describe) {
 const said = opts.describe(target.m, target.price);
-ranges.m.setAttribute("aria-valuetext", `m ${t.m}; ${said}`);
-ranges.price.setAttribute("aria-valuetext", `${t.price}; ${said}`);
+ranges.m.setAttribute("aria-valuetext", `m ${target.m}; ${said}`);
+ranges.price.setAttribute("aria-valuetext", `$${target.price}; ${said}`);
 return;
 }
 const tail = `break-even STRC ${t.breakEvenValue}; sale ${t.sale}, retirement ${t.retirement}, ${t.total} per $120 raised`;
@@ -710,7 +710,7 @@ ranges.m.setAttribute("aria-valuetext", `m ${t.m}; ${tail}`);
 ranges.price.setAttribute("aria-valuetext", `STRC ${t.price}; ${tail}`);
 }
 function emit(source, m, price) {
-const key = m.toFixed(4) + "|" + price.toFixed(3);
+const key = m + "|" + price;
 if (key === lastEmit) return;
 lastEmit = key;
 const b = balance(m, price);

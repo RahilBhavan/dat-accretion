@@ -92,7 +92,7 @@ mark:target { outline: 2px solid var(--accent); outline-offset: 1px; }
 }
 
 /* Rows the filing reports as all dashes carry no activity: gray, so the eye lands on rows that moved. Text unchanged. */
-table.data tr.nil td { color: var(--gray2); }
+table.data tr.nil td { color: var(--muted); }
 
 /* The share price split (dat/filings.py ruler): one scale, the share price in the accent, its three factors in
    grays, labels at the line ends, a range frame instead of an axis. */

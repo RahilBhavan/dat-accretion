@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261226d"><!-- design-lint: allow static site stylesheet -->
+<link rel="stylesheet" href="style.css?v=20261228c"><!-- design-lint: allow static site stylesheet -->
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
@@ -33,7 +33,7 @@
       <span>DAT Accretion</span>
     </a>
     <nav class="top-nav" aria-label="Sections">
-      <a href="#week" data-sec="week">Week</a><a href="#history" data-sec="history">History</a><a href="#try" data-sec="try">Try it</a><a href="#method" data-sec="method">Method</a><a href="capital/index.html">Investors</a>
+      <a href="#week" data-sec="week">Filing</a><a href="#history" data-sec="history">Trends</a><a href="#try" data-sec="try">Try it</a><a href="#method" data-sec="method">Method</a><a href="capital/index.html">Investors</a>
     </nav>
     <a class="bar-link" href="playbook.html">Playbook</a>
     <button type="button" id="theme" class="icon-btn" aria-label="Switch to dark theme">
@@ -46,9 +46,10 @@
 <main id="main">
 <section id="top" class="hero" aria-labelledby="title">
   <div class="hero-text">
-    <h1 id="title">What each week's filings did to coins per share</h1>
-    <p class="dek">Strategy, BitMine and SharpLink sell stock, buy it back, and hold bitcoin or ether. This page measures every filed trade by how much it changed the net coins behind one common share.</p>
-    <p class="meta"><a href="capital/index.html">Who funds these companies, and on what terms</a></p>
+    <h1 id="title">Did the trade add coins per share?</h1>
+    <p class="dek">At the December 18 close, both hypothetical trades added net coins per share before costs. Trading costs and a year of dividends erased BitMine’s modeled gain.</p>
+    <p class="meta"><a href="rotation.pdf">December 20 memo</a> · <a href="rotation.html">Stress the trade</a> · <a href="#picker">Source filing</a></p>
+    <p class="meta"><a href="research.html">Evidence</a> · <a href="capital/index.html">Funding terms</a> · <a href="history.html">2020 archive</a></p>
     <p class="meta" id="asof">Loading the latest filed week.</p>
   </div>
   <div class="overview" id="overview" aria-label="Latest filed week for each firm"></div>
@@ -65,6 +66,7 @@
     </div>
   </div>
 
+  <p id="missing" role="status" hidden></p>
   <section id="week" aria-labelledby="week-title">
     <p class="when" id="week-when">&nbsp;</p>
     <h2 id="week-title" class="statement" aria-live="polite">&nbsp;</h2>
@@ -124,7 +126,7 @@
 
     <details class="fold" id="map-fold">
       <summary>Map: net mNAV against preferred price, every week</summary>
-      <p class="note">One mark per firm-week: q (preferred close ÷ $100) across, m (net mNAV) up, on equal scales. Strategy's rotation adds above the diagonal m = q and BitMine's below it. SharpLink has no preferred, so its marks sit at q = 1. The selected firm is drawn in ink.</p>
+      <p class="note">One mark per quoted firm-week. The initial $80 BMNP offering is excluded. Read: q (preferred close ÷ $100) across, m (net mNAV) up, on equal scales. Strategy's rotation adds above the diagonal m = q and BitMine's below it. SharpLink has no preferred, so its marks sit at q = 1. The selected firm is drawn in ink.</p>
       <div id="map" class="chart"></div>
       <p class="readout" id="map-read"></p>
     </details>
@@ -143,6 +145,7 @@
 <section id="try" aria-labelledby="try-title">
   <h2 id="try-title">Set the preferred price and see when the trade adds</h2>
   <p class="lead">Net mNAV (m) is the share price over the net coin value behind the share. The beam is level where the preferred trades at $100 × m: break-even.</p>
+  <p id="try-source"></p>
   <div class="try-grid">
     <div id="balance"></div>
     <div class="result" id="result">
@@ -154,7 +157,7 @@
       <p class="result-unit">to existing common holders, per $100 raised</p>
       <dl id="result-parts"></dl>
       <p id="result-be"></p>
-      <div class="result-actions"><button type="button" class="btn" id="try-latest">Use the latest filed week</button><button type="button" class="btn" id="try-copy">Copy link</button></div>
+      <div class="result-actions"><button type="button" class="btn" id="exact">Exact break-even</button><button type="button" class="btn" id="try-latest">Use the latest filed week</button><button type="button" class="btn" id="try-copy">Copy link</button></div>
     </div>
   </div>
   <p class="note">Illustration: first-order formulas at the values you set, before fees. The latest filed week supplies the starting values.</p>
@@ -217,6 +220,7 @@
   <details class="fold"><summary id="check-summary">Data checks</summary><ul class="notes checks" id="check"></ul></details>
   <h3 id="downloads">Download the data</h3>
   <ul class="downloads">
+    <li><a href="data/weekly.csv">weekly.csv</a> weekly prices and multiples · <a href="research.html">definitions and diagnostics</a></li>
     <li><a href="data/actions.csv">actions.csv</a> every capital action with its filing</li>
     <li><a href="data/attribution.csv">attribution.csv</a> weekly change in n by cause</li>
     <li><a href="data/balances.csv">balances.csv</a> weekly C, R, D, F and S per firm</li>
@@ -229,11 +233,11 @@
 <footer><p id="footer"></p><p>By Rahil Bhavan. <a href="https://github.com/RahilBhavan/dat-accretion" target="_blank" rel="noopener">Code, data and tests</a>.</p></footer>
 
 <nav class="tab-bar" aria-label="Sections">
-  <a href="#week" data-sec="week">Week</a><a href="#history" data-sec="history">History</a><a href="#try" data-sec="try">Try it</a><a href="#method" data-sec="method">Method</a>
+  <a href="#week" data-sec="week">Filing</a><a href="#history" data-sec="history">Trends</a><a href="#try" data-sec="try">Try it</a><a href="#method" data-sec="method">Method</a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <noscript><p class="noscript">This page draws its figures with JavaScript. The same data is in <a href="data/actions.csv">actions.csv</a> and <a href="data/attribution.csv">attribution.csv</a>.</p></noscript>
-<script src="balance.js?v=20261226"></script>
-<script src="app.js?v=20261226d"></script>
+<script src="balance.js?v=20261228c"></script>
+<script src="app.js?v=20261228c"></script>
 </body>
 </html>

@@ -200,7 +200,12 @@ def main(data_dir='data', checks=CHECKS):
     d = {'status': 'fail', 'run_at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
          'checks': [result('check.py', 'did not finish (crash or signal)', False)]}
     try:
+        from dat.receipt import digest
+        before = digest(data_dir)
         d = run(data_dir, checks)
+        if digest(data_dir) != before:
+            d["status"] = "fail"
+        d["inputs_sha256"] = before
     finally:  # an unexpected exception or SIGTERM still leaves a fail record
         with open(os.path.join(data_dir, 'check.json'), 'w') as f:
             json.dump(d, f, indent=1)

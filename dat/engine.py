@@ -161,13 +161,14 @@ def main(data_dir='data'):
             in_scope = firm in CHECK_FROM and w >= CHECK_FROM[firm] and w in tol
             to_usd = state_net(cur)['S'] * cur['p']
             verdict = 'report only'
+            ratio = abs(res / obs) if obs else (math.inf if res else 0.0)
             if in_scope:
                 ok, which = residual_test(res, obs, tol[w] / to_usd)
                 verdict = {'<5%': 'PASS <5%', 'rounding': f'PASS within rounding ±${tol[w] / 1e6:,.1f}M',
                            'FAIL': f'FAIL (rounding ±${tol[w] / 1e6:,.1f}M)'}[which]
-                scope.append((firm, w, ok, abs(res / obs), res * to_usd, obs * to_usd, tol[w]))
+                scope.append((firm, w, ok, ratio, res * to_usd, obs * to_usd, tol[w]))
             print(f'{firm} {w} obs dn={obs:+.4e} explained={obs - res:+.4e} residual={res:+.4e} '
-                  f'(${res * to_usd / 1e6:+,.1f}M) res/|dn|={abs(res / obs):.2%} {verdict}')
+                  f'(${res * to_usd / 1e6:+,.1f}M) res/|dn|={ratio:.2%} {verdict}')
             for r in rows:
                 out.append({'firm': firm, 'week_end': w, 'action': r['action'], 'ticker': r.get('ticker', ''),
                             'usd': fmt(r.get('usd'), '.0f'), 'm': fmt(r.get('m'), '.6f'), 'q': fmt(r.get('q'), '.6f'),

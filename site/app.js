@@ -50,11 +50,11 @@ const link = (u, text, label) => '<a href="' + esc(doc(u)) + '" target="_blank" 
 // ---- weeks ----
 const weeksOf = firm => DATA.weeks.filter(w => w.firm === firm);
 const latest = firm => weeksOf(firm).pop();
-const current = () => weeksOf(STATE.firm).find(w => w.week_end === STATE.week) || latest(STATE.firm);
+const current = () => weeksOf(STATE.firm).find(w => w.week_end === STATE.week);
 // A row dated the last day of a quarter comes from a 10-Q or a split 8-K and covers part of a week.
 const partial = iso => /-(03-31|06-30|09-30|12-31)$/.test(iso) && new Date(iso + 'T00:00:00Z').getUTCDay() !== 0;
 const span = iso => partial(iso) ? 'part week to ' : 'week ending ';
-const whenText = w => (w.firm === 'SBET' ? 'filed for ' : span(w.week_end)) + longDate(w.week_end);
+const whenText = w => (w.firm === 'SBET' ? 'filed for ' : span(w.week_end)) + longDate(w.week_end) + ', prices ' + longDate(w.price_date);
 const toBp = w => 1e4 / (w.n * w.S * w.p);  // dollars of value to common -> basis points of that week's n
 const breakEven = w => 100 * w.m;
 const close = w => w.q == null ? null : 100 * w.q;
@@ -65,7 +65,7 @@ function parts(w) {
   const k = toBp(w), v = w.value, est = w.est_issuance || 0;
   return { common: (v.issue_common + v.buyback_common - est) * k, est: est * k, pref: (v.issue_pref + v.retire_pref) * k, coins: v.coins * k, carry: v.carry * k, residual: v.residual * k };
 }
-const addsAt = w => w.firm === 'SBET' ? w.m < 1 : w.q == null ? null : w.firm === 'MSTR' ? w.m > w.q : w.m < w.q;
+const addsAt = w => w.firm === 'SBET' ? w.m < 1 : w.q == null || w.preferred_source === 'issue' ? null : w.firm === 'MSTR' ? w.m > w.q : w.m < w.q;
 
 // ---- the week in words ----
 // actions.csv notes say where a row's dollars are not the 8-K's own: estimated at a close, or taken from the 10-Q.
@@ -117,16 +117,17 @@ function drawDaily(w, f) {
   if (w !== latest(w.firm) || !rows) return;
   box.hidden = false;
   if (!rows.length) {
-    box.textContent = 'No complete set of later closes is available in this build.';
+    box.textContent = 'No complete set of later closes is available. ' + DATA.daily_status[w.firm];
     return;
   }
   const last = rows.at(-1), be = breakEven(last), gap = last.close - be;
-  const tight = w.firm === 'BMNR' && Math.abs(gap) / be * 100 < DATA.eth_per_share.bias_pct;
+  const tight = w.firm === 'BMNR' && gap * (last.close - be * w.refit_m / w.m) < 0;
   const where = Math.abs(gap) < 0.005 ? 'within half a cent of' : price(Math.abs(gap)) + (gap < 0 ? ' below' : ' above');
   box.innerHTML = '<h3>After the filing period</h3><p>At the ' + longDate(last.date) + ' close, ' + f.pref + ' was <b>'
     + price(last.close) + '</b>, ' + where + ' the updated break-even of <b>' + price(be) + '</b>.</p>'
     + '<p class="note">This estimate holds the balance sheet fixed at ' + longDate(w.week_end) + '.'
     + (w.firm === 'BMNR' ? ' BitMine’s share count is estimated.' : '') + (tight ? ' The estimate could change which side the close falls on.' : '') + '</p>'
+    + '<p class="note">Daily repricing is separate from weekly checks. ' + esc(DATA.daily_status[w.firm]) + '</p>'
     + '<details class="fold"><summary>Daily closes and inputs</summary><table aria-label="Closes since the last balance, in US dollars">'
     + '<thead><tr><th>Date</th><th>' + f.pref + '</th><th>Break-even</th></tr></thead>'
     + rows.slice().reverse().map(r => '<tbody><tr><th scope="row">' + shortDate(r.date) + '</th><td>' + price(r.close)
@@ -150,6 +151,7 @@ function drawWeek() {
   const t = tradesBp(w), native = w.n * t / 1e4 * f.per, has = trades(w).length;
   $('answer').innerHTML = has ? '<mark>' + bps(t) + '</mark> from filed trades: ' + (Math.abs(native) < 0.5 / 10 ** f.digits ? 'under ' + (1 / 10 ** f.digits).toFixed(f.digits) : sign(native, true) + num(Math.abs(native), f.digits))
     + ' ' + f.unit + ', on ' + num(w.n * f.per, f.digits) + ' net.' : 'With no trades, the change came from the rows below.';
+  $('answer').append(' Filed effect ' + usd(w.filed_effect, true) + '. Unexplained ' + usd(w.value.residual || 0, true) + ' (' + w.control + ').');
   const rows = rowsOf(w), lo = Math.min(0, ...rows.map(r => r.bp)), hi = Math.max(0, ...rows.map(r => r.bp)), span = hi - lo || 1;
   const pct = v => (v - lo) / span * 100, net = rows.reduce((a, r) => a + r.bp, 0), k = toBp(w);
   const other = [['the ' + f.coinName + ' price move', w.price * k], [w.firm === 'MSTR' ? 'converts crossing their conversion price' : 'warrants and options crossing their exercise price', w.itm_flip * k]].filter(x => Math.abs(x[1]) >= 0.05);
@@ -160,7 +162,7 @@ function drawWeek() {
     + '%;width:max(2px,' + (Math.abs(r.bp) / span * 100).toFixed(2) + '%)"></i></span><span class="bp">' + bps(r.bp) + '</span></li>').join('')
     + '<li class="sum"><span class="what">Net, before coin price</span><span class="bar"></span><span class="bp">' + bps(net) + '</span></li></ul>'
     + '<p class="after">' + (other.length ? 'Not drawn: ' + listed(other.map(x => x[0] + ' (' + bps(x[1]) + ')')) + '. ' : '') + 'Total change in net coins per share: <b>' + bps(w.observed * k) + '</b>. '
-    + (has ? 'Each $100 figure values the change in net coins per share across all diluted shares at the period’s closing coin price. ' : '')
+    + 'Ledger order allocates interactions between trades. ' + (has ? 'Each $100 figure values the change in net coins per share across all diluted shares at the period’s closing coin price. ' : '')
     + '1 bp is 0.01%. Bars use this week\'s own scale.</p>';
   drawGauge(w);
 }
@@ -168,12 +170,18 @@ function drawWeek() {
 // ---- the price ruler: where the preferred closed against break-even, on one dollar scale for both preferreds ----
 let RULER = null;
 function domains() {
-  const ps = DATA.weeks.filter(w => w.q != null && w.m != null).flatMap(w => [close(w), breakEven(w)]), ms = weeksOf('SBET').map(w => w.m).concat(1);
+  const ps = DATA.weeks.filter(w => (w.q != null && w.preferred_source !== 'issue') && w.m != null).flatMap(w => [close(w), breakEven(w)]), ms = weeksOf('SBET').map(w => w.m).concat(1);
   const all = DATA.weeks.map(w => T(w.week_end));
   RULER = { lo: Math.floor(Math.min(...ps) / 10) * 10, hi: Math.ceil(Math.max(...ps) / 10) * 10, mlo: Math.floor(Math.min(...ms) * 10) / 10, mhi: Math.ceil(Math.max(...ms, 1.1) * 10) / 10, t0: Math.min(...all), t1: Math.max(...all) };
 }
 function drawGauge(w) {
   const f = FIRM[w.firm], el = $('gauge'), sbet = w.firm === 'SBET';
+  if (w.preferred_source === 'issue') {
+    $('gauge-title').textContent = 'BMNP issued at $80';
+    el.replaceChildren();
+    $('gauge-note').textContent = 'Offering price only. No exchange close for this week.';
+    return;
+  }
   if (!sbet && w.q == null) {
     $('gauge-title').textContent = f.pref + ' had not been issued yet';
     el.innerHTML = '';
@@ -191,24 +199,29 @@ function drawGauge(w) {
     + '<line class="be" x1="' + X(be) + '" x2="' + X(be) + '" y1="' + (y - 14) + '" y2="' + (y + h) + '"/>' + text(X(be), y - 22, 'Break-even ' + (sbet ? '1' : price(be)), 'strong')
     + '<circle class="dot" cx="' + X(at) + '" cy="' + (y + h / 2) + '" r="8"/><line class="cursor" x1="' + X(at) + '" x2="' + X(at) + '" y1="' + (y + h / 2 + 8) + '" y2="' + (y + h + 12) + '"/>' + text(X(at), y + h + 28, (sbet ? 'Net mNAV ' : 'Closed ') + show(at), 'strong')
     + text(X(lo), H - 2, sbet ? lo.toFixed(1) : '$' + lo, '') + text(X(hi), H - 2, sbet ? hi.toFixed(1) : '$' + hi, '') + '</svg>';
-  // A gap inside BitMine's stated share-count bias could change side, so the page says so beside the figure.
-  const E = DATA.eth_per_share, tight = w.firm === 'BMNR' && gap / be * 100 < E.bias_pct;
+  // Compare the two independently anchored paths for this observation.
+  const tight = (w.m - w.q) * (w.refit_m - w.q) < 0;
   $('gauge-note').textContent = (sbet ? 'Net mNAV was ' + show(at) + ' at the ' + shortDate(w.price_date) + ' close. SharpLink has no preferred stock.'
-    : 'It closed at ' + show(at) + ' on ' + shortDate(w.price_date) + ', ' + price(gap) + (at < be ? ' below' : ' above') + '. The rotation: ' + f.rotation + '. Break-even is $100 × net mNAV (' + w.m.toFixed(3) + ').')
-    + ' The citrus side is where it adds ' + f.coinName + ' per share.' + (tight ? ' This gap is smaller than the possible bias in BitMine\'s estimated share count (' + E.bias_pct.toFixed(2) + '%).' : '');
+    : 'It closed at ' + show(at) + ' on ' + shortDate(w.price_date) + ', ' + price(gap) + (gap < 1e-10 ? ' from break-even' : at < be ? ' below' : ' above') + '. The rotation: ' + f.rotation + '. Break-even is $100 × net mNAV (' + w.m.toFixed(3) + ').')
+    + ' The citrus side is where it adds ' + f.coinName + ' per share.'
+    + (w.refit_m ? ' Reclassifying estimated staking rewards and refitting shares moves m from ' + w.m.toFixed(6) + ' to ' + w.refit_m.toFixed(6) + '.' : '')
+    + (tight ? ' The refit reverses the direction.' : '');
 }
 
 // ---- opening: one row per firm ----
 function overview() {
+  const matched = DATA.shared_dates?.at(-1);
+  const comparison = matched ? 'Last shared holdings date: ' + longDate(matched.holdings)
+    + ' (prices ' + longDate(matched.prices) + '). ' : 'Shared observation unavailable. ';
   $('overview').innerHTML = '<div class="ov-head" aria-hidden="true"><span>Latest filed week</span><span>Filed trades</span><span>Where the trade adds</span></div>'
     + FIRMS.map(firm => {
       const w = latest(firm), f = FIRM[firm], sbet = firm === 'SBET', n = trades(w).length;
       const where = sbet ? 'No preferred. A buyback adds while net mNAV is <b>below 1</b>; it was <b>' + w.m.toFixed(3) + '</b>.'
         : f.pref + ' closed at <b>' + price(close(w)) + '</b>. The rotation adds <b>' + f.side + ' ' + price(breakEven(w)) + '</b>.';
-      return '<button type="button" class="ov" data-firm="' + firm + '"><span class="ov-name">' + f.name + '<small>' + longDate(w.week_end) + (sbet ? ', last filed holdings date, ' : ', ') + daysAgo(w.week_end) + ' days ago</small></span>'
+      return '<button type="button" class="ov" data-firm="' + firm + '"><span class="ov-name">' + f.name + '<small>' + longDate(w.week_end) + (sbet ? ', last filed holdings date, ' : ', ') + daysAgo(w.week_end) + ' days ago. Prices ' + longDate(w.price_date) + '.</small></span>'
         + '<span class="ov-bp">' + (n ? bps(tradesBp(w)) : 'None') + '</span><span class="ov-line">' + where + '</span></button>';
-    }).join('') + '<p class="note">bp: hundredths of one percent of net coins per share. Net coins are coins plus cash, minus debt and preferred stock. BitMine\'s share count is <a href="#estimated">estimated</a> between filings.</p>';
-  $('overview').onclick = ev => { const b = ev.target.closest('.ov'); if (b) { select(b.dataset.firm, latest(b.dataset.firm).week_end); $('picker').nextElementSibling.scrollIntoView(); } };
+    }).join('') + '<p class="note">Separate observations, no ranking. ' + comparison + 'bp: hundredths of one percent of net coins per share. Net coins are coins plus cash, minus debt and preferred stock. BitMine\'s share count is <a href="#estimated">estimated</a> between filings.</p>';
+  $('overview').onclick = ev => { const b = ev.target.closest('.ov'); if (b) { select(b.dataset.firm, latest(b.dataset.firm).week_end); $('picker').scrollIntoView(); } };
 }
 function asof() {
   const weekly = ['MSTR', 'BMNR'].map(latest), held = DATA.behind || [], through = weekly.map(w => w.week_end).sort()[0];
@@ -296,7 +309,7 @@ function barsRead() {
 
 // ---- preferred price against break-even, in dollars ----
 function drawPrice() {
-  const el = $('price'), firm = STATE.firm, f = FIRM[firm], sbet = firm === 'SBET', ws = weeksOf(firm).filter(w => sbet || w.q != null), w0 = current();
+  const el = $('price'), firm = STATE.firm, f = FIRM[firm], sbet = firm === 'SBET', ws = weeksOf(firm).filter(w => sbet || (w.q != null && w.preferred_source !== 'issue')), w0 = current();
   $('price-title').textContent = sbet ? 'SharpLink\'s net mNAV against 1' : f.pref + '\'s price against ' + f.name + '\'s break-even';
   const c = ws.filter(addsAt).length;
   $('price-sub').textContent = sbet ? 'Filed dates only, with nothing drawn between them. A buyback adds in the tinted area, below 1: ' + c + ' of ' + ws.length + ' filed dates.'
@@ -325,7 +338,7 @@ function drawPrice() {
   el.innerHTML = s + '</svg>';
   const say = w => whenText(w) + ': ' + (sbet ? 'net mNAV ' : f.pref + ' ') + show(at(w)) + ', break-even ' + (sbet ? '1' : show(be(w)));
   scrub(el, firm, ws, xs, $('price-title').textContent, say);
-  $('price-read').innerHTML = i < 0 ? 'No ' + f.pref + ' price for this week: it had not been issued.' : '<b>' + cap(whenText(ws[i])) + '.</b> '
+  $('price-read').innerHTML = w0.preferred_source === 'issue' ? 'BMNP issued at $80. Excluded from market closes.' : i < 0 ? 'No ' + f.pref + ' price for this week: it had not been issued.' : '<b>' + cap(whenText(ws[i])) + '.</b> '
     + (sbet ? 'Net mNAV ' : 'Solid line: ' + f.pref + ' closed at ') + '<b>' + show(at(ws[i])) + '</b>. ' + (sbet ? '' : 'Dashed line: break-even <b>' + show(be(ws[i])) + '</b>. ') + link(ws[i].filing_urls[0], 'Open the filing');
 }
 
@@ -382,8 +395,8 @@ function shape(firm, x, y, r, cls) {
 }
 function drawMap() {
   const el = $('map');
-  if (!shown(el)) return;
-  const pts = DATA.weeks.filter(w => w.m != null && (w.q != null || w.firm === 'SBET')).map(w => ({ w, q: w.q ?? 1, m: w.m }));
+  if (!shown(el) || !current()) return;
+  const pts = DATA.weeks.filter(w => w.m != null && ((w.q != null && w.preferred_source !== 'issue') || w.firm === 'SBET')).map(w => ({ w, q: w.q ?? 1, m: w.m }));
   const qlo = Math.min(...pts.map(p => p.q)) - .06, qhi = 1.1, mlo = Math.min(...pts.map(p => p.m)) - .05, mhi = Math.max(...pts.map(p => p.m)) + .05;
   // One unit of q and one of m are the same length, so m = q is a true 45 degree line; the plot is cropped to the data.
   const W = Math.min(el.clientWidth, 560), L = 48, k = (W - L - 10) / (qhi - qlo), H = (mhi - mlo) * k + 46, X = q => L + (q - qlo) * k, Y = m => 6 + (mhi - m) * k;
@@ -406,7 +419,7 @@ function drawMap() {
     if (d[i] < 28) select(pts[i].w.firm, pts[i].w.week_end);
   };
   const w = current();
-  $('map-read').innerHTML = 'Circles: Strategy. Squares: BitMine. Triangles: SharpLink. <b>' + FIRM[w.firm].name + ', ' + whenText(w) + ':</b> m ' + w.m.toFixed(3) + (w.q == null ? ', no preferred price' : ', q ' + w.q.toFixed(3)) + '. ' + link(w.filing_urls[0], 'Open the filing');
+  $('map-read').innerHTML = 'Circles: Strategy. Squares: BitMine. Triangles: SharpLink. <b>' + FIRM[w.firm].name + ', ' + whenText(w) + ':</b> m ' + w.m.toFixed(3) + (w.preferred_source === 'issue' ? ', $80 issue only' : w.q == null ? ', no preferred price' : ', q ' + w.q.toFixed(3)) + '. ' + link(w.filing_urls[0], 'Open the filing');
 }
 
 // ---- tables ----
@@ -414,9 +427,9 @@ const millions = (x, plus) => { if (x == null) return '-'; const t = Math.abs(x 
 const file = u => link(u, esc(u.split('/').pop()));
 function tables() {
   const heads = { issue_common: 'issue common', buyback_common: 'buy back common', issue_pref: 'issue preferred', retire_pref: 'retire preferred', coins: 'coin trades', carry: 'carry', residual: 'residual' };
-  $('week-table').innerHTML = '<thead><tr><th>firm</th><th>week ending</th><th>m</th><th>q</th><th>dollars moved</th>' + DATA.categories.map(c => '<th>' + heads[c] + '</th>').join('')
+  $('week-table').innerHTML = '<thead><tr><th>firm</th><th>week ending</th><th>price date</th><th>m</th><th>q</th><th>dollars moved</th>' + DATA.categories.map(c => '<th>' + heads[c] + '</th>').join('')
     + '<th>of which estimated</th><th>coin price</th><th>in-the-money flips</th><th>observed</th><th>observed (bp)</th><th>filing</th></tr></thead><tbody>'
-    + DATA.weeks.map(w => '<tr data-key="' + w.firm + w.week_end + '"><td>' + FIRM[w.firm].name + '</td><td>' + w.week_end + '</td><td>' + (w.m == null ? '-' : w.m.toFixed(3)) + '</td><td>' + (w.q == null ? '-' : w.q.toFixed(4)) + '</td><td>' + millions(w.dollars_moved) + '</td>'
+    + DATA.weeks.map(w => '<tr data-key="' + w.firm + w.week_end + '"><td>' + FIRM[w.firm].name + '</td><td>' + w.week_end + '</td><td>' + w.price_date + '</td><td>' + (w.m == null ? '-' : w.m.toFixed(3)) + '</td><td>' + (w.q == null ? '-' : w.preferred_source === 'issue' ? '$80 issue' : w.q.toFixed(4)) + '</td><td>' + millions(w.dollars_moved) + '</td>'
       + DATA.categories.map(c => '<td>' + (w.value ? millions(w.value[c], true) : '-') + '</td>').join('') + '<td>' + (w.est_issuance ? millions(w.est_issuance, true) : '-') + '</td><td>' + millions(w.price, true) + '</td><td>' + millions(w.itm_flip, true) + '</td><td>'
       + millions(w.observed, true) + '</td><td>' + (w.value ? bps(w.observed * toBp(w)) : '-') + '</td><td>' + w.filing_urls.map(file).join(' ') + '</td></tr>').join('') + '</tbody>';
   const E = DATA.eth_per_share;
@@ -437,34 +450,40 @@ function rotation(program, m, q) {
 const cash2 = x => { const t = Math.abs(x).toFixed(2); return (t === '0.00' ? '' : sign(x, true)) + '$' + t; };
 function result() {
   const f = FIRM[TRY.program], [a, b] = rotation(TRY.program, TRY.m, TRY.price / 100), be = 100 * TRY.m;
-  $('result-label').textContent = 'At net mNAV ' + TRY.m.toFixed(3) + ' and ' + f.pref + ' ' + price(TRY.price);
+  $('try-source').textContent = 'Independent scenario · ' + f.name + ' · base week ' + TRY.base + '. Inputs can differ from the filing.';
+  const source = weeksOf(TRY.program).find(w => w.week_end === TRY.base);
+  if (source) $('try-source').innerHTML += ' ' + link(source.filing_urls[0], 'Base filing');
+  $('result-label').textContent = 'At net mNAV ' + TRY.m.toFixed(6) + ' and ' + f.pref + ' ' + '$' + TRY.price.toFixed(6);
   $('result-num').textContent = cash2(a + b);
   const names = TRY.program === 'MSTR' ? ['Sell common stock', 'Retire STRC with the cash'] : ['Sell BMNP', 'Buy back common with the cash'];
   $('result-parts').innerHTML = [a, b].map((v, i) => '<div><dt>' + names[i] + '</dt><dd>' + cash2(v) + '</dd></div>').join('');
-  $('result-be').textContent = 'This trade adds ' + f.coinName + ' per share while ' + f.pref + ' is ' + f.side + ' ' + price(be) + '.';
+  $('result-be').textContent = 'This trade adds ' + f.coinName + ' per share while ' + f.pref + ' is ' + f.side + ' ' + price(be) + '.' + (Math.abs(be - TRY.price) < 1e-10 ? ' At break-even.' : '');
   $('programs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.program === TRY.program));
 }
 function setTry(program, m, p) {
-  Object.assign(TRY, { program, m, price: p });
+  Object.assign(TRY, { program, m, price: p, base: latest(program).week_end });
   if (BALANCE) BALANCE.set({ m, price: p });
   result();
 }
 function tryIt(q) {
   const start = w => [w.m, +close(w).toFixed(2)], num0 = (k, lo, hi) => { const v = parseFloat(q.get(k)); return v >= lo && v <= hi ? v : null; };
   TRY.program = q.get('trade') === 'BMNR' ? 'BMNR' : 'MSTR';
-  const [m, p] = start(latest(TRY.program));
+  const base = weeksOf(TRY.program).find(w => w.week_end === q.get('base') && w.preferred_source === 'close') || latest(TRY.program);
+  TRY.base = base.week_end;
+  const [m, p] = start(base);
+  $('exact').onclick = () => { TRY.price = 100 * TRY.m; BALANCE?.set({ m: TRY.m, price: TRY.price }); result(); };
   TRY.m = num0('m', .6, 1.5) ?? m;
-  TRY.price = num0('price', 60, 140) ?? p;
+  TRY.price = num0('price', 60, 150) ?? p;
   if (window.Balance) {
-    const tail = () => { const [a, b] = rotation(TRY.program, TRY.m, TRY.price / 100); return cash2(a + b) + ' per $100 raised, break-even ' + price(100 * TRY.m); };
+    const tail = (m, p) => { const [a, b] = rotation(TRY.program, m, p / 100); return cash2(a + b) + ' per $100 raised, break-even ' + price(100 * m); };
     // On mount the drawing clamps to its sliders' range; the figures keep the filed values.
-    $('balance').addEventListener('balancechange', ev => { if (ev.detail.source === 'mount') return; TRY.m = ev.detail.m; TRY.price = ev.detail.price; result(); });
+    $('balance').addEventListener('balancechange', ev => { if (['mount','set'].includes(ev.detail.source)) return; TRY.m = ev.detail.m; TRY.price = ev.detail.price; result(); });
     BALANCE = window.Balance.mount($('balance'), { m: TRY.m, price: TRY.price, tour: false, bare: true, priceLabel: 'Preferred price', describe: tail });
   }
   result();
   $('programs').onclick = ev => { const b = ev.target.closest('button'); if (b) setTry(b.dataset.program, ...start(latest(b.dataset.program))); };
   $('try-latest').onclick = () => setTry(TRY.program, ...start(latest(TRY.program)));
-  $('try-copy').onclick = () => copy(location.origin + location.pathname + '?trade=' + TRY.program + '&m=' + TRY.m.toFixed(3) + '&price=' + TRY.price.toFixed(2) + '#try');
+  $('try-copy').onclick = () => copy(location.origin + location.pathname + '?trade=' + TRY.program + '&m=' + TRY.m + '&price=' + TRY.price + '&base=' + TRY.base + '#try');
 }
 // The toy balance sheet: one $100 claim bought for $90, assets and claims on one scale. Labeled an illustration.
 function sheet(after) {
@@ -511,8 +530,21 @@ const isDefault = () => STATE.firm === 'MSTR' && STATE.week === latest('MSTR').w
 function select(firm, week, quiet) {
   const ws = weeksOf(firm);
   STATE.firm = firm;
-  // Another firm may have no row on this date: take its last filed week on or before it, else its first.
-  STATE.week = (ws.find(w => w.week_end === week) || ws.filter(w => w.week_end <= week).pop() || ws[0]).week_end;
+  STATE.week = week;
+  const missing = $('missing');
+  missing.hidden = !!current();
+  for (const id of ['week', 'history']) $(id).hidden = !current();
+  if (!current()) {
+    missing.textContent = FIRM[firm].name + ' has no filing for ' + week + '. ';
+    const prev = ws.filter(w => w.week_end < week).pop();
+    if (prev) {
+      const button = document.createElement('button');
+      button.className = 'btn';
+      button.textContent = 'Open ' + prev.week_end;
+      button.onclick = () => { select(firm, prev.week_end); $('week-select').focus(); };
+      missing.append(button);
+    } else missing.append('Choose a filed date.');
+  }
   if (!quiet) history.replaceState(null, '', location.pathname + (isDefault() ? '' : '?firm=' + STATE.firm + '&week=' + STATE.week) + (location.hash === '#try' ? '' : location.hash));
   draw();
 }
@@ -520,8 +552,9 @@ function picker() {
   const ws = weeksOf(STATE.firm), i = ws.findIndex(w => w.week_end === STATE.week);
   $('firms').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.firm === STATE.firm));
   $('week-select').innerHTML = [...ws].reverse().map((w, j) => '<option value="' + w.week_end + '"' + (w.week_end === STATE.week ? ' selected' : '') + '>' + longDate(w.week_end) + (j ? '' : ' (latest)') + '</option>').join('');
+  if (!current()) $('week-select').prepend(new Option('No filing', '', true, true));
   $('prev').disabled = i <= 0;
-  $('next').disabled = i >= ws.length - 1;
+  $('next').disabled = i < 0 || i >= ws.length - 1;
   document.querySelectorAll('#week-table tr[aria-current]').forEach(r => r.removeAttribute('aria-current'));
   const row = document.querySelector('#week-table tr[data-key="' + STATE.firm + STATE.week + '"]');
   if (row) row.setAttribute('aria-current', 'true');
@@ -575,8 +608,8 @@ function theme() {
 }
 function draw() {
   picker();
+  if (!current()) return;
   drawWeek();
-  FIRMS.forEach(drawBars);
   barsRead();
   FIRMS.forEach(drawBars);  // on phones the chosen firm's row has just become visible
   drawPrice();
@@ -593,7 +626,16 @@ fetch('data.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); r
   barDomain();
   asof();
   overview();
-  tables();
+  for (const id of ['week-table','eth-table']) {
+    const fold = $(id).closest('details');
+    const open = () => {
+      if (!fold.open || $(id).rows.length) return;
+      tables();
+      picker();
+    };
+    fold.addEventListener('toggle', open);
+    if (fold.open) queueMicrotask(open);
+  }
   example();
   method();
   wire();
