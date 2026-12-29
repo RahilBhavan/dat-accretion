@@ -227,7 +227,7 @@ def repurchase(sec, where, fallback_end):
     return out
 
 
-TRADE = {'btcacquired': 1, 'btcpurchased': 1, 'btcsold': -1, 'btcpurchased/(sold)': 0}
+TRADE = {'btcacquired': 1, 'btcpurchased': 1, 'btcsold': -1, 'btcpurchased/(sold)': 0, 'btcpurchased/sold': 0}
 TRADE_USD = ('aggregatepurchaseprice(inmillions)', 'aggregatesaleprice(inmillions)',
              'aggregatepurchase/(sale)price(inmillions)')
 TRADE_AVG = ('averagepurchaseprice', 'averagesaleprice', 'averagepurchase/(sale)price')

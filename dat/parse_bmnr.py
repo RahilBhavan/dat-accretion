@@ -23,7 +23,7 @@ STAKED = rf'As of ({DATE}), Bitmine(?:{AP}s)? total staked ETH stands at ([\d,]+
 YIELD = (r'\b(\d+\.\d+)% 7-day BMNR yield|7-day yield of (\d+\.\d+)% \(annualized\)'
          r'|trailing 7-day staking yield of (\d+\.\d+)% as of')  # third wording: 11/09 release
 BUYBACK = (r'\brepurchased (?:approximately )?(\d+(?:\.\d+)?) million (?:shares of common stock|common stock|'
-           r'common shares|shares) (?:in|during) the past week')
+           r'common shares|shares of its common stock \(NYSE: BMNR\)|shares) (?:in|during) the past week')
 BUYBACK_AVG = r'\bat an average price of \$([\d,]+\.\d+)'
 # 10/26 release: the year-to-date total is stated twice and the week's count once more in the chairman's quote. The
 # year-to-date sentence has its own average price, which must not be read as the week's.
@@ -36,14 +36,19 @@ BUYBACK_WEEK_OPEN = (r'\bIn the past week, Bitmine repurchased ([\d.]+) million 
 BUYBACK_TOTAL = r'\bat an average price of \$[\d,]+\.\d+, or (?:approximately )?\$([\d,.]+) million in total\b'
 # 12/2026 (0001493152-26-057580): the week's BMNP buyback, in the headline and again in the chairman's paragraph.
 PREF_BUYBACK = (r'\brepurchased ([\d,]+) shares of (?:Bitmine|its) 9\.50?% (?:Series A )?[Pp]erpetual [Pp]referred [Ss]tock'
-                r'(?: BMNP|, par value \$0\.0001 \(ticker: BMNP\)) in the past week, at an average price of \$([\d.]+)'
+                r'(?: BMNP|(?:, par value \$0\.0001)? \((?:ticker|NYSE): BMNP\)) in the past week, at an average price of \$([\d.]+)'
                 r'(?: per share, with an aggregate purchase price of \$([\d,]*\d)|, or \$([\d,]*\d) in total)')
+# 12/28: the year and the week use the same average-price and total wording.
+COMMON_YEAR = (r'\brepurchased ([\d.]+) million shares of its common stock \(NYSE: BMNR\) so far in calendar year '
+               r'(\d{4}), at an average price of \$[\d,.]+, or \$[\d,.]+ million in total')
+COMMON_COST = (r'\brepurchased approximately [\d.]+ million shares of its common stock \(NYSE: BMNR\) in the past week, '
+               r'at an average price of \$[\d,.]+ per share, with an aggregate purchase price of \$([\d,]*\d)\b')
 PREF_CLOSED = (r'\bOn ([A-Z][a-z]+ \d{1,2}), Bitmine closed its offering\b.*? of ([\d,]+) shares of 9\.50% Series A '
                r'Perpetual Preferred Stock\b.*? at a public offering price of \$([\d.]+) per share')
 PREF_NET = r'\breceived net proceeds from the offering of approximately \$([\d.]+) million'
 # Phrases whose numbers are known and not flows of the week (cumulative totals, program size, pricing release).
 KNOWN = [ACQUIRED, BUYBACK, BUYBACK_AVG, BUYBACK_YTD_HEAD, BUYBACK_YTD, BUYBACK_WEEK_QUOTE, BUYBACK_WEEK_OPEN,
-         BUYBACK_TOTAL, PREF_BUYBACK, PREF_CLOSED, PREF_NET,
+         BUYBACK_TOTAL, COMMON_YEAR, COMMON_COST, PREF_BUYBACK, PREF_CLOSED, PREF_NET,
          r'\$[\d.]+ billion share repurchase program',
          r'\brepurchased (?:over )?[\d.]+ million shares (?:of common stock )?(?:cumulatively|under)',
          r'\bover [\d.]+ million shares of common stock repurchased',
@@ -183,7 +188,7 @@ def parse(html, filing, url, prev_week=None):
     if pref_buy and abs(pref_buy[0] * pref_buy[1] - pref_buy[2]) > pref_buy[0] * Decimal('0.005') + 1:  # price to the cent
         raise ValueError(f'{where}: BMNP repurchase total ${pref_buy[2]} does not match {pref_buy[0]} shares x ${pref_buy[1]}')
     # Average prices that are not the week's common buyback: the year's, and BMNP's.
-    other = [m.span() for rx in (BUYBACK_YTD, PREF_BUYBACK) for m in re.finditer(rx, text)]
+    other = [m.span() for rx in (BUYBACK_YTD, COMMON_YEAR, PREF_BUYBACK) for m in re.finditer(rx, text)]
     # Restatements must agree with each other and with the headline; a disagreement is ambiguous, so it raises.
     again = one([num(m.group(1)) * 10 ** 6 for rx in (BUYBACK_WEEK_QUOTE, BUYBACK_WEEK_OPEN)
                  for m in re.finditer(rx, text)], 'weekly repurchase restated', where)
@@ -191,7 +196,8 @@ def parse(html, filing, url, prev_week=None):
         raise ValueError(f'{where}: weekly repurchase {buy} in the headline but {again} in the quote')
     avgs = [num(m.group(1)) for m in re.finditer(BUYBACK_AVG, text) if not any(a <= m.start() < b for a, b in other)]
     avg = one(avgs, 'buyback avg', where)
-    total = one([(num(m.group(1)), ulp(m.group(1), 'million')) for m in re.finditer(BUYBACK_TOTAL, text)],
+    total = one([(num(m.group(1)), ulp(m.group(1), 'million')) for m in re.finditer(BUYBACK_TOTAL, text)
+                 if not any(a <= m.start() < b for a, b in other)],
                 'weekly repurchase total', where)
     # All three figures are rounded: the total must be reachable from some shares and price that print as stated.
     if total:
@@ -201,7 +207,13 @@ def parse(html, filing, url, prev_week=None):
                 (buy - buy_ulp / 2) * (avg - half) - total[1] / 2 <= total[0] * 10 ** 6
                 <= (buy + buy_ulp / 2) * (avg + half) + total[1] / 2):
             raise ValueError(f'{where}: weekly repurchase total ${total[0]}M does not match {buy} shares x ${avg}')
-    totals = [(m.group(2), num(m.group(1)) * 10 ** 6) for m in re.finditer(BUYBACK_YTD_HEAD, text)] + \
+    cost = one([num(m.group(1)) for m in re.finditer(COMMON_COST, text)], 'common repurchase cost', where)
+    if cost is not None:
+        if not buy or not avg or abs(cost - buy * avg) > buy * Decimal('0.005') + 1:
+            raise ValueError(f'{where}: common repurchase cost disagrees with shares and price')
+        if total and abs(cost - total[0] * 10 ** 6) > total[1] / 2:
+            raise ValueError(f'{where}: common repurchase cost disagrees with rounded total')
+    totals = [(m.group(2), num(m.group(1)) * 10 ** 6) for rx in (BUYBACK_YTD_HEAD, COMMON_YEAR) for m in re.finditer(rx, text)] + \
              [(m.group(1), num(m.group(2)) * 10 ** 6) for m in re.finditer(BUYBACK_YTD, text)]
     if totals and (len(set(totals)) > 1 or totals[0][0] != as_of[:4]):
         raise ValueError(f'{where}: year-to-date buyback totals disagree or are not for {as_of[:4]}: {sorted(set(totals))}')
@@ -219,7 +231,7 @@ def parse(html, filing, url, prev_week=None):
             'acquired': one([num(m.group(1)) for m in re.finditer(ACQUIRED, text)], 'acquired ETH', where),
             'staked': staked and staked[1], 'staked_date': staked and staked[0],
             'yield': one([num(a or b or c) for a, b, c in re.findall(YIELD, text)], '7-day yield', where),
-            'buyback': buy and (buy, avg),
+            'buyback': buy and (buy, avg), 'buyback_cost': cost,
             'pref': list(dict.fromkeys(pref)), 'pref_buyback': pref_buy}
 
 
@@ -232,8 +244,13 @@ def build(releases, divs, prices):
     for f, url, r in releases:
         week = r['week_end']
         if prev_coins is not None and r['coins'] != prev_coins and r['acquired'] is None:
-            raise ValueError(f"{f.get('accession', '')} ({url}): ETH holdings changed {prev_coins} -> {r['coins']} "
-                             f"but no 'we acquired N ETH' sentence; unknown source of the change")
+            # The Dec 28 release states holdings but gives no source for the change.
+            # Keep it in the engine residual. Never infer a purchase or staking income.
+            if (f.get('accession'), prev, week, prev_coins, r['coins']) != (
+                    '0001493152-26-058342', '2026-12-20', '2026-12-27', 6115953, 6117059):
+                raise ValueError(f"{f.get('accession', '')} ({url}): ETH holdings changed {prev_coins} -> {r['coins']} "
+                                 f"but no 'we acquired N ETH' sentence; unknown source of the change")
+            notes.append(f'{week}: {r["coins"] - prev_coins} ETH increase unattributed, left in residual')
         prev_coins = r['coins']
         base = {'firm': 'BMNR', 'week_end': week, 'filed': f['filed'], 'filing_url': url}
         price_date, _ = close_on_or_before(prices, 'BMNR', week)
@@ -256,7 +273,7 @@ def build(releases, divs, prices):
             if avg is None:
                 avg, note = close('BMNR'), 'usd estimated: units × BMNR close'
                 notes.append(f'{week} buyback avg price not disclosed; BMNR close {price_date} used')
-            acts.append(dict(base, action='buyback_common', ticker='BMNR', usd=fmt(shares * avg), units=fmt(shares),
+            acts.append(dict(base, action='buyback_common', ticker='BMNR', usd=fmt(r.get('buyback_cost') or shares * avg), units=fmt(shares),
                              avg_price=fmt(avg), note=note))
         for d, shares, price, net in r['pref']:
             # Later releases restate the closing without its year, so match the day, size and price, not the year.
