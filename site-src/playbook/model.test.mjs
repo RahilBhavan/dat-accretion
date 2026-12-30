@@ -106,3 +106,4 @@ for (const [k,f] of firms) for (const a of f.weeks) for (const b of f.weeks) {
 console.log('playbook model: all checks pass');
 
 await import('./financing.test.mjs');
+await import('./pathways.test.cjs');
