@@ -238,6 +238,145 @@
       sources()
     );
   }
+  let seven;
+  const sevenFormat = (coin, v) => (coin === 'BTC' ? num(v * 1e8, 2) : num(v, 7));
+  function weeklyPeer({ from, to, basis }) {
+    const { coin, balances, scope, updates, terms } = seven.firms[ticker];
+    const { bridge, weekly, net } = window.WeeklySeven;
+    const a = balances.find((b) => b.end === from),
+      b = balances.find((b) => b.end === to);
+    if (!a || !b || a.end >= b.end) return note('Choose an opening balance before the closing balance.');
+    const z = bridge(a, b),
+      fmt = (v) => sevenFormat(coin, v),
+      unit = coin === 'BTC' ? 'sats' : 'SOL';
+    const weeks = weekly(seven, ticker, basis);
+    const ref = (d) => link(d.url, d.end) + (d.support ? ' · ' + link(d.support, 'Units') : '');
+    const other =
+      ticker === 'DFDV' ? 'Pledged collateral' : ticker === 'ASST' ? 'STRC fair value' : 'Other reserves';
+    const valueRows = [
+      ['Opening estimate', z.start],
+      ['Coin price effect', z.priceEffect],
+      ['Coin balance', z.units],
+      ['Cash', z.cash],
+      [other, z.other],
+      ['Debt', z.debt],
+      ['Preferred or redemption claims', z.claims],
+      ['Share count', z.shares],
+      ['Closing estimate', z.end],
+    ];
+    const events = updates.map((u) => [
+      link(u.url, u.filed),
+      esc(u.label),
+      Object.entries({
+        units: coin,
+        shares: 'shares',
+        debt: 'USD principal',
+        sharesChange: 'share change',
+        debtChange: 'USD debt change',
+      })
+        .filter(([k]) => k in u)
+        .map(([k, label]) => num(u[k], 0) + ' ' + label)
+        .join(' · ') || 'Partial disclosure',
+    ]);
+    const rows = weeks.map((r, i) => [
+      r.day,
+      ref(r.b),
+      usd(r.price),
+      fmt(r.n),
+      !i ? 'Opening' : r.updated ? fmt(r.change.fixed) : 'No new balance',
+      i ? fmt(r.change.priceEffect) : '–',
+      i ? fmt(r.change.total) : '–',
+    ]);
+    return (
+      note('Selected treasury assets and claims per basic share · ' + esc(scope)) +
+      stats([
+        ['Opening ' + unit + ' / share', fmt(z.start)],
+        ['Balance effect', fmt(z.fixed)],
+        ['Price effect', fmt(z.priceEffect)],
+        ['Closing ' + unit + ' / share', fmt(z.end)],
+      ]) +
+      note(
+        ref(a) +
+          ' to ' +
+          ref(b) +
+          ' · Net change ' +
+          fmt(z.total) +
+          ' ' +
+          unit +
+          ' per share. The balance effect compares both balances at ' +
+          usd(b.price) +
+          ' per ' +
+          coin +
+          '. Cash already reflects payments made. Changes in balances cannot isolate financing costs, operating flows or management skill.',
+      ) +
+      heading(
+        'Change between reported balances',
+        'Effects in ' +
+          unit +
+          ' per basic share. Reprice opening claims, change balances, then update shares. A negative result means the included claims exceed the selected assets. This is a partial treasury measure, not solvency or liquidation value.',
+      ) +
+      table(
+        ['Component', unit + ' / share'],
+        valueRows.map(([k, v]) => [k, fmt(v)]),
+      ) +
+      heading(
+        'Weekly marks through ' + seven.cutoff,
+        'Full history · ' +
+          (basis === 'filed'
+            ? 'Each UTC close uses balances available by that date. Changes appear when disclosed.'
+            : 'Retrospective view. Uses balances dated by each close, even if filed later.') +
+          ' Between disclosures the model holds the balance fixed. Missing weeks have no measured transaction effect. The final week is partial.',
+      ) +
+      plot(
+        weeks.map((r) => r.day),
+        [['Selected net ' + unit + ' / share', weeks.map((r) => r.n)]],
+        (v) => (coin === 'BTC' ? num(v * 1e8, 0) : num(v, 4)),
+      ) +
+      table(
+        [
+          'UTC close',
+          'Balance',
+          coin + ' price',
+          'Net / share',
+          'Fixed-price change',
+          'Price effect',
+          'Total change',
+        ],
+        rows.reverse(),
+      ) +
+      heading(
+        'Balance inputs',
+        'USD amounts in millions. Availability is the latest filing date needed for each row. The share count excludes potential conversions.',
+      ) +
+      table(
+        ['Balance', 'Available', coin, 'Basic shares', 'Cash', other, 'Debt', 'Claims'],
+        balances
+          .slice()
+          .reverse()
+          .map((d) => [
+            ref(d),
+            d.filed,
+            num(d.units, 0),
+            num(d.shares, 0),
+            ...[d.cash, d.other, d.debt, d.claims].map(mm),
+          ]),
+      ) +
+      (events.length
+        ? heading(
+            'Other disclosures',
+            'These updates lack a matching full balance. They are excluded from the weekly marks to avoid counting only one side of a transaction.',
+          ) + table(['Filed', 'Scope', 'Reported amount or modeled change'], events.reverse())
+        : '') +
+      note(
+        link('weekly-seven.json', 'Download source inputs') +
+          ' · ' +
+          link(coin === 'BTC' ? 'data/prices.csv' : seven.solSource, coin + ' daily prices') +
+          (terms ? ' · ' + link(terms[0], 'SATS terms') + ' · ' + link(terms[1], 'SATA terms') : '') +
+          ' · ' +
+          link(href('report', ticker), 'Issuer report'),
+      )
+    );
+  }
   function allocation({ start }) {
     const weeks = firm.weeks.slice(firm.weeks.findIndex((b) => b.week_end === start)),
       a = weeks[0],
@@ -713,7 +852,7 @@
             link(w.url, w.week_end) +
             ' · ' +
             link(href('allocation', ticker), 'Inspect transactions')
-        : filing,
+        : link(href('allocation',ticker),'Review basic-share estimates and weekly marks')+' · '+filing,
     );
     const v = firm ? M.valuation(w) : null;
     add(
@@ -765,6 +904,22 @@
   }
   const renderers = { valuation, allocation, credit, preferred, markets, report };
   function controls() {
+    if (current === 'allocation' && !firm) {
+      const dates = seven.firms[ticker].balances.map((b) => b.end);
+      return (
+        select('from', 'Opening balance', dates.slice(0, -1), dates[0]) +
+        select('to', 'Closing balance', dates.slice(1), dates.at(-1)) +
+        select(
+          'basis',
+          'Weekly timing',
+          [
+            ['filed', 'As disclosed'],
+            ['end', 'Retrospective'],
+          ],
+          'filed',
+        )
+      );
+    }
     const starts = () =>
       select(
         'start',
@@ -1119,7 +1274,7 @@
     return {date,spot,history,chain,origin:'Synthetic scenario'};
   }
   function mount() {
-    const issuers = current==='report' ? Object.keys(financial.companies) : common;
+    const issuers = ['report','allocation'].includes(current) ? Object.keys(financial.companies) : common;
     ticker = issuers.includes(params.get('ticker')) ? params.get('ticker') : 'MSTR';
     if (current === 'preferred') ticker = 'MSTR';
     firm = book.firms[ticker];
@@ -1176,6 +1331,10 @@
       if (current === 'markets') navigation(values.instrument);
       if (!market.imported) history.replaceState(null, '', '?' + query + location.hash);
       try {
+        if(current==='allocation'&&!firm){
+          out.innerHTML=weeklyPeer(values);
+          return;
+        }
         out.innerHTML = renderers[current](values);
         mountMap(out, values, form, update);
       } catch (e) {
@@ -1292,9 +1451,9 @@
     update();
   }
   el.textContent = 'Loading research inputs…';
-  Promise.all(['playbook.json', 'fundamentals.json', 'market.json'].map(load))
+  Promise.all(['playbook.json', 'fundamentals.json', 'market.json', ...(current==='allocation'?['weekly-seven.json']:[])].map(load))
     .then((values) => {
-      [book, financial, market] = values;
+      [book, financial, market, seven] = values;
       dataHistory = market.history;
       if(current==='markets')market=syntheticMarket(dataHistory);
       mount();
