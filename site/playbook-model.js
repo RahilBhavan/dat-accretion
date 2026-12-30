@@ -126,6 +126,19 @@
     const multiple = b.p * b.n * (b.m - a.m);
     return {coin, backing, multiple, total: b.s - a.s};
   }
-  const api = { net, funding, bridge, simulate, replay, stress, deal, coverage, payout, Limit };
+  function attribution(period) {
+    const totals = {};
+    for (const w of period) {
+      if (!w.effects) return null;
+      for (const [action, value] of Object.entries(w.effects)) {
+        totals[action] = (totals[action] || 0) + value;
+      }
+    }
+    const {price, itm_flip, residual, carry = 0, ...trades} = totals;
+    const afterCarry = Object.values(trades).reduce((sum,v) => sum + v, carry);
+    return {trades, carry, afterCarry, price, itm_flip, residual};
+  }
+
+  const api = { attribution, net, funding, bridge, simulate, replay, stress, deal, coverage, payout, Limit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PlaybookModel = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

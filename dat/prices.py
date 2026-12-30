@@ -98,6 +98,12 @@ def main(data_dir='data', *only):
         if not ds:  # before the save, so a source that returned nothing leaves the old file whole
             raise SystemExit(f'{t}: no rows')
         print(f'{t:5} {len(ds):4} rows {ds[0]} .. {ds[-1]}')
+    if not only or 'STRC' in only:
+        from dat.strc import refresh
+        try:
+            refresh(data_dir, rows)
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+            print(f'WARNING STRC volume unavailable, retaining prior sessions: {exc}', file=sys.stderr)
     save(path, rows)
     print(f'wrote {len(rows)} rows to {path}')
     return 0
