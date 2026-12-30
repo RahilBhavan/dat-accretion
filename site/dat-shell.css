@@ -333,7 +333,7 @@ body footer {
   font-size: 14px;
   border-top: 1px solid var(--line);
 }
-@media (max-width: 1279px) {
+@media (max-width: 1399px) {
   .dat-inner {
     flex-wrap: wrap;
     gap: 0 10px;
@@ -730,7 +730,7 @@ body main .dat-note summary {
   cursor: pointer;
   padding-block: 10px;
 }
-@media (max-width: 1279px) {
+@media (max-width: 1399px) {
   .dat-bar #dat-links details .dat-tools {
     width: 100%;
     max-height: none;

@@ -23,6 +23,12 @@ def prepare(root, private=False):
     for page in root.rglob('*.html'):
         rel = page.relative_to(root).as_posix()
         text = accessible(page.read_text(), rel)
+        if rel == 'trader.html' and 'id="dashboard-data"' not in text:
+            sources = ('playbook.json', 'weekly-seven.json', 'trader-prices.json')
+            data = {key: json.loads((root / key).read_bytes()) for key in sources}
+            payload = json.dumps(data, allow_nan=False, separators=(',', ':')).replace('<', r'\u003c')
+            block = f'<script type="application/json" id="dashboard-data">{payload}</script>'
+            text = text.replace('</head>', block + '</head>', 1)
         if rel == 'rotation.html':
             text = text.replace('<nav aria-label="Study">', '<nav aria-label="Study"><a href="index.html">All firms</a>')
         # Install the same shell on generated reports, deep links and archived filings.

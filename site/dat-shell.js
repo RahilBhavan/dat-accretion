@@ -12,6 +12,7 @@
   bar.className = 'dat-bar'
   const primary = [
     ['Weekly trades', 'index.html', true],
+    ['Stock moves &amp; hedges', 'trader.html', true],
     ['Holdings', 'history.html'],
     ['Fundamentals', 'fundamentals.html', true],
     ['Investors', 'capital/index.html', true],

@@ -8,6 +8,8 @@
 
 At the 18 December 2026 close, Strategy could issue common stock to retire its STRC preferred, and BitMine could issue its BMNP preferred to retire common stock. Both would increase net coins per diluted share before costs. This project measures every capital action by Strategy (BTC), BitMine (ETH) and SharpLink (ETH) since 2026-06-01 with one definition, and links each row to its SEC filing. The model holds asset prices fixed and does not measure shareholder returns.
 
+[Stock moves and hedges](site/trader.html) compares ten treasury stocks with the coin price at each US session close. Run `python -m dat.trader` to refresh the [matched prices](site/trader-prices.json). See [methods and tests](site-src/trader/README.md).
+
 | Read it in | Start here |
 |---|---|
 | 30 seconds | [Research note](https://treasury.rahilbhavan.com) |

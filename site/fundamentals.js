@@ -151,6 +151,7 @@ function statements({companies, tags}) {
     actions.innerHTML = '<strong>' + t + '</strong>' +
       '<a href="fundamentals.html?view=report&ticker=' + t + '">Company report</a>' +
       '<a href="fundamentals.html?view=allocation&ticker=' + t + '">Capital allocation</a>' +
+      '<a href="trader.html?ticker=' + t + '#risk">Test a hedge</a>' +
       '<a href="capital/firms/' + t + '.html">Investors & terms</a>' +
       (weekly ? '<a href="index.html?firm=' + t + '">Latest weekly trades</a>' : '');
     document.dispatchEvent(new CustomEvent('issuerchange', {detail: t}));

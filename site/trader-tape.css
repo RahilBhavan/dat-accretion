@@ -1,0 +1,89 @@
+.tt {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.tt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 16px;
+}
+.tt-controls button {font-size: var(--fs-small); min-height: 36px}
+.tt-controls label {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+.tt-controls select {
+  min-height: 36px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 var(--fs-small)/1.4 var(--font-body);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+.tt .tt-read {
+  margin: 16px 0 4px;
+}
+.tt .tt-note, .tt details {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.tt table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--fs-body);
+}
+.tt table :is(th,td) {
+  padding: 4px 8px;
+  white-space: nowrap;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.tt table th:first-child {text-align: left}
+.tt :is(thead,small,time) {color: var(--muted); font-size: var(--fs-label)}
+.tt :is(small,time) {font-weight: 400}
+.tt time {display: block}
+.tt .tt-current {background: var(--wash)}
+.tt table button {
+  background: transparent;
+  border: 0;
+  font: 600 1em/1.3 var(--font-body);
+  padding: 0;
+  color: var(--link);
+  cursor: pointer;
+  min-height: 32px;
+}
+.tt table button:hover, .tt table button[aria-pressed=true] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tt :focus-visible {outline: 2px solid var(--accent); outline-offset: 2px}
+.tt details {margin: 12px 0 0}
+.tt summary {color: var(--link); cursor: pointer; font-weight: 600}
+@container (max-width: 600px) {
+  .tt-extra {display: none}
+  .tt table {font-size: var(--fs-small)}
+  .tt table :is(th,td) {padding: 3px}
+  .tt table button {min-height: 38px}
+  .tt-controls {gap: 8px}
+  .tt-controls label {flex: 1 1 auto}
+}
+@container (max-width: 352px) {
+  .tt table {font-size: var(--fs-label)}
+  .tt table :is(th,td) {padding: 2px 1px}
+  .tt table small {display: block}
+  .tt table th:has(time) {white-space: normal}
+  .tt table button {min-height: 32px}
+}
+/* Symmetric scale around zero across the visible window. Keep signed text on small screens. */
+.tt-bar{display:inline-block;position:relative;width:clamp(90px,15cqw,190px);height:1em;vertical-align:middle}
+.tt-bar::before{content:"";position:absolute;left:50%;height:100%;border-left:1px solid var(--mid)}
+.tt-bar i{position:absolute;top:22%;height:56%;background:var(--accent)}
+.tt-gap b{display:inline-block;min-width:6.5em}
+@container(max-width:850px){.tt-bar{display:none}.tt-gap b{min-width:auto}}
+.tt [data-precision]{margin-top:12px}
