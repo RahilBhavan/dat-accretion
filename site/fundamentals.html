@@ -14,6 +14,7 @@
 <script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="stylesheet" href="fundamentals.css">
 <link rel="stylesheet" href="desk.css?v=1">
+<link rel="stylesheet" href="research.css">
 </head>
 <body class="pb financial">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -32,6 +33,8 @@
 </header>
 
 <main id="main">
+<nav id="research-nav" aria-label="Issuer research"></nav>
+<section id="study" hidden></section>
 <section class="pb-hero">
   <h1>What backs a common share?</h1>
   <p class="dek">Start with the coins. Add reserves, subtract debt and preferred claims, then divide what remains by diluted shares.</p>
@@ -86,7 +89,9 @@
 </section>
 </main>
 <script src="theme.js"></script>
-<script src="playbook-model.js?v=20261229"></script>
-<script src="fundamentals.js"></script>
+<script src="playbook-model.js?v=20261230"></script>
+<script src="research-model.js"></script>
+<script src="research.js"></script>
+<script src="fundamentals.js?v=20261230"></script>
 </body>
 </html>

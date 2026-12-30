@@ -213,7 +213,7 @@ function statements({companies, tags}) {
 }
 
 
-Promise.all([['playbook.json',backing,'backing'],['fundamentals.json',statements,'list']].map(async ([file,render,id]) => {
+if (!window.researchActive) Promise.all([['playbook.json',backing,'backing'],['fundamentals.json',statements,'list']].map(async ([file,render,id]) => {
   try { render(await load(file)); }
   catch (err) {
     $(id).textContent = 'Could not load ' + file + '. Reload to try again.';

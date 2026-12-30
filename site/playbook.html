@@ -20,6 +20,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="stylesheet" href="desk.css?v=1">
+<link rel="stylesheet" href="research.css">
 </head>
 <body class="pb">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -38,6 +39,8 @@
 </header>
 
 <main id="main">
+<nav id="research-nav" aria-label="Issuer research"></nav>
+<section id="study" hidden></section>
 <p id="vintage" role="status"></p>
 <section class="pb-hero" aria-labelledby="title">
   <h1 id="title">Test a treasury trade</h1>
@@ -171,7 +174,10 @@
 <div class="toast" id="toast" role="status"></div>
 <noscript><p class="noscript">These tools need JavaScript. The balances behind them are in <a href="data/balances.csv">balances.csv</a>.</p></noscript>
 <script src="theme.js"></script>
-<script src="playbook-model.js?v=20261229"></script>
-<script src="playbook.js?v=20261229"></script>
+<script src="playbook-model.js?v=20261230"></script>
+<script src="research-model.js"></script>
+<script src="mstr-surface.js"></script>
+<script src="research.js"></script>
+<script src="playbook.js?v=20261230"></script>
 </body>
 </html>
