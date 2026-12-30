@@ -145,6 +145,34 @@ function base() {
   return { n: w.n, S: w.S, p: w.p, coin: f.coin, name: f.name, fill: { shares: +(w.S / 20e6).toFixed(1), price: s, market: s, fee: 2, warrants: 0, strike: s }, note: 'Balances and closes for ' + longDate(w.week_end) + '. The opening terms are assumptions: 5% of diluted shares, at the market price, with a 2% fee.' };
 }
 function fillDeal() { const b = base(); for (const [k, v] of Object.entries(b.fill)) $('dl').elements[k].value = v; }
+function setCoupon() {
+  const form = $('funding'), f = DATA.firms[val(form, 'issuer')];
+  $('rate-field').hidden = !f.pref;
+  $('rate-field').firstChild.textContent = (f.pref || 'Preferred') + ' annual rate, %';
+  form.elements.coupon.value = f.pref ? f.rates[f.pref] * 100 : 0;
+}
+
+function funding() {
+  const form = $('funding'), f = DATA.firms[val(form, 'issuer')], w = last(f);
+  $('rate-field').hidden = !f.pref;
+  $('stake-field').hidden = $('reward-field').hidden = f.coin !== 'ETH';
+  const error = invalid(form);
+  $('funding-note').innerHTML = estimated(f) + f.name + ', ' + longDate(w.week_end) + '. ' +
+    link(f.rate_url, 'Rate source') + '. ' + esc(f.rate_note) + rateEnded(f);
+  if (error) { $('funding-result').innerHTML = problem(error); return; }
+  const x = M.funding(w, f, {move: dec(form,'move') / 100, coupon: dec(form,'coupon') / 100,
+    outflow: dec(form,'outflow') * 1e6, stake: dec(form,'stake') / 100, reward: dec(form,'reward') / 100});
+  const lines = [['Starting reserves', usd(w.R)], [f.coin + ' scenario price', price(x.price)],
+    ['Preferred dividends', usd(x.dividends)], ['Total payments', usd(x.payments)]];
+  if (f.coin === 'ETH') lines.push(['Staking income', usd(x.rewards)],
+    ['Yield needed to avoid a gap', x.required == null ? (x.gap ? 'No stake' : '0%') : share(x.required,2)]);
+  if (x.gap) lines.push(['Coins needed at this price', num(x.gap / x.price,2)]);
+  if (x.gap > w.C * x.price) lines.push(['Still unfunded after all coins', usd(x.gap - w.C * x.price)]);
+  lines.push(['Net treasury value after payments', usd(x.remaining)]);
+  $('funding-result').innerHTML = card('Hypothetical, after one year', usd(Math.abs(x.balance)),
+    x.gap ? 'funding gap' : 'reserves remaining', rows(lines));
+}
+
 function deal() {
   const form = $('dl'), b = base(), bad = invalid(form), asFiled = val(form, 'base') === 'filed' && Object.entries(b.fill).every(([k, v]) => dec(form, k) === v);
   $('dl-note').innerHTML = (val(form, 'base') === 'filed' && !asFiled ? 'You changed the terms, so this is no longer the filed deal. The opening terms and prices are described here. ' : '') + b.note + ' ' + estimated(b) + ' Exercise is shown at the same coin price; holders would exercise only when the share price is above the exercise price.';
@@ -217,25 +245,14 @@ function fromLink(form, q) {
     if (!el.value || !el.checkValidity()) el.value = was;
   }
 }
-function theme() {
-  const btn = $('theme'), root = document.documentElement, media = matchMedia('(prefers-color-scheme: dark)');
-  const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : media.matches;
-  const label = () => {
-    root.classList.toggle('is-dark', dark());
-    btn.setAttribute('aria-label', dark() ? 'Switch to light theme' : 'Switch to dark theme');
-    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
-  };
-  label();
-  media.addEventListener('change', label);
-  btn.onclick = () => { root.dataset.theme = dark() ? 'light' : 'dark'; try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* private mode: the choice lasts this visit */ } label(); };
-}
 
-theme();
+
+
 fetch('playbook.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
   DATA = d;
   document.querySelectorAll('[data-firms]').forEach(s => { s.innerHTML = FIRMS.map(k => '<option value="' + k + '">' + d.firms[k].name + '</option>').join(''); });
   $('rep').elements.rfirm.value = 'BMNR';
-  const q = new URLSearchParams(location.search), tools = { sim: simulate, rep: replay, str: stress, dl: deal };
+  const q = new URLSearchParams(location.search), tools = { sim: simulate, rep: replay, str: stress, funding, dl: deal };
   $('vintage').textContent = (q.has('vintage') && vintage() !== q.get('vintage') ? 'Balance dates changed since this link was copied. ' : '') + 'Uses the latest available balances. Revisions can change the results.';
   $('match').onclick = () => {
     const el = $('sim').elements;
@@ -250,11 +267,13 @@ fetch('playbook.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status
     $('sim-note').append(' Equivalent price threshold for a 1% fee and 0.5% slippage per leg at zero carry and unchanged dilution. The stress case uses December 20 balances.');
   };
   if (q.has('base')) fromLink({ elements: [$('dl').elements.base] }, q);
+  fromLink({ elements: [$('funding').elements.issuer] }, q);
+  setCoupon();
   fillDeal();
   for (const [id, run] of Object.entries(tools)) {
     const form = $(id);
     fromLink(form, q);
-    form.addEventListener('input', ev => { if (ev.target.name === 'base') fillDeal(); run(); });
+    form.addEventListener('input', ev => { if (ev.target.name === 'base') fillDeal(); if (ev.target.name === 'issuer') setCoupon(); run(); });
     form.addEventListener('submit', ev => ev.preventDefault());
     form.querySelectorAll('[data-copy]').forEach(b => { b.onclick = () => copy(form); });
     run();

@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="style.css?v=20261228c"><!-- design-lint: allow static site stylesheet -->
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="stylesheet" href="desk.css?v=1">
 </head>
 <body class="pb">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -28,7 +29,7 @@
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path class="frame" d="M8 7v17h17"/><path class="diag" d="M8 24L24 8"/></svg>
       <span>DAT Accretion</span>
     </a>
-    <a class="bar-link" href="index.html">Filed weeks</a>
+    <nav class="desk-nav" aria-label="Research"><a href="index.html">Weekly trades</a><a href="fundamentals.html">Fundamentals</a><a href="capital/index.html">Investors</a><a href="playbook.html" aria-current="page">Scenarios</a></nav>
     <button type="button" id="theme" class="icon-btn" aria-label="Switch to dark theme">
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
@@ -39,10 +40,10 @@
 <main id="main">
 <p id="vintage" role="status"></p>
 <section class="pb-hero" aria-labelledby="title">
-  <h1 id="title">Test a treasury trade before anyone makes it</h1>
-  <p class="dek">Start from what Strategy, BitMine and SharpLink filed. Change the trade, the rule, the coin price or the deal terms, and see what happens to the net coins behind one common share.</p>
+  <h1 id="title">Test a treasury trade</h1>
+  <p class="dek">Change the financing terms to see how net coins per share move.</p>
   <p class="meta" id="asof">Loading the latest filed balances.</p>
-  <nav class="jump" aria-label="On this page"><a href="#simulate">One trade</a><a href="#replay">A weekly rule</a><a href="#stress">A price fall</a><a href="#deal">Deal terms</a><a href="#disclose">What firms disclose</a></nav>
+  <nav class="jump" aria-label="On this page"><a href="#simulate">One trade</a><a href="#replay">A weekly rule</a><a href="#stress">A price fall</a><a href="#carry">Funding costs</a><a href="#deal">Deal terms</a><a href="#disclose">What firms disclose</a></nav>
 </section>
 
 <section id="simulate" aria-labelledby="simulate-title">
@@ -107,6 +108,26 @@
   <p class="note" id="str-note"></p>
 </section>
 
+<section id="carry" aria-labelledby="carry-title">
+  <h2 id="carry-title">Can reserves cover a year of payments?</h2>
+  <p class="lead">Change the preferred rate, operating costs and coin price. For ETH, test how much staking income could offset those payments.</p>
+  <div class="tool">
+    <form class="inputs" id="funding" autocomplete="off">
+      <label>Firm<select name="issuer" data-firms></select></label>
+      <label>Coin price change, %<input type="number" name="move" required min="-99" max="500" step="any" value="0"></label>
+      <label id="rate-field">Annual preferred rate, %<input name="coupon" type="number" required min="0" max="100" step="any" value="12"></label>
+      <label>Other annual cash costs including interest, $ millions<input name="outflow" type="number" required min="0" max="100000" step="any" value="0"></label>
+      <label id="stake-field">Share of ETH staked, %<input name="stake" type="number" required min="0" max="100" step="any" value="0"></label>
+      <label id="reward-field">Net staking yield, %<input name="reward" type="number" required min="0" max="100" step="any" value="0"></label>
+      <div class="form-foot"><button type="button" class="btn" data-copy>Copy link</button></div>
+    </form>
+    <div class="result" id="funding-result" aria-live="polite"></div>
+  </div>
+  <p class="note" id="funding-note"></p>
+  <p class="note">Hypothetical. The coin price moves once and stays there. Rewards are converted to cash at that price. All reserves are available, including BitMine’s marketable securities. Other preferred rates stay fixed. Other costs and staking start at zero as assumptions. No new financing, taxes, principal repayments or changes in share count. The gap shows how much outside funding or coin sales would be needed.</p>
+  <p class="meta"><a href="fundamentals.html#peers">Check reported cash flows before setting costs</a></p>
+</section>
+
 <section id="deal" aria-labelledby="deal-title">
   <h2 id="deal-title">Deal terms</h2>
   <p class="lead">Enter a share sale, with warrants if it has them. It opens on a filed one: SharpLink's June 2026 offering.</p>
@@ -148,7 +169,8 @@
 <footer><p>By Rahil Bhavan. <a href="https://github.com/RahilBhavan/dat-accretion" target="_blank" rel="noopener">Code, data and tests</a>.</p></footer>
 <div class="toast" id="toast" role="status"></div>
 <noscript><p class="noscript">These tools need JavaScript. The balances behind them are in <a href="data/balances.csv">balances.csv</a>.</p></noscript>
-<script src="playbook-model.js?v=20261228c"></script>
-<script src="playbook.js?v=20261228c"></script>
+<script src="theme.js"></script>
+<script src="playbook-model.js?v=20261229"></script>
+<script src="playbook.js?v=20261229"></script>
 </body>
 </html>

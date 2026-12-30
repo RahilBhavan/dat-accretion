@@ -25,6 +25,12 @@ Closes are from 18 December 2026 and holdings from 20 December. Prices are USD p
 
 The costs are synthetic: a 1% issuance fee and 0.5% slippage per leg. The carry case adds BMNP's $9.50 annual dividend. The gain disappears on day 356. These are tests, not records of trades: in the week to 20 December, BitMine bought BMNP back. Inputs are in [`site/rotation.csv`](site/rotation.csv) and the formula is in [`site/rotation.js`](site/rotation.js). This example is fixed at revision `75543090` and does not refresh.
 
+## Fundamentals
+
+[The comparison page](site/fundamentals.html) adds financial statements for the ten capital-map issuers. It keeps two timelines separate. The treasury model uses the disclosed dates for MSTR, BMNR and SBET. The SEC panel uses dated annual and year-to-date filings, including missing fields. [Model definitions](site-src/playbook/MODELS.md) cover the price breakdown, funding scenarios, cash flows and stock risk.
+
+Run `python -m dat.fundamentals` to rebuild [the statement snapshot](site/fundamentals.json) from SEC Company Facts and submissions. This step also reads the independently maintained capital-map closes and 13F totals. The weekday refresh runs it after the weekly build. `python -m dat.playbook` rebuilds the weekly inputs offline. Serve the site over HTTP so the browser can fetch both JSON files.
+
 Other outputs are rebuilt from the filings, so their figures are not typed here:
 
 - **Weekly break-even.** [`docs/memo.md`](docs/memo.md) has each firm's market multiple (net mNAV), break-even price and last close.

@@ -81,8 +81,8 @@ def partial(firm, week):
 def firm_weeks(data_dir, firm):
     bal, weekly, stated, actions = load(data_dir, firm)
     sts = states(firm, bal, weekly, stated, actions)
-    reports = {r['week_end']:r['filed'] for r in stated}
     from dat.observation import issue
+    filings = {r["week_end"]: r for r in stated}
     sale_m = {(r['week_end'], r['usd']): float(r['m']) for r in read(os.path.join(data_dir, 'attribution.csv'))
               if r['firm'] == firm and r['action'] == 'issue_common'}
     out = []
@@ -91,7 +91,8 @@ def firm_weeks(data_dir, firm):
         sales = [{'usd': float(a['usd']), 'units': float(a['units']), 'm': sale_m[(w, format(float(a['usd']), '.0f'))]}
                  for a in actions if a['action'] == 'issue_common' and a['week_end'] == w and w != bal[0]['date']]
         retired = [a for a in actions if a['action'] == 'retire_pref' and a['ticker'] == FIRMS[firm][2] and a['week_end'] == w]
-        out.append({'week_end': w, 'filed':reports[w], 'price_date':weekly[w]['price_date'], 'offering':issue(dict(firm=firm,week_end=w)), 'C': st['C'], 'R': st['R'], 'p': st['p'], 's': st['s'],
+        out.append({'week_end': w, 'price_date': weekly[w]['price_date'], 'filed': filings[w]['filed'],
+                    'offering': issue(dict(firm=firm, week_end=w)), 'url': filings[w]['filing_url'], 'C': st['C'], 'R': st['R'], 'p': st['p'], 's': st['s'],
                     'q': float(weekly[w]['q']) if weekly[w]['q'] else None, 'common': st['basic'] + st['awards'],
                     'prefs': st['prefs'], 'options': [list(o) for o in st['options']], 'n': x['n'], 'm': x['mnav'],
                     'S': x['S'], 'sales': sales,
@@ -112,6 +113,7 @@ def deal_example(data_dir, weeks):
 
 def build(data_dir='data', pages=None):
     firms = {}
+    closes = {(r['date'], r['ticker']): float(r['close']) for r in load_prices(os.path.join(data_dir, 'prices.csv'))}
     for firm, (name, coin, pref) in FIRMS.items():
         weeks, sts = firm_weeks(data_dir, firm)
         last = sts[weeks[-1]['week_end']]
@@ -120,6 +122,7 @@ def build(data_dir='data', pages=None):
         if missing:
             raise ValueError(f'{firm}: no stated dividend rate for {sorted(missing)}; add it to dat/playbook.py RATES')
         firms[firm] = {'name': name, 'coin': coin, 'pref': pref, 'weeks': weeks, 'converts': [list(c) for c in last['converts']],
+                       'quotes': {t: closes.get((weeks[-1]['price_date'], t)) for t in last['prefs']},
                        'conv': last['conv'], 'rates': RATES[firm], 'rate_until': RATE_UNTIL.get(firm), 'rate_note': text, 'rate_url': url}
     disc = [{'what': what, 'firms': {f: {'answer': a, 'detail': d, 'url': u} for f, (a, d, u) in by.items()}}
             for what, by in DISCLOSURES]

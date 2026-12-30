@@ -176,14 +176,17 @@ def page(title, desc, body, up, current=''):
 <link rel="stylesheet" href="{root}capital.css?v=20261226c"><!-- design-lint: allow static site stylesheet -->
 <link rel="icon" href="{root}icon.svg" type="image/svg+xml">
 <script>try {{ var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; }} catch (e) {{}}</script>
+<link rel="stylesheet" href="{root}desk.css?v=1">
 </head>
 <body class="filing-page cap-page">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-bar"><div class="site-bar-inner">
 <a class="brand" href="{root}index.html" aria-label="DAT Accretion, main page"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path class="frame" d="M8 7v17h17"/><path class="diag" d="M8 24L24 8"/></svg><span>DAT Accretion</span></a>
-<nav class="top-nav" aria-label="Capital map">{nav}</nav>
-</div></header>
+<nav class="desk-nav" aria-label="Research"><a href="{root}index.html">Weekly trades</a><a href="{root}fundamentals.html">Fundamentals</a><a href="{up}index.html" aria-current="page">Investors</a><a href="{root}playbook.html">Scenarios</a></nav><button type="button" id="theme" class="icon-btn" aria-label="Switch theme"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
+<script src="{root}theme.js" defer></script>
+    </div></header>
 <main id="main">
+<nav class="jump" aria-label="Capital map">{nav}</nav>
 {body}
 </main>
 <footer><p>Independent research from SEC filings, not affiliated with any company named here. Not investment advice. <a href="{up}index.html">Capital map</a> · <a href="{up}index.html#method">Sources and limits</a></p></footer>
@@ -398,11 +401,13 @@ def index(d):
     everyone = collections.defaultdict(list)
     for s in investors(d):
         everyone[KIND[s]].append(inv(s, ''))
+    company_links = ''.join(f'<a href="firms/{t}.html" aria-label="{e(FIRMS[t][1])} investors">{t}</a>' for t in FIRMS)
     body = f'''
 <section class="hero cap-hero"><div class="hero-text">
 <h1>Who funds digital asset treasuries, and on what terms</h1>
 <p class="dek">Ten public companies raised money from investors to hold bitcoin, ether or solana. This map names the investors, the prices they paid and the banks' fees, from the companies' own SEC filings.</p>
 <p class="meta">Source review {date(REVIEWED)}. Prices through {date(END)}. Latest ownership filing {date(max(x['filed'] for x in d['ownership']))}. Fund holdings {date(LAST)}.</p>
+<nav class="issuer-links" aria-label="Investors by company">{company_links}</nav>
 </div>
 <div class="findings">
 <a href="#who"><b>{shares['pantera', 'DFDV']:.1%}</b> of DeFi Development’s resale shares were registered to Pantera funds. Republic Digital appeared in {word(len(republic))} filings, with at most {max(republic):.1%} of any one total.</a>
@@ -532,7 +537,7 @@ def firm_page(d, f):
     tot = {(r['instrument'], r['period']): r for r in d['f13_totals'] if r['firm'] == f}
     deals = [x for x in d['deals'] if x['firm'] == f]
     res = [r for r in d['resale'] if r['firm'] == f]
-    out.append(f'<section class="hero cap-hero"><div class="hero-text"><h1>{e(name)}: who funds it</h1><p class="dek">{f}. Deals, investors and holders, each linked to its SEC filing.</p></div></section>')
+    out.append(f'<section class="hero cap-hero"><div class="hero-text"><h1>{e(name)}: who funds it</h1><p class="dek">{f}. Deals, investors and holders, each linked to its SEC filing.</p><a href="../../fundamentals.html?ticker={f}#statement">Read {f} financial statements</a></div></section>')
     out.append(timeline(d, f))
     if deals:
         out.append('<section><h2>Deals</h2><div class="deals">' + ''.join(

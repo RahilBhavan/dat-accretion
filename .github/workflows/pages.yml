@@ -31,6 +31,13 @@ jobs:
           git show FETCH_HEAD:data/check.json > /tmp/check.json
           python -c 'import json; assert json.load(open("/tmp/check.json"))["status"] == "pass"'
           mv /tmp/check.json data/check.json
+      - name: Check changed release inputs against live sources
+        timeout-minutes: 5
+        run: |
+          changed=$(python -c 'import json; from dat.receipt import digest; print(json.load(open("data/check.json")).get("inputs_sha256") != digest("data"))')
+          if [ "$changed" = True ]; then
+            python check.py
+          fi
       - run: python -m dat.receipt
       - run: DAT_DAILY_CLOSES=1 python -m dat.build_site
       - run: python -m dat.capital

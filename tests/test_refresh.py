@@ -11,7 +11,7 @@ def test_steps_order():
     # reads the engine's output
     assert refresh.INPUTS + refresh.MODEL + refresh.OUTPUTS == [
         'dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet', 'dat.balances', 'dat.engine', 'dat.memo',
-        'dat.supply_share', 'dat.filings', 'dat.build_site']
+        'dat.supply_share', 'dat.filings', 'dat.build_site', 'dat.fundamentals']
     assert set(refresh.PARSERS) <= set(refresh.INPUTS)
 
 

@@ -296,3 +296,35 @@ def test_preferred_buyback_retires_notional_and_lowers_later_dividends():
     row, = [a for a in acts if a['action'] == 'retire_pref']
     assert (row['ticker'], row['usd'], row['units'], row['avg_price']) == ('BMNP', '971217', '1027600', '94.51')
     assert [a['usd'] for a in acts if a['ticker'] == 'DIV'] == ['-350000', '-348972.4']
+
+
+# EX-99.1, accession 0001493152-26-058342. The release does not attribute the change in ETH.
+DEC28 = dict(F, accession='0001493152-26-058342', filed='2026-12-28')
+DEC_TEXT = p(HOLD.replace('September 20', 'December 27').replace('5,983,940', '6,117,059'),
+             'Bitmine repurchased 2 million shares of its common stock (NYSE: BMNR) in the past week, at an average price of $13.48, or $27 million in total',
+             'Bitmine repurchased 35.1 million shares of its common stock (NYSE: BMNR) so far in calendar year 2026, at an average price of $15.58, or $547.3 million in total',
+             'Bitmine repurchased 2,266 shares of its 9.50% Series A Perpetual Preferred Stock (NYSE: BMNP) in the past week, at an average price of $96.38, or $218,387 in total',
+             'Bitmine repurchased approximately 2 million shares of its common stock (NYSE: BMNR) in the past week, at an average price of $13.48 per share, with an aggregate purchase price of $26,960,700.',
+             'Bitmine repurchased 2,266 shares of its 9.50% Series A Perpetual Preferred Stock, par value $0.0001 (NYSE: BMNP) in the past week, at an average price of $96.38 per share, with an aggregate purchase price of $218,387.')
+
+
+def test_dec28_separates_totals_and_leaves_unexplained_eth_unbooked():
+    parsed = parse(DEC_TEXT, DEC28, URL)
+    assert parsed['acquired'] is None
+    prev = rel('2026-12-20', 6115953, 0, pref=[('2026-06-10', 3500000, 80, 273800000)])
+    prices = [(d, 'BMNR', 13.0) for d in ('2026-12-18', '2026-12-24')]
+    releases = [(F, URL, prev), (DEC28, URL, parsed)]
+    acts, stated, notes, _ = build(releases, [], prices)
+    assert stated[-1]['coins'] == '6117059'
+    assert any('1106' in n for n in notes)
+    assert [(a['action'], a['units'], a['usd']) for a in acts if a['week_end'] == '2026-12-27'] == [
+        ('buyback_common', '2000000', '26960700'), ('retire_pref', '226600', '218387')]
+    with pytest.raises(ValueError, match='unknown source'):
+        build([releases[0], (F, URL, parsed)], [], prices)
+
+
+@pytest.mark.parametrize('old,new', [('26,960,700', '25,960,700'), ('27 million', '28 million'),
+                                     ('calendar year 2026', 'calendar year 2025'), ('NYSE: BMNP', 'NYSE: OTHER')])
+def test_dec28_rejects_conflicting_or_unrecognized_values(old, new):
+    with pytest.raises(ValueError):
+        parse(DEC_TEXT.replace(old, new), DEC28, URL)

@@ -44,10 +44,10 @@ def s_bias_text(bias, week):
 
 
 NOTES = [  # (group, text): estimate = an estimated figure; coverage = what is in or out; convention = a stated rule
-    ('estimate', f'BitMine S is estimated between filings. It is anchored to the filed share counts for {BMNR_COUNTS} '
+    ('estimate', f'BitMine’s diluted share count is estimated between filings. It is anchored to the filed share counts for {BMNR_COUNTS} '
     'and rolled by disclosed buybacks. Unreported issuance each week is estimated as '
-    'the week\'s unexplained change in R divided by that week\'s BMNR close, scaled to land on the next filed count; the bars show '
-    f'it hatched as estimated issuance. ETH counted as bought includes staking, which gives the S estimate {{s_bias}}; the '
+    'the week\'s unexplained change in cash and marketable securities divided by that week\'s BMNR close, scaled to land on the next filed count; the bars show '
+    f'it hatched as estimated issuance. ETH counted as bought includes staking, which gives the share count estimate {{s_bias}}; the '
     f'{BMNR_LATER[-1][0]} count reset it, and it builds again with each later week.'),
     ('estimate', 'BitMine releases give ETH bought in coins only. The USD of each BitMine ETH purchase is estimated as units × that '
     'week\'s ETH close. Coin trades are neutral on day one, so the estimate does not move the bars. The releases do '
@@ -77,7 +77,7 @@ def sbet_notes(stated):
         f'date, {dates[0]}, is its anchor.'),
         ('convention', 'SharpLink has no preferred, so it has no q and no rotation line. Its marks sit at q = 1 on the map, where the '
         'line m = q is m = 1: the break-even for issuing or buying back common.'),
-        ('estimate', 'SharpLink C is its stated Total ETH Holdings: native ETH plus LsETH and weETH at the stated as-if-redeemed ETH '
+        ('estimate', 'SharpLink reports total ETH holdings as native ETH plus LsETH and weETH at the stated as-if-redeemed ETH '
         'equivalence. The stated ETH change not explained by stated purchases is booked as carry, labeled inferred '
         'staking and LST accrual. BitMine has no such row, because its "acquired" figure already includes staking.'),
         ('coverage', 'SharpLink R is balance-sheet cash, stated only at quarter ends '
