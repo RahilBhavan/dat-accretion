@@ -23,8 +23,10 @@ def prepare(root, private=False):
     for page in root.rglob('*.html'):
         rel = page.relative_to(root).as_posix()
         text = accessible(page.read_text(), rel)
-        if rel == 'trader.html' and 'id="dashboard-data"' not in text:
+        if rel in ('trader.html', 'market.html') and 'id="dashboard-data"' not in text:
             sources = ('playbook.json', 'weekly-seven.json', 'trader-prices.json')
+            if rel == 'market.html':
+                sources += ('fundamentals.json',)
             data = {key: json.loads((root / key).read_bytes()) for key in sources}
             payload = json.dumps(data, allow_nan=False, separators=(',', ':')).replace('<', r'\u003c')
             block = f'<script type="application/json" id="dashboard-data">{payload}</script>'
@@ -40,6 +42,8 @@ def prepare(root, private=False):
         ] if 'data-pages defer' not in text else []
         if 'rel="canonical"' not in text:
             canonical = ROOT + rel
+            if rel == 'market.html':
+                canonical = 'https://dat.rahilbhavan.com/'
             original = re.search(r'<a href="(https://www.sec.gov/Archives/[^"]+)"[^>]*>On sec.gov</a>', text)
             if rel.startswith('filings/') and original:
                 canonical = original[1]

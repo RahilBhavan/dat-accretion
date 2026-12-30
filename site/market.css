@@ -1,0 +1,160 @@
+/* design-owner: rahil-design | DAT Research market workspace */
+@font-face{font-family:'IBM Plex Sans';src:url(fonts/ibm-plex-sans-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(fonts/ibm-plex-sans-600.woff2);font-weight:600;font-display:swap}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd{margin:0}
+body main{width:min(1880px,100% - var(--gutter)*2);padding-bottom:50px;font-size:14px}
+main a,main button,.jump-board,main summary{color:var(--link);cursor:pointer;text-underline-offset:3px}
+main a:hover,main button:hover{text-decoration:underline}
+main button{font:inherit;border:0;padding:0;background:none;font-weight:600}
+main :focus-visible,.jump-board:focus{outline:2px solid var(--accent);outline-offset:2px}
+.jump-board:not(:focus){position:absolute;clip-path:inset(100%)}
+.mastline,#benchmarks,.tools,.switch,.legend,.wire-head,.company-head,.plot-key,#related,.feed-item summary{display:flex;align-items:center}
+.mastline{gap:10px 18px;min-height:80px;flex-wrap:wrap;padding:14px 0}
+body main .mastline h1{margin:0;font-size:26px}
+#asof,.minor,.legend,#definitions,.feed-day,.plot-key,dt,#related,small{font-size:13px;color:var(--muted)}
+#benchmarks{margin-left:auto;gap:22px}
+#benchmarks span{font-size:13px;white-space:nowrap}
+#benchmarks b{margin-right:6px}
+#benchmarks em{margin-left:6px}
+em{font-style:normal;font-weight:500}
+.up{color:var(--rise)}.down{color:var(--decline)}
+#workspace:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,27vw,435px);align-items:start;gap:16px}
+.desk-left,#analysis{min-width:0}
+#board,#wire,#analysis{background:var(--surface);border:1px solid var(--edge);border-radius:5px;scroll-margin-top:68px}
+#analysis{position:sticky;top:70px;max-height:calc(100dvh - 82px);overflow:auto;padding:17px}
+#wire{margin-top:16px}
+.tools,.wire-head{gap:10px;flex-wrap:wrap;padding:12px 14px}
+.switch{padding:2px;gap:1px;background:var(--bg);border-radius:4px}
+.switch button,#export{color:var(--muted);border:1px solid transparent;padding:5px 11px;border-radius:3px;font-size:13px;line-height:18px;white-space:nowrap}
+.switch [aria-pressed=true]{background:var(--surface);border-color:var(--edge);color:var(--link)}
+#window,.wire-head .switch{margin-left:auto}
+#export{display:flex;align-items:center;gap:5px;border-color:var(--edge);color:var(--link)}
+.scroll{overflow:auto}
+#matrix table{border-collapse:separate;border-spacing:0;width:100%;font-size:clamp(13px,.95vw,14px);text-align:right;white-space:nowrap}
+#matrix :is(td,th){border-bottom:1px solid var(--line);padding:0 8px;height:36px}
+#matrix thead th{background:var(--subtle);border-top:1px solid var(--line);font-weight:500}
+#matrix th:first-child{text-align:left;padding-left:14px;position:sticky;left:0;z-index:1;box-shadow:1px 0 var(--line)}
+#matrix tbody th{background:var(--surface)}
+#matrix th:last-child,#matrix td:last-child{padding-right:14px}
+#matrix th button{color:var(--muted);font-size:13px;min-height:34px}
+#matrix tbody th button{color:var(--link);font-size:14px;text-align:left}
+#matrix th[aria-sort] button{color:var(--link)}
+#matrix tbody tr{cursor:pointer}
+#matrix tr:is(:hover,[data-active]) :is(th,td){background:var(--wash)}
+#matrix tr[data-active] th{box-shadow:inset 3px 0 var(--metal),1px 0 var(--line)}
+#matrix small{margin-left:5px;font-weight:400;font-size:12px}
+#matrix svg{vertical-align:middle;display:block}
+#matrix .spark{width:78px}
+.rank>div.rank{display:flex;align-items:center;gap:5px;justify-content:flex-end}
+td.rank span{width:30px;height:5px;background:var(--edge)}
+td.rank i{display:block;background:var(--accent);height:100%}
+.legend{padding:9px 14px;gap:5px 14px;flex-wrap:wrap}
+.legend button{margin-left:auto}
+#definitions:not([open]){display:none}
+#definitions{padding:4px 14px 14px;max-width:100ch}
+#definitions p{margin-top:8px}
+body main .wire-head h2,body main #company h2{margin:0;font-size:19px;letter-spacing:-.02em}
+.feed-item{border-top:1px solid var(--line)}
+.feed-item summary{cursor:pointer;gap:12px;color:var(--ink);padding:10px 14px;list-style:none}
+.feed-item summary::-webkit-details-marker{display:none}
+.feed-item summary:after{content:'+';color:var(--link);font-weight:600}
+.feed-item[open] summary:after{content:'−'}
+.feed-item summary:hover,.feed-item[open]{background:var(--subtle)}
+.feed-day{width:54px;flex-shrink:0}
+.feed-item summary>b{min-width:44px}
+.feed-copy{flex:1}
+.feed-item p{margin:0 16px 8px;max-width:86ch}
+.feed-item p:last-child{padding-bottom:12px}
+.feed-item summary em{white-space:nowrap}
+#older{padding:12px 14px;border-top:1px solid var(--line);width:100%;text-align:left}
+.company-head{justify-content:space-between;gap:8px}
+.company-head small{font-weight:400;margin-left:6px}
+#company .quote{font-size:26px;letter-spacing:-.03em;font-weight:600;margin-right:9px}
+#company p{margin-top:4px}
+#plot{margin:9px 0 14px}
+.plot-key{justify-content:space-between}
+.plot-key span:before{content:'';display:inline-block;width:14px;border-top:2px solid var(--accent);margin-right:5px;vertical-align:middle}
+.plot-key span+span:before{border-color:var(--bronze);border-top-style:dashed}
+#plot svg{display:block;width:100%;height:auto;color:var(--muted);font:12px var(--font-body);touch-action:pan-y}
+#plot output{display:block;font-size:13px;min-height:22px;color:var(--muted)}
+#views button{flex:1;padding-inline:5px}
+#detail h3{margin:16px 0 7px;font-size:15px}
+#detail dl>div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+#detail dd{text-align:right;font-weight:600}
+#detail p{margin-top:9px;font-size:13px;color:var(--muted)}
+#detail label{display:grid;color:var(--muted);gap:4px;font-size:13px}
+.shocks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shocks input{width:100%}
+#detail .impact{display:flex;align-items:center;gap:6px}
+.impact span{width:72px;height:12px;position:relative;border-inline:1px solid transparent;background:linear-gradient(to right, transparent 49%,var(--edge) 49% 51%, transparent 51%)}
+.impact i{position:absolute;top:3px;height:6px;background:var(--accent)}
+.impact em{min-width:67px}
+#related{border-top:1px solid var(--edge);padding-top:12px;margin-top:14px;gap:8px 14px;flex-wrap:wrap}
+#related a{font-weight:600;text-decoration:none}
+#related a:hover{text-decoration:underline}
+@media(max-width:1450px){
+ #matrix :is(td,th){padding-inline:6px}
+ #matrix .spark{width:62px}
+ .rank span{display:none}
+}
+@media(max-width:1240px){
+ #matrix .spark{display:none}
+ #workspace:not([hidden]){grid-template-columns:minmax(0,1fr) 325px;gap:10px}
+ #analysis{padding:13px}
+}
+@media(max-width:1100px){
+ #workspace:not([hidden]){display:block}
+ #analysis{position:static;max-height:none;margin-top:12px;padding:16px}
+ #plot svg{max-height:195px}
+ #matrix .spark{display:table-cell}
+ #benchmarks{margin:0;gap:14px;flex-wrap:wrap}
+ .mastline{min-height:0}
+}
+@media(max-width:700px){
+ #matrix .spark{display:none}
+ #matrix :is(td,th){height:42px}
+ #matrix th:first-child{padding-left:10px}
+ #matrix small{display:block;font-size:11px;margin:0}
+ #matrix th button{line-height:1.1}
+ .tools,.wire-head{padding:10px;gap:7px}
+ #window,.wire-head .switch{margin-left:0}
+ #export{margin-left:auto}
+ .switch button{padding:6px 9px}
+ #benchmarks{width:100%;justify-content:space-between;gap:4px}
+ #benchmarks b{display:block}
+ #benchmarks em{display:block;margin-left:0}
+ #benchmarks span{font-size:13px}
+ .mastline{gap:6px}
+ .legend{font-size:12px;padding:9px;gap:5px 10px}
+ .feed-item summary{display:grid;grid-template-columns:50px 1fr auto;padding:10px;gap:5px}
+ .feed-copy{grid-area:2/1/3/4}
+ .feed-item summary:after{display:none}
+ #analysis{padding:12px}
+ #board{scroll-margin-top:62px}
+ #matrix{background:var(--surface)}
+}
+@media print{#workspace:not([hidden]){display:block}#analysis{position:static;max-height:none}.scroll{overflow:visible}}
+#columns{display:none}
+@media(max-width:700px){
+  #columns{display:flex;margin:0 10px 8px}
+  #columns button{flex:1;padding-inline:4px}
+  #matrix[data-mode=moves] :is(.gross,.net,.rank,.perShare,.end,.filed),
+  #matrix[data-mode=value] :is(.stockReturn,.coinReturn,.residual,.perShare,.filed,.price),
+  #matrix[data-mode=files] :is(.stockReturn,.coinReturn,.residual,.gross,.net,.rank,.price){display:none}
+  #matrix :is(th,td){padding-inline:4px}
+  #matrix :is(th,td):last-child{padding-right:6px}
+  #matrix td.rank{display:table-cell}
+  #matrix td.rank>.rank{display:flex}
+  #matrix [data-sort]{font-size:12px}
+  #matrix .rank span{display:none}
+  #matrix .rank{padding:0}
+  #matrix th.rank{display:table-cell}
+  #matrix tr :last-child{padding-right:7px}
+  #matrix .residual,#matrix .end{padding-right:7px}
+}
+@media(max-width:360px){
+  #matrix[data-mode=moves] .coinReturn{display:none}
+  #matrix[data-mode=value] .end{display:none}
+  #matrix .ticker,#matrix th:first-child{padding-left:6px}
+}

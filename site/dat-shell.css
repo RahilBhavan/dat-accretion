@@ -759,3 +759,52 @@ body main .dat-note summary {
 @media print {
   body main .dat-actions:not([hidden]) { display: none; }
 }
+/* DAT Research · one scale for prices, forms and long-form pages */
+:root:root {
+  --mast:#101e33; --metal:#e6bf80; --elevation:none;
+  --rise:#087052; --decline:#ac3446; --link:#2254a1; --accent:#305fba;
+  --bg:#f1f4f8; --line:#dce2eb; --ink:#15243b; --muted:#536176;
+  --gutter:clamp(12px,2vw,32px); --fs-h2:20px; --fs-h1:28px;
+}
+:root:root[data-theme='dark'] {
+  --rise:#62d6ad; --decline:#ff99a5; --link:#a6c7ff; --accent:#8fbaff;
+  --bg:#0c1524; --line:#2b3a51; --surface:#132136; --subtle:#182941;
+  --ink:#eef4fe; --muted:#b1bed1; --wash:#1e3656;
+}
+.dat-bar .dat-brand {gap:6px;flex-shrink:0}
+.dat-bar .dat-brand span {font:400 17px/1 var(--font-body);color:#e1e7f1;letter-spacing:-.035em}
+.dat-inner {max-width:1880px;padding-inline:var(--gutter)}
+.dat-bar #dat-links {gap:0 clamp(10px, .95vw, 20px)}
+.dat-bar #dat-links a,.dat-bar #dat-links summary {font-size:clamp(13px,.9vw,14px)}
+.dat-bar #dat-links details div,.dat-bar button,.dat-bar #theme {border-radius:4px}
+body main,body footer {width:min(1640px,100% - 2 * var(--gutter))}
+body main :is(h1,.opening h1,.cap-hero h1,.pb-hero h1) {font-size:clamp(23px,2.1vw,28px);letter-spacing:-.025em}
+body main :is(.timeline,.overview,.work,.listing,.filing-picker,.funds section,.trace,.hero:not(.cap-hero),.premium,.cap-hero .findings,.result:not(:empty)),body main>article,body main #desk>section {
+  border-radius:5px;box-shadow:none
+}
+body main :is(.trace,.hero:not(.cap-hero),.premium,.cap-hero .findings,.result:not(:empty)){background:var(--field)}
+body main .trace-stat strong,body main .hero .big {font-size:clamp(26px,2.4vw,32px)}
+body main :is(button,select,input:not([type=range])) {font-variant-numeric:tabular-nums;border-radius:4px}
+body main :is(input,select):not([type='range']):not([type='checkbox']) {border-radius:4px}
+body main :is(table,output,dl) {font-variant-numeric:tabular-nums lining-nums}
+body main :is(.note,.risk-note,.tt-note,.meta) {line-height:1.45}
+body main .dat-actions:not([hidden]){border-radius:4px}
+body main :is(.lead,.dek) {max-width:78ch}
+body main #desk>section{padding:16px;margin-block:10px}
+body main .tt table button{min-height:26px}
+@media(min-width:901px){
+  body main :is(table:not(.filing),.tt table) {font-size:14px}
+  body main :is(.tt table,.risk-summary,.funds table,.listing table,.work table) :is(td,th){padding-block:5px;line-height:1.45}
+  body main :is(.pb-hero,.opening){padding-top:16px}
+  body main h2,body.pb main h2,body main .funds h2 {font-size:20px}
+  body main #desk>section {padding:18px 20px}
+}
+body:has(main #desk) main {max-width:1480px}
+body:has(main #assumptions) main,body:has(main #study) main {max-width:1480px}
+body:has(main #study.study-open) main,body:has(main .dat-actions) main {max-width:1480px}
+body main article :is(p,li) {max-width:78ch}
+@media(max-width:700px){
+  body main #desk>section{padding:12px}
+  body main .tt table button{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto}}
