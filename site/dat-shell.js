@@ -2,7 +2,7 @@
 ;(() => {
   const root = document.documentElement,
     script = document.currentScript
-  const pages = script.hasAttribute('data-pages')
+  const pages = script.hasAttribute('data-pages') && location.hostname !== 'dat.rahilbhavan.com' && !location.hostname.endsWith('.vercel.app')
   const directory = new URL('.', script.src)
   const path = location.pathname.slice(directory.pathname.length) || 'index.html'
   const origin = 'https://dat.rahilbhavan.com/'
@@ -11,6 +11,7 @@
   const bar = document.createElement('header')
   bar.className = 'dat-bar'
   const primary = [
+    ['Stock screener', 'market.html', true],
     ['Weekly trades', 'index.html', true],
     ['Stock moves &amp; hedges', 'trader.html', true],
     ['Holdings', 'history.html'],
@@ -44,18 +45,19 @@
     ],
   }
   const destination = ([text, file, fromPages = false]) => {
+    const market = file === 'market.html'
     const local = fromPages === pages
     const current =
-      local &&
+      market ? root.hasAttribute('data-market') : !root.hasAttribute('data-market') && local &&
       (file === path ||
         (file === 'filings/index.html' && path.startsWith('filings/')) ||
         (file === 'capital/index.html' && path.startsWith('capital/')) ||
         (file === 'companies.html' && /^[A-Z0-9]+\.html$/.test(path)))
-    const href = local ? rel + file : (fromPages ? archive : origin) + file
-    return '<a href="' + href + '"' + (current ? ' aria-current="page"' : '') + '>' + text + '</a>'
+    const href = market ? origin : local ? rel + file : (fromPages ? archive : origin) + file
+    return '<a ' + (market ? 'data-screener ' : '') + 'href="' + href + '"' + (current ? ' aria-current="page"' : '') + '>' + text + '</a>'
   }
-  const home = pages ? rel + 'index.html' : archive
-  bar.innerHTML = `<div class="dat-inner"><a class="dat-brand" href="${home}"><svg width="25" height="24" viewBox="0 0 28 26" aria-hidden="true"><path fill="#e4bb80" d="M0 25 11 2h6L6 25zm10 0 9-19 3 6-6 13zm10 0 4-9 4 9z"/></svg>DAT Research</a>
+  const home = origin
+  bar.innerHTML = `<div class="dat-inner"><a class="dat-brand" aria-label="DAT Research home" href="${home}"><svg aria-hidden="true" width="29" height="29" viewBox="0 0 28 28"><path fill="#e6bf80" d="M1 2h12c5 0 9 2 11.5 5H1zM1 10h7v8H1zm16 0h9a12 12 0 0 1 0 8h-9a6 6 0 0 0 0-8zM1 21h23.5c-2.5 3-6.5 5-11.5 5H1z"/></svg><svg aria-label="DAT" role="img" width="47" height="18" viewBox="0 0 49 18"><path fill="currentColor" fill-rule="evenodd" d="M0 0h8a9 9 0 0 1 0 18H0zm4 4v10h4a5 5 0 0 0 0-10zM17 18l7-18h5l7 18h-4.5L30 14h-7l-1.5 4zm7.2-7.5h4.6l-2.3-6.2zM33 0h16v4h-6v14h-4V4h-6z"/></svg><span>Research</span></a>
  <button type="button" id="theme"></button><button type="button" class="dat-menu" aria-controls="dat-links" aria-expanded="false">Menu</button>
  <nav id="dat-links" class="desk-nav" aria-label="Research">${primary.map(destination).join('')}<details><summary>More</summary><div class="dat-tools">${Object.entries(groups).map(([label, links]) =>
    `<section><strong>${label}</strong>${links.map(destination).join('')}</section>`).join('')}</div></details></nav></div>`
@@ -64,6 +66,23 @@
   if (source) document.querySelector('main').prepend(source)
   if (old) old.replaceWith(bar)
   else document.body.prepend(bar)
+  // Carry only the issuer, never position sizes or edited assumptions.
+  const screen = bar.querySelector('[data-screener]')
+  if (!root.hasAttribute('data-market')) {
+    function carryTicker() {
+      const picked = document.querySelector('#symbol, #trace-stock, #ticker, #issuer, #company:is(select), #firm:is(select)')
+      const params = new URLSearchParams(location.search)
+      const ticker = picked?.value || params.get('ticker') || params.get('firm') || path.split('/').at(-1).split('.')[0]
+      const dest = new URL(screen.href)
+      if (['MSTR','BMNR','SBET','ASST','DFDV','HSDT','XXI','FWDI','UPXI','NAKA'].includes(ticker)) {
+        dest.searchParams.set('ticker',ticker)
+      } else dest.searchParams.delete('ticker')
+      screen.href = dest.href
+    }
+    screen.addEventListener('click',carryTicker)
+    screen.addEventListener('focus',carryTicker)
+    screen.addEventListener('pointerenter',carryTicker)
+  }
   const menu = bar.querySelector('.dat-menu'),
     more = bar.querySelector('details')
   const close = () => {
@@ -81,7 +100,7 @@
   bar.addEventListener('focusout', (event) => {
     if (event.relatedTarget && !bar.contains(event.relatedTarget)) close()
   })
-  matchMedia('(max-width: 1279px)').addEventListener('change', close)
+  matchMedia('(max-width: 1399px)').addEventListener('change', close)
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return
     if (more.open) {
@@ -112,7 +131,7 @@
       : '<path d="M20 15A9 9 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/>'
     theme.innerHTML = `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${glyph}</svg>`
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.content = '#131b30'
+    if (meta) meta.content = '#101e33'
     for (const a of bar.querySelectorAll('a')) {
       if (a.origin === location.origin) continue
       const url = new URL(a.href)
