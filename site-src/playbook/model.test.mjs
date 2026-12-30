@@ -107,3 +107,4 @@ console.log('playbook model: all checks pass');
 
 await import('./financing.test.mjs');
 await import('./pathways.test.cjs');
+import './weekly-seven.test.cjs';
