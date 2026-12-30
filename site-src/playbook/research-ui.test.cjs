@@ -27,6 +27,7 @@ async function inspect(page, base) {
   assert.equal(await page.locator('#trace-plot polyline').count(), 0);
   assert.ok(await page.locator('#trace-plot circle').count() > 1);
   await page.click('#theme');
+  if (await page.isVisible('.dat-menu')) await page.click('.dat-menu');
   await page.click('.desk-nav a[href="fundamentals.html"]');
   await page.waitForSelector('#comparison tbody tr');
   const valuation = await page.locator('#comparison tbody tr').count();
@@ -36,9 +37,11 @@ async function inspect(page, base) {
   await page.click('#list [data-firm="SBET"]');
   assert.equal(await page.inputValue('#ticker'), 'SBET');
   await fits();
+  if (await page.isVisible('.dat-menu')) await page.click('.dat-menu');
   await page.click('.desk-nav a[href="capital/index.html"]');
   await page.click('.issuer-links a[href="firms/MSTR.html"]');
   await fits();
+  if (await page.isVisible('.dat-menu')) await page.click('.dat-menu');
   await page.click('.desk-nav a[href="../../playbook.html"]');
   await page.waitForSelector('#sim-result dl');
   await page.selectOption('#funding select', 'BMNR');

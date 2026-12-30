@@ -1,18 +1,18 @@
-/* design-owner: rahil-design because this figure sits on Rahil's research page, in the Proofline palette */
+/* design-owner: rahil-design because this figure sits on Rahil's research page, in the DAT Research palette */
 .balance{container-type:inline-size;font-family:inherit;
   --anatomy-weight:.8px;--b-mono:inherit}
 .balance[data-theme="light"]{
-  --anatomy-paper:#F4F5EF;--anatomy-face:#FFFFFF;--anatomy-top:#FFFFFF;
-  --anatomy-shade-0:#C3CCC2;--anatomy-shade-1:#D5DCD2;--anatomy-shade-2:#E3E8DF;--anatomy-shade-3:#EEF1EA;
-  --anatomy-hi:#142E28;--anatomy-mid:#466357;--anatomy-lo:#8C9B92;--anatomy-faint:#CBD2C8;--anatomy-lit:#142E28;
-  --anatomy-halo:#8C9B92;--anatomy-halo-opacity:.26;--anatomy-dot:#142E28;
-  --b-text:#466357;--b-strong:#142E28;--b-muted:#466357;--b-line:#CBD2C8;color-scheme:light}
+  --anatomy-paper:#F5F5F4;--anatomy-face:#FFFFFF;--anatomy-top:#FFFFFF;
+  --anatomy-shade-0:#BDC9DE;--anatomy-shade-1:#D5DDEA;--anatomy-shade-2:#E3E8F1;--anatomy-shade-3:#EEF1FA;
+  --anatomy-hi:#192541;--anatomy-mid:#51596B;--anatomy-lo:#78849A;--anatomy-faint:#DCE0E8;--anatomy-lit:#192541;
+  --anatomy-halo:#78849A;--anatomy-halo-opacity:.26;--anatomy-dot:#192541;
+  --b-text:#51596B;--b-strong:#192541;--b-muted:#51596B;--b-line:#DCE0E8;color-scheme:light}
 .balance[data-theme="dark"]{
-  --anatomy-paper:#142E28;--anatomy-face:#24463E;--anatomy-top:#2C5047;
-  --anatomy-shade-0:#0C211C;--anatomy-shade-1:#112822;--anatomy-shade-2:#1A3730;--anatomy-shade-3:#24463E;
-  --anatomy-hi:#F4F5EF;--anatomy-mid:#B9C6BD;--anatomy-lo:#7C9187;--anatomy-faint:#35524A;--anatomy-lit:#DFFF5E;
-  --anatomy-halo:#0C211C;--anatomy-halo-opacity:.85;--anatomy-dot:#F4F5EF;
-  --b-text:#B9C6BD;--b-strong:#F4F5EF;--b-muted:#B9C6BD;--b-line:#35524A;color-scheme:dark}
+  --anatomy-paper:#192541;--anatomy-face:#283A61;--anatomy-top:#304B72;
+  --anatomy-shade-0:#0D1424;--anatomy-shade-1:#101626;--anatomy-shade-2:#192337;--anatomy-shade-3:#283A61;
+  --anatomy-hi:#F5F5F4;--anatomy-mid:#BAC5DB;--anatomy-lo:#97A8C4;--anatomy-faint:#34415B;--anatomy-lit:#A9C6FF;
+  --anatomy-halo:#0D1424;--anatomy-halo-opacity:.85;--anatomy-dot:#F5F5F4;
+  --b-text:#BAC5DB;--b-strong:#F5F5F4;--b-muted:#BAC5DB;--b-line:#34415B;color-scheme:dark}
 .balance .iso-svg{display:block;width:100%;height:auto;overflow:visible}
 .balance .iso-svg path,.balance .iso-svg circle{vector-effect:non-scaling-stroke}
 .balance .iso-fill{fill:var(--anatomy-paper);stroke:none}
