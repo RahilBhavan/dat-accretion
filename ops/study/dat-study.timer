@@ -1,0 +1,10 @@
+[Unit]
+Description=DAT study source collection and close checks
+
+[Timer]
+OnCalendar=*-*-* 01,07,13,18,22:45:00 UTC
+Persistent=yes
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
