@@ -1,0 +1,666 @@
+/* design-owner: rahil-design | DAT Research terminal identity across the public workspace */
+:root:root {
+  --font-body: 'IBM Plex Sans', Plex, Arial, sans-serif;
+  --ink: #191f30;
+  --fg: var(--ink);
+  --bg: #f3f5f9;
+  --paper: var(--bg);
+  --muted: #51596b;
+  --line: #dce0e8;
+  --rule: var(--line);
+  --edge: #c7cdd8;
+  --accent: #3f60b9;
+  --link: #304b91;
+  --surface: #fff;
+  --wash: #eaf0fd;
+  --band: var(--wash);
+  --subtle: #f6f7fa;
+  --decline: #a73844;
+  --bronze: #885216;
+  --field: #192541;
+  --on-field: #fff;
+  --field-muted: #d9dfee;
+  --field-rule: #46516b;
+  --signal: #a9c6ff;
+  --lime: var(--signal);
+  --on-signal: #101c36;
+  --mid: #78849a;
+  --axis: var(--mid);
+  --gray2: var(--mid);
+  --grid: var(--line);
+  --font-display: var(--font-body);
+  --fs-label: 13px;
+  --fs-small: 14px;
+  --fs-body: 15px;
+  --fs-lead: 16px;
+  --fs-h3: 18px;
+  --fs-h2: 22px;
+  --fs-h1: 30px;
+  --gutter: clamp(12px, 3vw, 36px);
+  --bar-h: 58px;
+  color-scheme: light;
+}
+:root:root[data-theme='dark'] {
+  --ink: #eff3ff;
+  --bg: #101626;
+  --muted: #bac5db;
+  --surface: #192337;
+  --line: #34415b;
+  --edge: #4f6081;
+  --accent: #94b6ff;
+  --link: #b5ceff;
+  --wash: #283a61;
+  --subtle: #222f48;
+  --field: #0d1424;
+  --decline: #ff9d9d;
+  --bronze: #f1bf82;
+  --mid: #97a8c4;
+  color-scheme: dark;
+}
+html body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+body main,
+body footer {
+  width: min(1200px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+body > header.dat-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  background: #131b30;
+  color: white;
+  border: 0;
+  display: block;
+  padding: 0;
+  margin: 0;
+}
+.dat-inner {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  max-width: 1440px;
+  margin: auto;
+  padding: 0 20px;
+  min-height: 58px;
+}
+.dat-bar .dat-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: white;
+  font: 600 18px/1 var(--font-body);
+  white-space: nowrap;
+  text-decoration: none;
+  letter-spacing: normal;
+}
+.dat-bar #dat-links {
+  display: flex;
+  align-items: center;
+  gap: 0 14px;
+  margin: 0 auto;
+  flex-wrap: nowrap;
+  order: 1;
+  width: auto;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  justify-content: center;
+}
+.dat-bar #dat-links a,
+.dat-bar #dat-links summary,
+.dat-bar button {
+  font: 600 14px/1.4 var(--font-body);
+  text-decoration: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  box-sizing: border-box;
+  cursor: pointer;
+  box-shadow: none;
+  background: none;
+  color: #d9dfee;
+  border: 0;
+  border-radius: 0;
+  padding: 18px 0 15px;
+  border-bottom: 3px solid transparent;
+}
+.dat-bar #dat-links a:hover,
+.dat-bar #dat-links summary:hover,
+.dat-bar #dat-links [aria-current],
+.dat-bar #dat-links details:has([aria-current]) summary {
+  color: white;
+  border-color: #99b7ff;
+}
+.dat-bar #dat-links details {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.dat-bar #dat-links details div {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  display: grid;
+  background: #202b44;
+  min-width: 205px;
+  box-shadow: 0 8px 22px #10192f33;
+  padding: 8px;
+  border-radius: 0 0 8px 8px;
+}
+.dat-bar #dat-links details a {
+  padding: 8px 10px;
+}
+.dat-bar button,
+.dat-bar #theme {
+  display: block;
+  background: #202b44;
+  color: #fff;
+  padding: 5px 10px;
+  border: 1px solid #46516b;
+  border-radius: 7px;
+  min-height: 36px;
+  order: 3;
+}
+.dat-bar #theme {
+  font-size: 21px;
+  width: 38px;
+  padding: 1px;
+  line-height: 1.3;
+  margin: 0;
+}
+.dat-bar button.dat-menu {
+  display: none;
+}
+.dat-bar :focus-visible {
+  outline: 2px solid #e4bb80;
+  outline-offset: 2px;
+}
+body main h1,
+body main h2,
+body main h3,
+body main .big,
+body main .issuer strong,
+body main .issuer-name,
+body main .trace-stat strong {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: normal;
+  word-spacing: normal;
+  line-height: 1.2;
+}
+body main h1,
+body main .opening h1,
+body main .cap-hero h1,
+body main .pb-hero h1 {
+  font-size: clamp(24px, 3vw, 30px);
+  max-width: none;
+  text-wrap: balance;
+}
+body main h2,
+body main .funds h2,
+body main .ledger-head h2,
+body.pb main h2,
+body main article h2,
+body main .pair h2 {
+  font-size: 21px;
+}
+body main h3 {
+  font-size: 18px;
+}
+body main .kicker {
+  font: 600 13px/1.5 var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--muted);
+  margin: 22px 0 6px;
+}
+body main > .lead:not(div) {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 84ch;
+  margin: 8px 0 18px;
+}
+body main .opening,
+body main .pb-hero {
+  padding-top: 22px;
+}
+body main .market {
+  margin-top: 18px;
+}
+body main .trace,
+body main .hero:not(.cap-hero) {
+  background: var(--field);
+  border-radius: 10px;
+  color: var(--on-field);
+}
+body main .hero:not(.cap-hero) .big,
+body main .trace-stat strong {
+  color: white;
+  font-size: clamp(30px, 4vw, 44px);
+}
+body main :is(input, select):not([type='range']):not([type='checkbox']) {
+  font: inherit;
+  font-size: 15px;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+body main .trace-top select {
+  font-weight: 600;
+}
+body main .overview,
+body main .work,
+body main #picker,
+body main .listing,
+body main .timeline,
+body main .funds section,
+body main > article {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+body main > article,
+body main #picker {
+  margin-bottom: 14px;
+}
+body main .work {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: 20px;
+}
+body main #picker select,
+body main #scenario {
+  font-size: 15px;
+  border-color: var(--edge);
+}
+body main :is(table, label, caption),
+body #evidence,
+body #picker .pair {
+  font-size: 14px;
+}
+body main a {
+  color: var(--link);
+}
+body main .trace a,
+body main .hero:not(.cap-hero) a {
+  color: white;
+}
+body main .trace a:hover {
+  color: white;
+}
+body main .funds :is(button, select),
+body main .timeline :is(button, select),
+body main .pick-history select,
+.trace-evidence button,
+.trace-evidence form,
+.trace-evidence {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+body main .timeline :is(button[aria-pressed='true'], button:hover) {
+  background: var(--wash);
+  color: var(--link);
+}
+body main .timeline .trace-months button {
+  background: color-mix(in srgb, var(--tone) calc(var(--strength) * 0.7), var(--wash));
+}
+body main .funds #mode [aria-pressed='true'] {
+  background: var(--field);
+  color: white;
+}
+body main #inspect,
+body main #runway,
+body main #recovery {
+  background: var(--subtle);
+}
+body main .trace-read output {
+  color: var(--ink);
+}
+body footer {
+  color: var(--muted);
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1279px) {
+  .dat-inner {
+    flex-wrap: wrap;
+    gap: 0 10px;
+    padding: 8px 12px;
+    min-height: 54px;
+  }
+  .dat-bar #theme {
+    margin-left: auto;
+  }
+  .dat-bar button.dat-menu {
+    display: block;
+  }
+  .dat-bar #dat-links {
+    order: 4;
+    display: none;
+    width: 100%;
+    margin: 8px 0 0;
+    max-height: 70dvh;
+    overflow-y: auto;
+  }
+  .dat-bar .dat-menu[aria-expanded='true'] + #dat-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 10px;
+  }
+  .dat-bar #dat-links a,
+  .dat-bar #dat-links summary {
+    padding: 9px 4px;
+    white-space: normal;
+  }
+  .dat-bar #dat-links details {
+    grid-column: 1/-1;
+  }
+  .dat-bar #dat-links details div {
+    position: static;
+    min-width: 0;
+    box-shadow: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1000px) {
+  body main .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  body main .overview,
+  body main .work,
+  body main #picker,
+  body main .listing,
+  body main .timeline,
+  body main .funds section,
+  body main > article {
+    padding: 10px;
+  }
+  .dat-bar .dat-brand {
+    font-size: 16px;
+    gap: 6px;
+  }
+  body main h2,
+  body main .funds h2,
+  body main .ledger-head h2,
+  body.pb main h2,
+  body main article h2,
+  body main .pair h2 {
+    font-size: 19px;
+  }
+  body main .kicker {
+    margin-top: 14px;
+  }
+}
+@media print {
+  body > header.dat-bar {
+    display: none;
+  }
+}
+.dat-bar .dat-brand:hover {
+  background: transparent;
+  color: white;
+}
+.dat-bar #dat-links details {
+  background: none;
+}
+.dat-bar #dat-links summary {
+  list-style: revert;
+}
+html body:has(> header.dat-bar) {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+body main .example,
+body main form > output {
+  background: var(--wash);
+}
+body main figcaption {
+  font: 600 20px/1.3 var(--font-body);
+  letter-spacing: normal;
+}
+body main .primary {
+  color: var(--on-signal);
+}
+.dat-bar #theme svg {
+  display: block;
+  margin: auto;
+}
+/* DAT Research | shared workspace surfaces, controls and type */
+:root:root {
+  --mast: #131b30;
+  --metal: #e4bb80;
+  --elevation: 0 2px 4px #18274606, 0 8px 22px #18274604;
+}
+:root:root[data-theme='dark'] {
+  --elevation: none;
+}
+body > header.dat-bar {
+  background: var(--mast);
+  box-shadow: 0 1px 0 #ffffff19;
+}
+.dat-bar #dat-links a[aria-current],
+.dat-bar #dat-links details:has([aria-current]) summary {
+  border-color: var(--metal);
+}
+body main :is(h1, .opening h1, .cap-hero h1, .pb-hero h1) {
+  font-size: clamp(25px, 2.7vw, 35px);
+  letter-spacing: -0.032em;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+body main .kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 28px 0 9px;
+}
+body main .kicker:before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 3px;
+  background: var(--bronze);
+}
+body main :is(.timeline, .overview, .work, .listing, .filing-picker, .funds section),
+body main > article {
+  box-shadow: var(--elevation);
+  border-radius: 14px;
+}
+body main :is(.trace, .hero:not(.cap-hero), .premium, .cap-hero .findings, .result:not(:empty)) {
+  border-radius: 12px;
+  background: linear-gradient(115deg, #182540, #20345b);
+  color: #fff;
+}
+body main .trace-stat strong,
+body main .hero .big {
+  letter-spacing: -0.035em;
+  font-size: clamp(36px, 3.7vw, 52px);
+  line-height: 1.1;
+}
+body main button[type='reset'] {
+  min-height: 36px;
+  padding: 6px 12px;
+  font: 600 14px/1.4 var(--font-body);
+  color: var(--link);
+  background: var(--wash);
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+body main button[type='reset']:hover {
+  border-color: var(--accent);
+}
+body main :is(input, select):focus-visible,
+body main button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+body main .trace :focus-visible {
+  outline-color: var(--metal);
+}
+body main :is(input, select):not([type='range']):not([type='checkbox']) {
+  font-weight: 400;
+  font-size: 16px;
+  padding: 8px 10px;
+}
+body main .work input:not([type='range']):not([type='checkbox']) {
+  background: var(--subtle);
+  font-weight: 600;
+}
+body main .work input:not([type='range']):not([type='checkbox']):focus {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+body main .opening .hero-text {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+}
+body main .opening .hero-text :is(h1, .meta) {
+  margin: 0;
+}
+body main .market {
+  gap: 18px;
+  margin: 24px 0;
+}
+body main .overview {
+  padding: 20px 24px;
+}
+body main .ledger-head {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+body main .issuer {
+  padding: 15px 12px;
+  border-radius: 0;
+}
+body main .issuer[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+body main .issuer:hover {
+  background: var(--wash);
+  box-shadow: inset 3px 0 var(--accent);
+}
+body main .issuer-name,
+body main .issuer strong {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+body main .issuer-name small {
+  margin-left: 4px;
+}
+body main .trace .trace-top select:not([type='range']):not([type='checkbox']) {
+  border-color: #ffffff40;
+  background: #202f4e;
+  color: white;
+  font-weight: 600;
+}
+body main .metrics {
+  padding: 3px;
+  border-radius: 9px;
+  background: #10182c88;
+}
+body main .metrics button {
+  min-height: 36px;
+}
+body main .metrics button[aria-pressed='true'] {
+  background: #f2f6ff;
+  color: #192541;
+}
+body main #trace-plot .trace-dot {
+  fill: var(--metal);
+}
+body main .trace-foot a,
+body main .trace a {
+  color: #e6eeff;
+}
+body main .local-nav {
+  border-block: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+body main .timeline {
+  padding: clamp(12px, 2vw, 26px);
+}
+body main .trace-summary {
+  letter-spacing: -0.02em;
+}
+body main .trace-modes button,
+body main .funds #mode button {
+  border-radius: 7px;
+  min-height: 36px;
+}
+body main .funds #mode button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--bg);
+}
+body main .funds #inspect {
+  border-radius: 0 9px 9px 0;
+}
+body main .funds #heat button {
+  border-radius: 5px;
+}
+@media (max-width: 760px) {
+  body main .market {
+    gap: 14px;
+    margin: 16px 0;
+  }
+  body main .overview {
+    padding: 14px;
+  }
+  body main .trace {
+    padding: 15px;
+  }
+  body main .metrics button {
+    padding-inline: 7px;
+  }
+  body main .trace .trace-top select:not([type='range']):not([type='checkbox']) {
+    padding: 5px;
+  }
+  body main .issuer-name,
+  body main .issuer strong {
+    font-size: 18px;
+  }
+  body main .kicker {
+    margin-top: 18px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dat-bar a,
+  body main button,
+  body main input,
+  body main select {
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+  .dat-bar details[open] div,
+  .dat-menu[aria-expanded='true'] + nav {
+    animation: dat-reveal 150ms ease-out;
+  }
+  @keyframes dat-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

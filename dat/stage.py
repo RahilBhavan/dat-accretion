@@ -25,7 +25,13 @@ def prepare(root, private=False):
         text = accessible(page.read_text(), rel)
         if rel == 'rotation.html':
             text = text.replace('<nav aria-label="Study">', '<nav aria-label="Study"><a href="index.html">All firms</a>')
-        metadata = []
+        # Install the same shell on generated reports, deep links and archived filings.
+        prefix = "../" * rel.count("/")
+        text = re.sub(r'<script src="(?:\.\./)*theme\.js"[^>]*></script>', '', text)
+        metadata = [
+            f'<link rel="stylesheet" href="{prefix}dat-shell.css">',
+            f'<script src="{prefix}dat-shell.js" data-pages defer></script>',
+        ] if 'data-pages defer' not in text else []
         if 'rel="canonical"' not in text:
             canonical = ROOT + rel
             original = re.search(r'<a href="(https://www.sec.gov/Archives/[^"]+)"[^>]*>On sec.gov</a>', text)
