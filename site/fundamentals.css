@@ -1,0 +1,40 @@
+/* Proofline financial tables. Wrap each metric with its issuer on narrow screens. */
+.controls { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 680px; margin: 24px 0; }
+.controls label { min-width: 0; }
+#backing { margin-top: 24px; }
+#backing table, :is(#list,#series) table { font-size: var(--fs-small); }
+#backing .key > * { background: var(--band); font-weight: 600; }
+#backing th, :is(#list,#series) th { white-space: normal; }
+#backing tbody th, :is(#list,#series) tbody th { font-weight: 400; }
+#backing td, :is(#list,#series) td { font-variant-numeric: tabular-nums; }
+:is(#list,#series) a { font-weight: 600; }
+:is(#list,#series) small { display: block; color: var(--muted); font-size: var(--fs-label); }
+#report .two { margin-top: 24px; align-items: start; }
+#report dl { margin: 12px 0 24px; }
+#report dl div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+#report dd { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#report .note, #peers .note, .pb-hero .note { margin-block: 16px; }
+#report summary { cursor: pointer; font-weight: 600; }
+#report code { overflow-wrap: anywhere; }
+@media(max-width: 900px) {
+  :is(#list,#series) thead, #backing thead { position: absolute; clip-path: inset(100%); width: 1px; overflow: hidden; }
+  :is(#list,#series) tr, #backing tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--axis); }
+  :is(#list,#series) tbody th, #backing tbody th { display: block; font-weight: 600; }
+  :is(#list,#series) td, #backing td { display: flex; justify-content: space-between; gap: 10px; white-space: normal; }
+  :is(#list,#series) td::before, #backing td::before { content: attr(data-label); color: var(--muted); }
+  :is(#list,#series) td, :is(#list,#series) th, #backing td, #backing th { border: none; padding: 4px 8px; }
+  :is(#list,#series) table, #backing table, :is(#list,#series) tbody, #backing tbody { display: block; }
+}
+@media(max-width: 560px) {
+  .controls { grid-template-columns: minmax(0,1fr); }
+  #report dl { font-size: var(--fs-small); }
+}
+#change { margin-top: 24px; }
+#change dl { margin: 12px 0; }
+#change dl div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--rule); }
+#change dd { font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#change .note, #bridge .note, #report .meta, .pb-hero .meta { margin-block:16px; }
+#bridge .controls { max-width: 860px; }
+@media(min-width:760px) { #bridge .controls { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:560px) { #change dl { font-size:var(--fs-small); } }
+.controls[hidden] { display:none; }

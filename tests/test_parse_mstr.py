@@ -312,3 +312,13 @@ def test_period_label_with_footnote_marker():
     assert period_end(label) == period_end(label + ' (1)') == period_end(label + '(1)') == '2026-12-06'
     assert period_end('As of December 6, 2026 (2)') == '2026-12-06'
     assert period_end(label + ' (unaudited)') is None
+
+
+def test_dec28_slash_header_no_trade():
+    from dat.parse_mstr import btc, blocks
+    rows = table(['During Period December 21, 2026 to December 27, 2026', 'As of December 27, 2026'],
+                 ['BTC Purchased / Sold (1)', 'AggregatePurchase / (Sale) Price (in millions) (2)',
+                  'Average Purchase / (Sale) Price (2)', 'Aggregate BTC Holdings',
+                  'Aggregate Purchase Price (in billions) (2)', 'Average Purchase Price (2)'],
+                 ['-', '-', '-', '855,000', '64.42', '75,340'])
+    assert btc(blocks(rows), '0001193125-26-509243') == ([], [('2026-12-27', 855000)])

@@ -58,3 +58,16 @@ def test_page_copy_has_no_em_dash_or_investment_words(book):
     assert '—' not in text
     for word in ('undervalued', 'overvalued', 'opportunity', 'price target', 'should buy', 'should sell'):
         assert word not in text.lower()
+
+
+def test_week_sources_and_same_day_preferred_prices(book):
+    stated = {(r['firm'], r['week_end']): r for r in read('data/stated.csv')}
+    quotes = {(r['ticker'], r['date']): float(r['close']) for r in read('data/prices.csv')}
+    for ticker, firm in book['firms'].items():
+        for w in firm['weeks']:
+            r = stated[ticker, w['week_end']]
+            assert (w['url'], w['filed']) == (r['filing_url'], r['filed'])
+            assert w['price_date'] <= w['week_end']
+        last = firm['weeks'][-1]
+        for t in last['prefs']:
+            assert firm['quotes'][t] == quotes.get((t, last['price_date']))

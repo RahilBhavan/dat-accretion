@@ -85,4 +85,22 @@ for (const [k, f] of firms) {
   near(even.breakEven, 8 / .98, 1e-12, 'break-even price');
   assert.ok(M.deal({ ...b, price: 7, warrants: 0, strike: 0 }).sold < 0);
 }
+
+// One year of preferred costs, ETH reward conversion and funding gaps.
+for (const [k,f] of firms) {
+  const w = last(f), opts = {move:0, coupon:f.rates[f.pref] || 0, outflow:0, stake:0, reward:0};
+  const base = M.funding(w,f,opts);
+  near(base.dividends,M.payout(w,f),1e-12,k + ' dividend reconciliation');
+  near(base.remaining,w.n*w.S*w.p-base.dividends,1e-12,k + ' treasury after payouts');
+  const shock = M.funding(w,f,{...opts,move:-.5,stake:.5,reward:.04,outflow:w.R+1e9});
+  near(shock.rewards,f.coin === 'BTC' ? 0 : w.C*w.p*.01,1e-12,k + ' cash rewards');
+  near(shock.gap,Math.max(0,1e9+base.dividends-shock.rewards),1e-12,k + ' funding gap');
+  if (f.coin === 'ETH') near(shock.required*w.C*w.p*.25,1e9+base.dividends,1e-12,k + ' required staking yield');
+  else assert.equal(shock.required,null);
+}
+
+for (const [k,f] of firms) for (const a of f.weeks) for (const b of f.weeks) {
+  const x = M.bridge(a,b);
+  near(a.s+x.coin+x.backing+x.multiple,b.s,1e-12,k + ' stock price bridge');
+}
 console.log('playbook model: all checks pass');

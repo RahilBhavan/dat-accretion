@@ -34,3 +34,4 @@ Each row is the share BitMine's own weekly 8-K release states (Exhibit 99.1), at
 | 2026-12-06 | 2026-12-07 | 6,101,827 | 4.99% | 122.3 | 4.99% | [Exhibit 99.1](https://www.sec.gov/Archives/edgar/data/1829311/000149315226055522/ex99-1.htm) |
 | 2026-12-13 | 2026-12-14 | 6,109,405 | 4.99% | 122.3 | 5.00% | [Exhibit 99.1](https://www.sec.gov/Archives/edgar/data/1829311/000149315226056596/ex99-1.htm) |
 | 2026-12-20 | 2026-12-21 | 6,115,953 | 5.00% | 122.3 | 5.00% | [Exhibit 99.1](https://www.sec.gov/Archives/edgar/data/1829311/000149315226057580/ex99-1.htm) |
+| 2026-12-27 | 2026-12-28 | 6,117,059 | 5.00% | 122.3 | 5.00% | [Exhibit 99.1](https://www.sec.gov/Archives/edgar/data/1829311/000149315226058342/ex99-1.htm) |

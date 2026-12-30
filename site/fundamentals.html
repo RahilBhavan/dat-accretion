@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- design-owner: rahil-design because this is Rahil's public research page (Proofline: ink, citrus, paper) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F5EF"><!-- design-lint: allow Proofline paper colour -->
+<title>Treasury fundamentals | DAT Accretion</title>
+<meta name="description" content="Compare treasury backing, liquidity and cash flows from SEC filings for digital asset treasury companies.">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261226b"><!-- design-lint: allow static site stylesheet -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="stylesheet" href="fundamentals.css">
+<link rel="stylesheet" href="desk.css?v=1">
+</head>
+<body class="pb financial">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-bar">
+  <div class="site-bar-inner">
+    <a class="brand" href="index.html" aria-label="DAT Accretion, filed weeks">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path class="frame" d="M8 7v17h17"/><path class="diag" d="M8 24L24 8"/></svg>
+      <span>DAT Accretion</span>
+    </a>
+    <nav class="desk-nav" aria-label="Research"><a href="index.html">Weekly trades</a><a href="fundamentals.html" aria-current="page">Fundamentals</a><a href="capital/index.html">Investors</a><a href="playbook.html">Scenarios</a></nav>
+    <button type="button" id="theme" class="icon-btn" aria-label="Switch to dark theme">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<section class="pb-hero">
+  <h1>What backs a common share?</h1>
+  <p class="dek">Start with the coins. Add reserves, subtract debt and preferred claims, then divide what remains by diluted shares.</p>
+  <nav class="jump" aria-label="Analysis"><a href="#peers">Company screener</a><a href="#preferred">Preferred dividends</a><a href="#bridge">Price breakdown</a><a href="#statement">Financial statements</a><a href="playbook.html#carry">Funding scenario</a></nav>
+  <div id="backing" role="status">Loading filed balances…</div>
+  <p class="note">Each column uses its own disclosure date. BitMine’s reserves include marketable securities and its share count can be estimated. SharpLink reports irregularly. Net NAV covers the treasury only.</p>
+
+</section>
+<section id="preferred">
+  <h2>What do preferred dividends cost?</h2>
+  <p class="lead">Compare each series at its stated rate and the close used for the latest balance. Current yield divides annual dividends by the quoted price.</p>
+  <div id="series"></div>
+  <p class="note">Annual payments assume the stated rates hold for a year. STRE is denominated in euros. The model converts its face value at an estimated $1.147 per euro and has no STRE close. Current yield excludes price changes and any missed dividends.</p>
+</section>
+<section id="bridge">
+  <h2>What changed the stock price?</h2>
+  <p class="lead">Split the change in one common share into the coin price, net coins per share and the market multiple.</p>
+  <div class="inputs controls">
+    <label>Company<select id="stock"><option>MSTR</option><option>BMNR</option><option>SBET</option></select></label>
+    <label>From balance date<select id="from"></select></label>
+    <label>To balance date<select id="to"></select></label>
+  </div>
+  <div class="two" id="change" aria-live="polite"></div>
+  <p class="note">The calculation changes one input at a time in the order shown. The order affects the split. Net coins per share also move when fixed dollar claims change in coin terms. This explains the arithmetic, not what caused investors to trade. Closes exclude dividends and can precede a filing.</p>
+</section>
+<section id="peers">
+  <h2>How do the companies fund operations?</h2>
+  <p class="lead">Compare the latest statements, then select a ticker to trace its cash flows. Each cash flow covers the fiscal year to date. The periods vary in length.</p>
+  <div class="inputs controls">
+    <label>Primary asset<select id="asset"><option value="">All assets</option><option>BTC</option><option>ETH</option><option>SOL</option></select></label>
+    <label>Order by<select id="order"><option value="ticker">Ticker</option><option value="assets">Largest asset base</option><option value="liquidity">Highest current ratio</option><option value="leverage">Highest liabilities / assets</option><option value="flow">Highest operating cash per day</option></select></label>
+  </div>
+  <div id="list" role="status">Loading SEC statements…</div>
+  <p class="note">Dollar columns in millions. A dash means the field was unavailable or the denominator was not positive. Current assets can include crypto. Liabilities exclude any preferred stock classified outside liabilities.</p>
+</section>
+<section id="statement">
+  <h2 id="company">Financial statements</h2>
+  <div class="inputs controls"><label>Company<select id="ticker"></select></label><label>Period ended<select id="period"></select></label></div>
+  <div id="report" aria-live="polite"></div>
+</section>
+<section>
+  <h2>Sources and definitions</h2>
+  <p class="lead">The weekly model and the financial statements use different dates. No quarter is rolled forward to a weekly date.</p>
+  <ul class="notes">
+    <li>Net coins per share follows <a href="index.html#method">Strategy’s definition applied to all three firms</a>. Debt and convertible preferred claims leave the numerator when the stock closes above the conversion price. Their shares then join the denominator.</li>
+    <li>Net mNAV divides the stock close by net NAV per share. The gross multiple divides the same close by coin value per diluted share. Sensitivity measures the percentage change in net NAV for a 1% change in the coin price with claims and shares fixed.</li>
+    <li>SEC Company Facts supplies US GAAP dollar values from 10-Q and 10-K filings since 2025. Only facts from the same filing and fiscal span enter a calculation. The latest qualifying filing for a period replaces earlier versions. Company-specific tags can leave gaps.</li>
+    <li>Cash after capital spending subtracts property and equipment purchases from operating cash flow. It excludes treasury purchases classified as investing. Cash before financing adds operating and investing cash flows. Currency effects are separate.</li>
+    <li>Stock risk uses 63 daily returns from <a href="data/capital/daily.csv">split-adjusted Yahoo closes</a> through the statement date, excluding dividends. Daily volatility is their sample standard deviation. The largest fall is measured from a prior peak inside the window. Early closes can include predecessor companies.</li>
+    <li><a href="fundamentals.json" download>Download statements and SEC tag names</a> · <a href="playbook.json" download>Weekly model inputs</a> · <a href="data/actions.csv">Capital actions</a> · <a href="data/capital/f13_totals.csv">13F totals</a></li>
+  </ul>
+</section>
+</main>
+<script src="theme.js"></script>
+<script src="playbook-model.js?v=20261229"></script>
+<script src="fundamentals.js"></script>
+</body>
+</html>

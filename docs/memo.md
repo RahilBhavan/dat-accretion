@@ -1,40 +1,40 @@
-# At net mNAV 1.042, Strategy's STRC rotation adds net sats per share while STRC trades below $104.17; at 0.861, BitMine's BMNP rotation adds net ETH per share while BMNP trades above $86.12 (week ending 2026-12-20)
+# At net mNAV 1.041, Strategy's STRC rotation adds net sats per share while STRC trades below $104.12; at 0.903, BitMine's BMNP rotation adds net ETH per share while BMNP trades above $90.30 (week ending 2026-12-27)
 
 | Firm | Week ending | Net mNAV m | Preferred close | Break-even ($100 × m) | Rotation adds while |
 |---|---|---|---|---|---|
-| Strategy | 2026-12-20 | 1.042 | STRC $95.08 | $104.17 | STRC below break-even |
-| BitMine | 2026-12-20 | 0.861 | BMNP $96.00 | $86.12 | BMNP above break-even |
+| Strategy | 2026-12-27 | 1.041 | STRC $98.76 | $104.12 | STRC below break-even |
+| BitMine | 2026-12-27 | 0.903 | BMNP $96.73 | $90.30 | BMNP above break-even |
 | SharpLink | 2026-11-02 (last filed) | 0.697 | no preferred | m = 1 | issue if m > 1; buy back if m < 1 |
 
-<sub>STRC closed at $95.08 on 2026-12-18 (q = 0.9508). BMNP closed at $96.00 on 2026-12-18 (q = 0.9600). SBET closed at $6.49 on 2026-11-02. SharpLink's filings state ETH holdings only on 2026-06-16, 2026-06-28, 2026-06-30, 2026-08-03, 2026-09-30, 2026-11-02. BitMine is shown as of 2026-12-20: a later filing is not yet included. Strategy is shown as of 2026-12-20: a later filing is not yet included.</sub>
+<sub>STRC closed at $98.76 on 2026-12-24 (q = 0.9876). BMNP closed at $96.73 on 2026-12-24 (q = 0.9673). SBET closed at $6.49 on 2026-11-02. SharpLink's filings state ETH holdings only on 2026-06-16, 2026-06-28, 2026-06-30, 2026-08-03, 2026-09-30, 2026-11-02.</sub>
 
-<sub>Key. m, net mNAV: share price over net coin value per share. q: preferred close over its $100 notional. Net sats: net bitcoin per share in satoshis (100 million per BTC). Rotation: for Strategy, sell common and retire STRC; for BitMine, sell BMNP and buy back common. STRC: Strategy's perpetual preferred, $100 stated amount. BMNP: BitMine's 9.50% cumulative preferred, $100 liquidation preference. A rotation is a test, not a record of trades: BitMine's filings show 1 BMNP sale, week ending 2026-06-14; and 1 BMNP buyback, week ending 2026-12-20. A preferred buyback alone adds while its price is below $100, at any m.</sub>
+<sub>Key. m, net mNAV: share price over net coin value per share. q: preferred close over its $100 notional. Net sats: net bitcoin per share in satoshis (100 million per BTC). Rotation: for Strategy, sell common and retire STRC; for BitMine, sell BMNP and buy back common. STRC: Strategy's perpetual preferred, $100 stated amount. BMNP: BitMine's 9.50% cumulative preferred, $100 liquidation preference. A rotation is a test, not a record of trades: BitMine's filings show 1 BMNP sale, week ending 2026-06-14; and 2 BMNP buybacks, latest week ending 2026-12-27. A preferred buyback alone adds while its price is below $100, at any m.</sub>
 
 Digital asset treasury (DAT) companies hold bitcoin or ether and raise money by selling stock. This memo measures each share sale, buyback and preferred trade since 2026-06-01 with Strategy's own net coins per share definition, applied to all three firms (glossary, Strategy's 2026-08-24 free writing prospectus, FWP). Net coins N are coins held (C) plus USD assets (R), less out-of-the-money convertible debt and preferred notional, converted to coins at the coin price; n is N per fully diluted share, and S is that share count.
 
 Issuing common adds to n while m is above 1; retiring preferred adds while q is below 1. So Strategy's rotation adds while m > q and stops adding when STRC trades above $100 × m; BitMine's adds while m < q and stops adding when BMNP trades below $100 × m. SharpLink has no preferred, so no rotation line applies.
 
-STRC closed below its break-even in 31 of 32 filed weeks, and BMNP closed below its break-even in 17 of 27. SharpLink's m was below 1 on 6 of 6 filed dates.
+STRC closed below its break-even in 32 of 33 filed weeks, and BMNP closed below its break-even in 17 of 28. SharpLink's m was below 1 on 6 of 6 filed dates.
 
 | Since first week | Strategy | BitMine | SharpLink |
 |---|---|---|---|
-| Coin price | −$5,444.9M | +$220.1M | −$28.5M |
+| Coin price | −$4,421.5M | +$224.2M | −$28.5M |
 | In-the-money flips | −$338.4M | −$1.1M | −$44.4M |
-| Filed actions | +$731.0M | −$26.5M | +$10.9M |
-| Estimated issuance | n/a | −$20.0M | n/a |
-| Carry | −$553.3M | −$17.5M | +$21.1M |
-| Residual | −$256.7M | −$75.5M | −$20.2M |
-| Observed | −$5,862.3M | +$79.5M | −$61.1M |
+| Filed actions | +$727.7M | −$23.1M | +$10.9M |
+| Estimated issuance | n/a | −$20.2M | n/a |
+| Carry | −$566.9M | −$17.5M | +$21.1M |
+| Residual | −$260.5M | −$73.7M | −$20.2M |
+| Observed | −$4,859.7M | +$88.6M | −$61.1M |
 
-<sub>Value to common (change in n × S × coin price) by cause, summed from each firm's first week (Strategy and BitMine 2026-05-31, SharpLink 2026-06-16); the parts sum to the observed change before rounding. Strategy's residual is −$257.4M before 2026-08-02, when the 8-Ks did not itemize cash flows, and +$0.7M in the weeks since, which the R check tests against the filings. BitMine's and SharpLink's residuals are report only.</sub>
+<sub>Value to common (change in n × S × coin price) by cause, summed from each firm's first week (Strategy and BitMine 2026-05-31, SharpLink 2026-06-16); the parts sum to the observed change before rounding. Strategy's residual is −$257.4M before 2026-08-02, when the 8-Ks did not itemize cash flows, and −$3.1M in the weeks since, which the R check tests against the filings. BitMine's and SharpLink's residuals are report only.</sub>
 
 ![Break-even map: m against q, one mark per quoted firm-week or SharpLink observation](map.svg)
 
 ---
 
-<sub>Closest closes to the line were Strategy 2026-11-22, m 1.05% above q and BitMine 2026-10-11, m 0.14% above q. Removing estimated rewards from cash purchases and refitting to filed anchors changes estimated shares by -0.039% on 2026-12-20. Direction reversals in 27 quoted weeks: none. Separate unscaled estimate: an upward bias of up to 0.32% of S by 2026-12-20.</sub>
+<sub>Closest closes to the line were Strategy 2026-11-22, m 1.05% above q and BitMine 2026-10-11, m 0.14% above q. Removing estimated rewards from cash purchases and refitting to filed anchors changes estimated shares by -0.053% on 2026-12-27. Direction reversals in 28 quoted weeks: none. Separate unscaled estimate: an upward bias of up to 0.37% of S by 2026-12-27.</sub>
 
-<sub>Period: Strategy weeks ending 2026-05-31 to 2026-12-20 (32 filed dates, including the 2026-06-30 and 2026-09-30 quarter-end holdings rows); BitMine weeks ending 2026-06-21 to 2026-12-20 (27 market closes, excluding the $80 issue on 2026-06-10); SharpLink filed holdings dates 2026-06-16 to 2026-11-02 (6 dates; SharpLink states holdings only on those dates, and this memo carries nothing forward between them).</sub>
+<sub>Period: Strategy weeks ending 2026-05-31 to 2026-12-27 (33 filed dates, including the 2026-06-30 and 2026-09-30 quarter-end holdings rows); BitMine weeks ending 2026-06-21 to 2026-12-27 (28 market closes, excluding the $80 issue on 2026-06-10); SharpLink filed holdings dates 2026-06-16 to 2026-11-02 (6 dates; SharpLink states holdings only on those dates, and this memo carries nothing forward between them).</sub>
 
 <sub>Sources: Strategy weekly 8-Ks, Q2 and Q3 10-Qs (EDGAR CIK 1050446); BitMine weekly 8-K releases, the 5/31 10-Q and the 8/31 10-K (EDGAR CIK 1829311); SharpLink 8-K releases, Q2 and Q3 10-Qs (EDGAR CIK 1981535); Yahoo Finance daily closes for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET; CoinGecko BTC and ETH closes. Each week uses closes from the last US trading day on or before the week's end.</sub>
 

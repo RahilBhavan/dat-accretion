@@ -53,7 +53,7 @@ jobs:
         id: diff
         run: |
           paths=(data docs site ':!docs/memo.pdf')
-          [ "${{ github.event_name }}" != schedule ] || paths=(data/actions.csv data/stated.csv data/behind.csv data/staking.csv data/balances.csv data/attribution.csv data/weekly.csv)
+          [ "${{ github.event_name }}" != schedule ] || paths=(data/actions.csv data/stated.csv data/behind.csv data/staking.csv data/balances.csv data/attribution.csv data/weekly.csv site/fundamentals.json)
           if [ "${{ github.event_name }}" = schedule ]; then
             git show HEAD:data/prices.csv > "$RUNNER_TEMP/old-prices.csv"
             correction=$(python -c 'import sys; from dat.refresh import corrections; print(corrections(open(sys.argv[1]).read(), open("data/prices.csv").read()))' "$RUNNER_TEMP/old-prices.csv")

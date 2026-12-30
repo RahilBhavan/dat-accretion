@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="style.css?v=20261228c"><!-- design-lint: allow static site stylesheet -->
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="stylesheet" href="desk.css?v=1">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -32,10 +33,7 @@
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path class="frame" d="M8 7v17h17"/><path class="diag" d="M8 24L24 8"/></svg>
       <span>DAT Accretion</span>
     </a>
-    <nav class="top-nav" aria-label="Sections">
-      <a href="#week" data-sec="week">Filing</a><a href="#history" data-sec="history">Trends</a><a href="#try" data-sec="try">Try it</a><a href="#method" data-sec="method">Method</a><a href="capital/index.html">Investors</a>
-    </nav>
-    <a class="bar-link" href="playbook.html">Playbook</a>
+    <nav class="desk-nav" aria-label="Research"><a href="index.html" aria-current="page">Weekly trades</a><a href="fundamentals.html">Fundamentals</a><a href="capital/index.html">Investors</a><a href="playbook.html">Scenarios</a></nav>
     <button type="button" id="theme" class="icon-btn" aria-label="Switch to dark theme">
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
@@ -44,15 +42,29 @@
 </header>
 
 <main id="main">
-<section id="top" class="hero" aria-labelledby="title">
+<section id="top" class="opening" aria-labelledby="title">
   <div class="hero-text">
-    <h1 id="title">Did the trade add coins per share?</h1>
+    <h1 id="title">How trades changed net coins per share</h1>
+    <p class="meta" id="asof">Loading the latest filed week.</p>
+  </div>
+  <div class="market">
+    <div class="trace">
+      <div class="trace-top"><label class="stock-label"><span class="sr">Chart company</span><select id="trace-stock"><option>MSTR</option><option>BMNR</option><option>SBET</option></select></label>
+        <div class="metrics" role="group" aria-label="Chart metric">
+          <button data-field="n" aria-pressed="true">Net coins</button><button data-field="m" aria-pressed="false">mNAV</button><button data-field="s" aria-pressed="false">Stock</button>
+        </div>
+      </div>
+      <div class="trace-stat"><div><strong id="trace-value"></strong><span id="trace-unit"></span></div><div id="trace-delta"></div></div>
+      <div id="trace-plot" class="scrub"></div>
+      <div id="trace-caption"></div>
+      <div class="trace-foot"><span id="trace-source"></span><a href="#week">See trades</a></div>
+    </div>
+    <div class="overview" id="overview" aria-label="Latest filed week for each firm"></div>
+</div>
+  <nav class="local-nav" aria-label="Sections"><a href="#week" data-sec="week">Weekly trades</a><a href="#history" data-sec="history">History</a><a href="#try" data-sec="try">Try it</a><a href="#method" data-sec="method">Method</a></nav>
     <p class="dek">At the December 18 close, both hypothetical trades added net coins per share before costs. Trading costs and a year of dividends erased BitMine’s modeled gain.</p>
     <p class="meta"><a href="rotation.pdf">December 20 memo</a> · <a href="rotation.html">Stress the trade</a> · <a href="#picker">Source filing</a></p>
     <p class="meta"><a href="research.html">Evidence</a> · <a href="capital/index.html">Funding terms</a> · <a href="history.html">2020 archive</a></p>
-    <p class="meta" id="asof">Loading the latest filed week.</p>
-  </div>
-  <div class="overview" id="overview" aria-label="Latest filed week for each firm"></div>
 </section>
 
 <div class="linked">
@@ -144,24 +156,25 @@
 
 <section id="try" aria-labelledby="try-title">
   <h2 id="try-title">Set the preferred price and see when the trade adds</h2>
-  <p class="lead">Net mNAV (m) is the share price over the net coin value behind the share. The beam is level where the preferred trades at $100 × m: break-even.</p>
+  <p class="lead">Net mNAV (m) is the share price over the net coin value behind the share. The preferred price divided by $100 is q. The beam is level at break-even, when q equals m.</p>
   <p id="try-source"></p>
   <div class="try-grid">
     <div id="balance"></div>
     <div class="result" id="result">
       <div class="seg" role="group" aria-label="Rotation" id="programs">
-        <button type="button" data-program="MSTR">Strategy's trade</button><button type="button" data-program="BMNR">BitMine's trade</button>
+        <button type="button" data-program="MSTR">Strategy</button><button type="button" data-program="BMNR">BitMine</button>
       </div>
       <p class="result-label" id="result-label"></p>
       <p class="result-num" id="result-num" aria-live="polite">&nbsp;</p>
       <p class="result-unit">to existing common holders, per $100 raised</p>
       <dl id="result-parts"></dl>
       <p id="result-be"></p>
+      <p class="rounding">The total uses unrounded values. The two amounts can differ from it by a cent when added.</p>
       <div class="result-actions"><button type="button" class="btn" id="exact">Exact break-even</button><button type="button" class="btn" id="try-latest">Use the latest filed week</button><button type="button" class="btn" id="try-copy">Copy link</button></div>
     </div>
   </div>
   <p class="note">Illustration: first-order formulas at the values you set, before fees. The latest filed week supplies the starting values.</p>
-  <p>To try other trades, a weekly rule, a fall in the coin price or deal terms, open the <a href="playbook.html">Playbook</a>.</p>
+  <p>To try other trades, a weekly rule, a fall in the coin price or deal terms, open <a href="playbook.html">Scenarios</a>.</p>
   <details class="fold">
     <summary>Why buying back a $100 claim for less adds coins per share</summary>
     <div id="example"></div>
@@ -238,6 +251,7 @@
 <div class="toast" id="toast" role="status"></div>
 <noscript><p class="noscript">This page draws its figures with JavaScript. The same data is in <a href="data/actions.csv">actions.csv</a> and <a href="data/attribution.csv">attribution.csv</a>.</p></noscript>
 <script src="balance.js?v=20261228c"></script>
-<script src="app.js?v=20261228c"></script>
+<script src="theme.js"></script>
+<script src="app.js?v=20261229d"></script>
 </body>
 </html>

@@ -105,6 +105,27 @@
     return { nav, cash, netPrice: price * (1 - fee), breakEven: nav / (1 - fee), n1, n2, sold: n1 / n - 1, exercised: n2 / n - 1,
       dilution: shares / (S + shares), full: (shares + warrants) / (S + shares + warrants) };
   }
-  const api = { net, simulate, replay, stress, deal, coverage, payout, Limit };
+  // One-year cash budget. Only the selected preferred series changes rate.
+  function funding(st, firm, {move, coupon, outflow, stake, reward}) {
+    const price = st.p * (1 + move);
+    const dividends = Object.entries(st.prefs).reduce((total, [t, face]) =>
+      total + face * (t === firm.pref ? coupon : firm.rates[t]), 0);
+    const base = firm.coin === 'ETH' ? st.C * price * stake : 0;
+    const rewards = base * reward;
+    const payments = outflow + dividends;
+    const balance = st.R + rewards - payments;
+    const gap = Math.max(0, -balance);
+    const required = base > 0 ? Math.max(0, payments - st.R) / base : null;
+    const remaining = st.C * price + balance - net(st, firm).D - net(st, firm).F;
+    return {price, dividends, rewards, payments, balance, gap, required, remaining};
+  }
+  // Exact sequential attribution of the change in the common close.
+  function bridge(a, b) {
+    const coin = (b.p - a.p) * a.n * a.m;
+    const backing = b.p * (b.n - a.n) * a.m;
+    const multiple = b.p * b.n * (b.m - a.m);
+    return {coin, backing, multiple, total: b.s - a.s};
+  }
+  const api = { net, funding, bridge, simulate, replay, stress, deal, coverage, payout, Limit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PlaybookModel = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
