@@ -664,3 +664,98 @@ body main .funds #heat button {
     }
   }
 }
+
+/* Keep all research destinations within reach on short screens. */
+.dat-bar #dat-links details .dat-tools {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(720px, 90vw);
+  max-height: calc(100dvh - 78px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px;
+  gap: 12px;
+}
+.dat-bar .dat-tools section {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.dat-bar .dat-tools strong {
+  padding: 6px 10px;
+  color: var(--metal);
+  font: 600 13px/1.45 var(--font-body);
+}
+.dat-bar #dat-links .dat-tools a {
+  white-space: normal;
+  min-height: 42px;
+}
+.dat-bar #dat-links .dat-tools a:hover,
+.dat-bar #dat-links .dat-tools a:focus-visible {
+  background: #334261;
+}
+body main .dat-actions:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0 24px;
+  margin: 12px 0;
+  padding: 4px 14px;
+  background: var(--wash);
+  border-inline-start: 3px solid var(--accent);
+  font: 600 14px/1.4 var(--font-body);
+}
+body main .dat-actions a {
+  padding-block: 12px;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--mid);
+}
+body main .dat-actions a:hover {
+  text-decoration-color: currentColor;
+}
+body main .dat-note {
+  margin: 12px 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 14px;
+}
+body main .dat-note summary {
+  color: var(--muted);
+  cursor: pointer;
+  padding-block: 10px;
+}
+@media (max-width: 1279px) {
+  .dat-bar #dat-links details .dat-tools {
+    width: 100%;
+    max-height: none;
+    padding: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .dat-bar #dat-links details .dat-tools {
+    grid-template-columns: 1fr;
+  }
+  .dat-bar .dat-tools section,
+  body main .dat-actions:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  .dat-bar .dat-tools strong,
+  body main .dat-actions strong {
+    grid-column: 1/-1;
+    padding: 8px 0;
+  }
+  body main .dat-actions a {
+    border-top: 1px solid var(--edge);
+  }
+}
+@media print {
+  body main .dat-actions:not([hidden]) { display: none; }
+}

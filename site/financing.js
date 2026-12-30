@@ -152,6 +152,12 @@
       for (const o of to.options) o.disabled = o.value <= from.value;
       const weeks = selected(), a = weeks[0], b = weeks.at(-1), mstr = firm() === strategy;
       const scale = mstr ? 1e8 : 1e6;
+      const actions = $('finance-actions');
+      actions.hidden = false;
+      actions.innerHTML = '<strong>' + select.value + '</strong>' +
+        '<a href="index.html?firm=' + select.value + '&week=' + b.week_end + '#week">Closing trades · ' + b.week_end + '</a>' +
+        '<a href="fundamentals.html?ticker=' + select.value + '#statement">Financial statements</a>' +
+        '<a href="playbook.html?firm=' + select.value + '#simulate">Simulate from latest balance</a>';
       $('basis').textContent = 'Hypothetical fixed price. Each date retains its stock price and conversion status. Gross and net use the same diluted count. ' +
         ({ MSTR:'DAT rolls filed shares forward. Gross figures can differ from Strategy’s published measure.',
            BMNR:'BitMine shares are estimated between filings. µETH means millionths of ETH.',

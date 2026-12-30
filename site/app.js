@@ -662,7 +662,20 @@ function sectionNav() {
   mark();
 }
 
+function weekActions() {
+  const nav = $('week-actions'), w = current();
+  nav.hidden = !w;
+  if (!w) return;
+  const rows = weeksOf(w.firm), previous = rows[rows.indexOf(w) - 1];
+  const comparison = previous ? '<a href="financing.html?firm=' + w.firm + '&from=' + previous.week_end +
+    '&to=' + w.week_end + '">Compare with prior filing</a>' : '';
+  nav.innerHTML = '<strong>' + w.firm + ' · ' + w.week_end + '</strong>' + comparison +
+    '<a href="fundamentals.html?ticker=' + w.firm + '#statement">Financial statements</a>' +
+    '<a href="capital/firms/' + w.firm + '.html">Investors & terms</a>' +
+    '<a href="playbook.html?firm=' + w.firm + '#simulate">Simulate from latest balance</a>';
+}
 function draw() {
+  weekActions();
   drawTrace();
   picker();
   if (!current()) return;
