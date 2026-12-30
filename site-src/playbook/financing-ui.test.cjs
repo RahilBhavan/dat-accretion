@@ -55,6 +55,55 @@ const {chromium} = require(process.env.DAT_PLAYWRIGHT || 'playwright-core');
       await page.locator('#bridge summary').press('Enter');
       assert.ok(await page.isVisible('#weekly'));
       assert.deepEqual(errors,[]);
+      await page.goto('https://weekly.test/index.html');
+      await page.waitForSelector('#trace-plot svg');
+      await page.locator('a[href="financing.html#dilution"]').first().click();
+      await page.waitForSelector('#debt-result strong');
+      assert.match(await page.innerText('#debt-result'), /10.64%/);
+      assert.match(await page.innerText('#policy-table'), /121,315/);
+      await page.locator('#repayments summary').click();
+      assert.match(await page.innerText('#cash-calendar'), /1,870.0M/);
+      await fits();
+      if(process.argv[3]){
+        await page.locator('#dilution').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+        await page.screenshot({path:process.argv[3]+'/entry'+width+'.png'});
+        await page.locator('#dilution').screenshot({path:process.argv[3]+'/funding'+width+'.png'});
+        await page.locator('#staking').screenshot({path:process.argv[3]+'/staking'+width+'.png'});
+      }
+      await page.selectOption('#path-limit','0');
+      assert.match(await page.innerText('#debt-result'),/Unfunded amount/);
+      assert.match(await page.innerText('#policy-table'),/Gap/);
+      await page.selectOption('#path-roll','50');
+      await page.selectOption('#path-exercise','50');
+      await page.reload();
+      await page.waitForSelector('#debt-result strong');
+      assert.equal(await page.inputValue('#path-roll'),'50');
+      assert.match(await page.innerText('#debt-result'),/0.00%/);
+      await page.selectOption('#path-until','2033-06-30');
+      await page.selectOption('#path-rate','14');
+      await page.selectOption('#path-price','40');
+      await page.selectOption('#path-move','-50');
+      await page.selectOption('#path-shock','-50');
+      assert.match(await page.innerText('#eth-result'),/0.816%/);
+      await page.selectOption('#path-yield','0');
+      assert.match(await page.innerText('#eth-table'),/33.1M/);
+      await fits();
+      if(width===1280){
+        for(const [id,size] of [['debt',6480],['eth',12]]){
+          const pending=page.waitForEvent('download');
+          await page.click('#'+id+'-export');
+          const download=await pending;
+          const csv=require('node:fs').readFileSync(await download.path(),'utf8');
+          assert.equal(csv.trim().split('\n').length,size+1);
+          if(process.argv[3]) await download.saveAs(process.argv[3]+'/'+id+'.csv');
+        }
+      }
+      await page.locator('#dilution details').nth(1).locator('summary').click();
+      assert.deepEqual(errors,[]);
+      await page.getByText('Inspect seniority and liquidation recovery').click();
+      await page.waitForSelector('a[href="financing.html#dilution"]');
+      await fits();
+      assert.deepEqual(errors,[]);
       console.log(width,await page.evaluate(()=>[document.fonts.check('850 40px Archivo'),document.fonts.check('400 17px "IBM Plex Sans"')]));
       await page.close();
     }

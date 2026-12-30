@@ -342,6 +342,14 @@
         ['Diluted share change', pct(c.net.S / w.S - 1)],
       ]) +
       heading('Cash needed at each principal date', source(w)) +
+      (ticker === 'MSTR'
+        ? note(
+            link(
+              'financing.html#dilution',
+              'Compare pooled cash with the reserve policy and estimate MSTR dilution',
+            ),
+          )
+        : note(link('financing.html#staking', 'Compare BitMine and SharpLink staking income'))) +
       note(
         `${mm(c.cash)} available. Starting annual payments include ${mm(c.dividends)} of preferred distributions, ${mm(c.coupons)} of coupons and ${mm(v.cost * 1e6)} of other costs. ${due ? 'By ' + due.date + ', the funding gap is ' + mm(Math.max(0, -due.balance)) + ' before asset sales.' : 'No remaining modeled note payments.'}`,
       ) +

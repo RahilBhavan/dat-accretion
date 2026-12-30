@@ -185,6 +185,7 @@
         results.map(r=>[r.policy,fmt(r.completed),fmt(r.improved),sats(r.low),sats(r.median),sats(r.high),sats(r.gross),million(r.annual),million(r.cash)]));
     };
     dates(true);
+    window.mountPathways(firms, {table,fmt,million,dollars});
     const target = document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView();
   }
