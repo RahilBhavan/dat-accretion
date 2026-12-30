@@ -45,3 +45,25 @@ The report groups outcomes by issuer, including blocked and unresolved positive 
 ## Recovery
 
 Keep the archive and reports private. Each successful scheduled collection creates a checked same-device SQLite snapshot. For a restore drill, copy snapshot.sqlite as archive.sqlite into a fresh private directory, then run `dat-study verify --home /absolute/path/to/drill`. Compare report events and the issuer totals. Preserve the original archive and failed runs. A same-device copy cannot recover a lost drive. Never publish the archive, research packets, vendor messages or review materials with the public site.
+
+## Automated checks and exceptions
+
+Each collection now cross-checks the SEC index against the original filing header, including issuer, accession, form and acceptance instant. It reruns the holdings parser and matches supporting records by SHA-256. A separate quarter-end balance inside a weekly update stays in the archive. Each accepted price is checked against its original source response. The first complete decision packet is saved before the execution close. Historical cover-page shares, initial preference and historical dividend terms remain dated context. An archived packet alone cannot establish executable liquidity or legal authority.
+
+The existing review instructions are a fallback. Check each event's verification details and the pending queue. Without an authenticated current balance, the signal remains indeterminate. Without verified execution evidence, an established positive signal remains unresolved unless a binding restriction blocks it. No live trades are placed. The December records are rehearsals excluded from the study.
+
+### Optional authenticated inputs
+
+No issuer, legal or depth provider was connected in the December installation. The collector accepts a local export from an independently trusted source for each role. It never creates a signer or endorses its own evidence. Under the study home, configure each trust/ROLE.allowed_signers file with the approved OpenSSH principal FIRM-ROLE and its independently verified public key. Keep signing keys off the collector. Supply incoming/ACCESSION/ROLE.json and a detached OpenSSH signature ROLE.json.sig over the exact bytes using namespace dat-study-ROLE. Protect these directories and publish completed files atomically. A valid signature establishes the source, not the truth of its statements.
+
+All inputs carry firm, accession, filing_sha256, role, a source reference, basis equal to observed, and an offset-aware as_of. The following roles have distinct scopes.
+
+- terms must arrive during the decision window. Its as_of matches the decision. Include the event period, binding_preference set to true, conversion_conditions, share_basis and all numeric fields from the review template. Use reserve plus separately reported USD cash for Strategy and the disclosed combined cash and marketable securities for BitMine. A filing discrepancy prevents automatic acceptance.
+- controls covers the exact order at execution. Copy the two legs from verification.legs and supply boolean authorization, cash and legal determinations. False means a documented restriction. Omit a packet if any determination is unknown.
+- depth covers that same execution instant. Each of common_depth and preferred_depth contains symbol, side, USD currency, complete and executable set to true, and levels as price and whole-share quantity pairs. Use distinct prices and non-overlapping executable quantities on the opposing book available to this order. The side field names the order direction. The verifier checks both quantities inside the adverse price limits, rounding the required common size up. Daily volume, isolated quotes and indicative liquidity do not qualify.
+
+When the full set of checks is available, the system records a review. It preserves the first accepted inputs, their signatures and the trust configuration at acceptance. A later correction belongs in the separate review path. A missing or rejected feed creates an exception. Run dat-study collect after an urgent delivery if the next timer would be too late. Do not change the primary protocol to hide a gap.
+
+## Separate retrospective run
+
+Use Python 3.12 with the frozen source and input archive. Run `python -m dat.study_history /path/to/history /path/to/new-output` from the source root. The historical run reads the frozen weekly ledger and the supplied SEC records. It writes only replay.csv and summary.json in the chosen output directory. Its modeled orders do not enter the prospective database.

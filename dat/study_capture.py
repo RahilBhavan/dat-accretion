@@ -11,7 +11,7 @@ from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from dat import edgar, parse_bmnr, parse_mstr
+from dat import edgar, parse_bmnr, parse_mstr, study_verify as audit
 from dat.observation import session
 from dat.study import (CHECKS, END, NY, PAIRS, START, TERMS, classify, close, evaluate,
                        instant, positive, schedule, summary, validate)
@@ -29,7 +29,7 @@ def digest(raw):
 
 def version():
     files = [ROOT / "dat" / (name + ".py") for name in
-             ("study", "study_capture", "observation", "edgar", "parse_mstr", "parse_bmnr")]
+             ("study", "study_capture", "study_verify", "observation", "edgar", "parse_mstr", "parse_bmnr")]
     files += [ROOT / "docs/research-protocol.md"]
     return digest(b"".join(p.read_bytes() for p in files))
 
@@ -116,7 +116,8 @@ def releases(firm, filing, body):
                 actions, stated = parse_mstr.parse(html, dict(filing, url=url))
                 for r in stated:
                     result.append(dict(period=r["week_end"], coins=float(r["coins"]),
-                                       reported_reserve=r["usd_reserve"], document=url, actions=actions))
+                                       reported_reserve=r["usd_reserve"], reported_cash=r["usd_cash"],
+                                       document=url, actions=actions))
             elif kind[1].startswith("EX-99"):
                 r = parse_bmnr.parse(html, filing, url)
                 result.append(dict(period=r["week_end"], coins=float(r["coins"]),
@@ -211,8 +212,14 @@ def collect(db, get=edgar.client.get):
 def events(db):
     filings = []
     for record in records(db, "filing"):
-        for row in record.pop("rows") or [{}]:
-            filings.append(dict(record, **row, **schedule(record["accepted"])))
+        rows = record.pop("rows") or [{}]
+        # Some releases report an additional quarter boundary inside the weekly span.
+        # Keep that balance in the raw filing, never count it as a second weekly order.
+        latest = max((r.get("period", "") for r in rows))
+        for row in rows:
+            period = row.get("period", "")
+            extra = period < latest and period.endswith(("-03-31", "-06-30", "-09-30", "-12-31"))
+            filings.append(dict(record, **row, quarter_supplement=extra, **schedule(record["accepted"])))
     return list(classify(filings))
 
 
@@ -285,12 +292,149 @@ def review(db, path):
     return kind, save(db, kind, key, raw, value, now)
 
 
+def checked_quotes(db, quotes):
+    for point in quotes.values():
+        symbol = point["symbol"]
+        h = point["sha256"]
+        observed = instant(point["observed"])
+        expected = bars(symbol, audit.raw(db, h), observed).get(point["session"])
+        audit.require(expected and all(point[k] == v for k, v in expected.items()),
+                      f"{symbol} price replay mismatch")
+
+
+def seal(db, kind, key, obj, now):
+    body = json.dumps(obj, sort_keys=True, allow_nan=False).encode()
+    return save(db, kind, key, body, obj, now)
+
+
+def archive_feed(db, event, packet, now):
+    data, body, signature, trust = packet
+    key = event["accession"]
+    return {k: save(db, "evidence", key, v, dict(role=data["role"], part=k), now)
+            for k, v in (("body", body), ("signature", signature), ("signers", trust))}
+
+
+def automate(db, home, now):
+    """Run on collection only. Replaying a report cannot admit late evidence."""
+    index = quote_index(db)
+    statements = list(records(db, "terms"))
+    known = {kind: {r["key"]: r for r in records(db, kind)}
+             for kind in ("packet", "balance", "review", "screen", "controls", "depth")}
+    all_events = events(db)
+    for event in all_events:
+        if event["status"] not in ("eligible", "outside") or not event.get("period"):
+            continue
+        key = event["accession"]
+        dry = event["status"] == "outside"
+        screen = dict(rehearsal=dry, issues=[])
+        decision, execution = instant(event["decision"]), instant(event["execution"])
+        try:
+            audit.require(re.fullmatch(r"\d{10}-\d{2}-\d{6}", key), "invalid accession")
+            audit.require(sum(r["accession"] == key and r["status"] == "eligible"
+                              for r in all_events) <= 1, "multiple weekly periods require review")
+            packet = known["packet"].get(key)
+            if packet:
+                original = json.loads(audit.raw(db, packet["sha256"]))
+                audit.require(all(packet[k] == original[k] for k in ("filing", "quotes", "decision"))
+                              and event["sha256"] == packet["filing"]["filing_sha256"]
+                              and event["coins"] == packet["filing"]["coins"]
+                              and event["decision"] == packet["decision"],
+                              "frozen evidence mismatch")
+                screen["filing"] = packet["filing"]
+                screen["packet_sha256"] = packet["sha256"]
+            else:
+                screen["filing"] = audit.filing_checks(db, event, statements, CIKS[event["firm"]],
+                                                       releases, now)
+            quotes = attach(event, index)
+            checked_quotes(db, quotes)
+            screen["matched_quotes"] = sorted(quotes)
+            before = {k: quotes[k] for k in ("common", "preferred", "coin") if k in quotes}
+            if not dry and now >= decision and not packet:
+                audit.require(instant(event["observed"]) < execution and all(
+                    instant(v["observed"]) < execution for v in before.values()), "late primary evidence")
+                audit.require(now < execution, "decision evidence missed the freeze deadline")
+                audit.require(len(before) == 3, "waiting for exact decision prices")
+                screen["packet_sha256"] = seal(db, "packet", key,
+                    dict(filing=screen["filing"], quotes=before, decision=event["decision"]), now)
+            if packet:
+                audit.require(before == packet["quotes"], "decision price vintage changed")
+            if "next_common" in quotes and "next_preferred" in quotes:
+                screen["legs"] = audit.order(event, {k: v["price"] for k, v in quotes.items()})
+            screen["sources_matched"] = True
+            if not dry and now >= decision:
+                frozen = known["balance"].get(key)
+                if not frozen and now < execution:
+                    source = audit.signed(home, event, "terms")
+                    if source:
+                        value = audit.balance(event, source[0], template)
+                        proof = archive_feed(db, event, source, now)
+                        value.update(origin="authenticated feed", proof=proof,
+                                     evidence_sha256={"terms_source": proof["body"]})
+                        seal(db, "balance", key, value, now)
+                        frozen = value
+                if not frozen:
+                    screen["issues"].append("current capital structure and binding terms unverified")
+                elif (now >= execution and key not in known["review"] and
+                      evaluate(event, frozen, {k: v["price"] for k, v in quotes.items()})["result"]
+                      not in ("no signal", "blocked")):
+                    audit.require("legs" in screen, "waiting for execution prices")
+                    result = dict(frozen, evidence=dict(frozen["evidence"]),
+                                  evidence_sha256=dict(frozen["evidence_sha256"]))
+                    for role in ("controls", "depth"):
+                        prior = known[role].get(key)
+                        if not prior:
+                            source = audit.signed(home, event, role)
+                            if not source:
+                                screen["issues"].append("missing " + role + " evidence")
+                                continue
+                            checks = audit.execution(event, source[0], screen["legs"])
+                            proof = archive_feed(db, event, source, now)
+                            prior = dict(checks=checks, proof=proof, source=source[0]["source"],
+                                         legs=screen["legs"], execution=event["execution"])
+                            seal(db, role, key, prior, now)
+                        audit.require(prior["legs"] == screen["legs"], "order changed")
+                        for name, outcome in prior["checks"].items():
+                            audit.require(result[name] in ("unknown", outcome), "conflicting " + name)
+                            result[name] = outcome
+                            result["evidence"][name] = prior["source"]
+                            result["evidence_sha256"][name] = prior["proof"]["body"]
+                    if not screen["issues"] or any(result[k] == "fail" for k in CHECKS):
+                        screen["issues"] = []
+                        for field in ("observed", "key", "version", "sha256"):
+                            result.pop(field, None)
+                        result.update(depth_at=event["execution"], origin="authenticated execution")
+                        validate(result, event)
+                        seal(db, "review", key, result, now)
+        except (ValueError, OSError, KeyError, IndexError, TypeError, OverflowError,
+                subprocess.SubprocessError) as exc:
+            screen["issues"].append(str(exc))
+            screen["rejected"] = True
+        previous = known["screen"].get(key, {})
+        if previous.get("screen") != screen:
+            seal(db, "screen", key, dict(screen=screen), now)
+
+
 def report(db, now):
+    screens = {r["key"]: r["screen"] for r in records(db, "screen")}
     index = quote_index(db)
     balances = {r["key"]: r for r in records(db, "balance")}
     reviews = {**balances, **{r["key"]: r for r in records(db, "review")}}
+    for role in ("depth", "controls"):
+        for verified in records(db, role):
+            key = verified["key"]
+            if key in balances and reviews[key].get("sha256") == balances[key]["sha256"]:
+                # Do not report a known failed check as unknown while awaiting the other feed.
+                current = dict(reviews[key], evidence=dict(reviews[key]["evidence"]))
+                for name, outcome in verified["checks"].items():
+                    if current[name] == "unknown":
+                        current[name] = outcome
+                        current["evidence"][name] = verified["source"]
+                if role == "depth":
+                    current["depth_at"] = verified["execution"]
+                reviews[key] = current
     rows = []
     for e in events(db):
+        e["verification"] = screens.get(e["accession"])
         if e["status"] != "eligible":
             rows.append(dict(e, result=e["status"]))
             continue
@@ -301,6 +445,8 @@ def report(db, now):
         if any(instant(v["observed"]) >= instant(e["execution"]) for k, v in quotes.items()
                if not k.startswith("next_")) or instant(e["observed"]) >= instant(e["execution"]):
             details = dict(result="indeterminate", missing=["pre-execution evidence"])
+        if e["verification"] and e["verification"].get("rejected") and not e["verification"].get("sources_matched"):
+            details = dict(result="indeterminate", missing=e["verification"]["issues"])
         rows.append(dict(e, quotes=quotes, balance_frozen=e["accession"] in balances,
                          review=entry or template(e), **details))
     runs = list(records(db, "run"))
@@ -320,6 +466,11 @@ def report(db, now):
                 weeks.append([firm, start.date().isoformat()])
     pending = []
     for r in rows:
+        check = r.get("verification")
+        if r["status"] == "eligible" and check and check.get("issues") and (
+                not r["balance_frozen"] or r["result"] in ("unresolved", "indeterminate")):
+            pending.append([r["accession"], *check["issues"]])
+            continue
         if r["status"] == "review filing":
             pending.append([r["accession"], "check unclassified filing"])
         if r["status"] != "eligible" or now < instant(r["decision"]):
@@ -332,6 +483,9 @@ def report(db, now):
     latest = {symbol: max((day for ticker, day in index if ticker == symbol), default=None)
               for symbol in TICKERS}
     return dict(as_of=now.isoformat(), calculation_sha256=version(), latest_run=last, pending=pending,
+                verification_coverage=dict(checked=len(screens), rehearsals=sum(
+                    bool(v["rehearsal"]) for v in screens.values()), rejected=sum(
+                    bool(v.get("rejected")) for v in screens.values())),
                 last_complete_session=latest,
                 start=START.isoformat(), exclusive_end=END.isoformat(), problems=problems,
                 weeks_to_check=weeks, events=rows, revisions=list(records(db, "revision")),
@@ -392,6 +546,7 @@ def main():
                 print("Collection window closed")
                 return
             collect(db)
+            automate(db, args.home, datetime.now(UTC))
         if args.command in ("verify", "backup"):
             verify(db)
             if args.command == "backup":

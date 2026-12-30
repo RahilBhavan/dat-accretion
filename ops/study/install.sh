@@ -9,7 +9,7 @@ units="$HOME/.config/systemd/user"
 hash=$("$python" -c 'from dat.study_capture import version; print(version())')
 runtime="$base/code/$hash"
 mkdir -p "$runtime/dat" "$runtime/docs" "$HOME/.local/bin" "$units"
-for file in dat/{__init__,study,study_capture,observation,edgar,parse_mstr,parse_bmnr}.py docs/research-protocol.md; do
+for file in dat/{__init__,study,study_capture,study_verify,observation,edgar,parse_mstr,parse_bmnr}.py docs/research-protocol.md; do
     install -m600 "$file" "$runtime/$file"
 done
 (

@@ -48,6 +48,8 @@ def classify(records):
             status = "outside"
         elif r["form"] == "8-K/A":
             status = "amendment"
+        elif r.get("quarter_supplement"):
+            status = "quarter supplement"
         elif not r.get("period"):
             status = "review filing"
         elif key in seen:
