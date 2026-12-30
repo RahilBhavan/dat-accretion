@@ -140,3 +140,24 @@ def test_quarter_boundary_only_counts_weekly_balance(tmp_path):
                     rows=[dict(period="2026-12-31"), dict(period="2027-01-03")]),
                s.instant("2027-01-04T14:00:00Z"))
         assert [r["status"] for r in c.events(db)] == ["quarter supplement", "eligible"]
+
+
+def test_published_study_is_separate_from_live_evidence():
+    import csv
+    from pathlib import Path
+    from dat.research import financing_study
+
+    with Path("site/financing-filings.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    assert len({r["accession"] for r in rows}) == len(rows) == 52
+    for firm in s.PAIRS:
+        assert sum(r["firm"] == firm for r in rows) == 26
+    for row in rows:
+        assert row["filing"].startswith("https://www.sec.gov/Archives/edgar/data/")
+        assert row["accession"].replace("-", "") in row["filing"]
+        assert s.schedule(row["accepted_utc"])["execution"] == row["execution_utc"]
+        assert s.instant(row["accepted_utc"]) < s.START
+    page = financing_study()
+    assert "synthetic orders" in page and "Execution remains unverified" in page
+    assert "24 remained positive" in page and "4 remained positive" in page
+    assert "demo.html" in page and "mailto:" in page and "private/" not in page

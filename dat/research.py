@@ -1,5 +1,6 @@
 """Frozen post-disclosure pilot and downloadable robustness checks. No live fetches."""
 import csv
+import json
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
@@ -84,6 +85,23 @@ def pilot(root):
                    hold_eth=before, scenario_eth=after if on else before, change_bp=(after / before - 1)*1e4 if on else 0)
 
 
+def financing_study():
+    """Use the dated release so a weekly refresh cannot change the historical sample."""
+    summary = json.loads((Path(__file__).resolve().parents[1] / "site/financing-study.json").read_text())
+    lines = []
+    for ticker, company in (("MSTR", "Strategy"), ("BMNR", "BitMine")):
+        row = summary[ticker]
+        lines.append(f"{company} had {row['gross']} positive signals in {row['releases']} releases. "
+                     f"{row['positive']['primary']} remained positive after costs.")
+    return f"""<section id="financing"><h1>What survived the next close?</h1>
+<p class="dek">{' '.join(lines)}</p>
+<p>Retrospective study of synthetic orders, June 29 to December 27, 2026. A positive signal means the modeled trade increased net coins per diluted share before costs. The comparison holds the balance and coin price fixed and uses the next trading session’s common and preferred closes.</p>
+<p>Strategy would issue common shares to retire STRC. BitMine would issue BMNP to repurchase common shares. Each scenario uses 10,000 preferred shares, a $100 assumed claim, a 1% issuance fee, a 0.5% adverse price move on each leg and one year of dividends at an assumed 12% for STRC or 9.5% for BMNP.</p>
+<p><strong>Execution remains unverified for every signal.</strong> Some share counts use later disclosures. Closing prices cannot establish available liquidity, cash or legal authority. These calculations measure backing per share. They do not measure investment returns.</p>
+<p><a href="financing-study.json">Scenario totals</a> · <a href="financing-filings.csv">Filing index and acceptance times</a> · <a href="https://github.com/RahilBhavan/dat-accretion/blob/main/docs/financing-study.md">Method and reproduction</a></p>
+<h2>Institutional evaluations</h2><p>Compare a filing with your own treasury model using the <a href="https://dat.rahilbhavan.com/demo.html">synthetic demo</a>. To discuss a pilot, <a href="mailto:rahil@bhavanzim.com?subject=DAT%20Research%20pilot">contact Rahil</a> with the issuer and the decision you want to test. Please leave out confidential data.</p></section>"""
+
+
 def export(root, folder, d):
     out = Path(folder)
     cases = list(pilot(root))
@@ -114,9 +132,10 @@ def export(root, folder, d):
                   [(r['firm'],r['week_end'],format(r['filed_effect'],',.0f'),format(r['residual'],',.0f'),r['control']) for r in obs[:10]])
     (out/'research.html').write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>After the filing | DAT Accretion</title><meta name="description" content="BitMine timing experiment and weekly attribution checks.">
+<title>After the filing | DAT Accretion</title><meta name="description" content="Strategy and BitMine financing scenarios, timing and weekly attribution checks.">
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head><body class="evidence"><main><p><a href="index.html">DAT Accretion</a> / <a href="playbook.html">Playbook</a></p>
-<section><h1>What survives a later trade?</h1>
+{financing_study()}
+<section><h2>Earlier BitMine pilot using basic shares</h2>
 <p class="dek">{sum(x['change_bp'] > 0 for x in trades)} of {len(trades)} gross BitMine signals still add ETH per basic share after next-session pricing, execution costs and one year of carry.</p>
 <p>Largest absolute change in this sample was {max((abs(r['change_bp']) for r in trades), default=0):.3f} basis points. Exploratory model for six releases after the <a href="{BMNR_10K}">November 10 annual report</a>. Each trade stands alone. No actual orders or investor returns.</p>
 {results}
