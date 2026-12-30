@@ -1,15 +1,15 @@
 {
  "status": "pass",
- "run_at": "2026-12-29T09:36:13Z",
+ "run_at": "2026-12-30T01:58:55Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
-   "compared": "NOT COMPARED: Strategy is held at week 2026-12-20 since 2026-12-28 (ValueError: 0001193125-26-509243 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm): unknown BTC column 'btcpurchased/sold')",
+   "compared": "rebuilt 127,451.6493 vs API 127,699.8617: -0.194% (tolerance 0.5%); state from 8-K for week 2026-12-27 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm; the API may reflect a newer 8-K), BTC $48,206.00 (API latestPrice), MSTR $62.61 (Yahoo)",
    "ok": true
   },
   {
    "name": "amplification vs API",
-   "compared": "NOT COMPARED: Strategy is held at week 2026-12-20 since 2026-12-28 (ValueError: 0001193125-26-509243 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm): unknown BTC column 'btcpurchased/sold')",
+   "compared": "rebuilt 1.4601 vs API 1.4569: +0.220% (tolerance 0.5%); state from 8-K for week 2026-12-27 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm; the API may reflect a newer 8-K), BTC $48,206.00 (API latestPrice), MSTR $62.61 (Yahoo)",
    "ok": true
   },
   {
@@ -138,6 +138,11 @@
    "ok": true
   },
   {
+   "name": "residual MSTR 2026-12-27",
+   "compared": "|residual| $3.8M vs 5% of |observed| $1,002.6M = $50.1M or R rounding \u00b1$20.0M: <5%",
+   "ok": true
+  },
+  {
    "name": "residual SBET 2026-06-28 (report only)",
    "compared": "NOT COMPARED: residual $+0.0M on observed $+13.5M since 2026-06-16; not tested",
    "ok": true
@@ -164,9 +169,9 @@
   },
   {
    "name": "actions.csv filing_url fetch",
-   "compared": "67 of 67 unique URLs returned 200",
+   "compared": "69 of 69 unique URLs returned 200",
    "ok": true
   }
  ],
- "inputs_sha256": "692e5e94fdf3fcefdb7b1cc4558d8697096ddfef7834711f6987ca434ceb95fd"
+ "inputs_sha256": "3152c18dd8cdc3e9330151d98e75848964cab658d06456a6e745a947e0f20ebb"
 }
