@@ -248,7 +248,7 @@ function fromLink(form, q) {
 
 
 
-fetch('playbook.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+if (!window.researchActive) fetch('playbook.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
   DATA = d;
   document.querySelectorAll('[data-firms]').forEach(s => { s.innerHTML = FIRMS.map(k => '<option value="' + k + '">' + d.firms[k].name + '</option>').join(''); });
   $('rep').elements.rfirm.value = 'BMNR';

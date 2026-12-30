@@ -84,12 +84,16 @@ def firm_weeks(data_dir, firm):
     sts = states(firm, bal, weekly, stated, actions)
     from dat.observation import issue
     filings = {r["week_end"]: r for r in stated}
-    effects = {}
-    for row in read(os.path.join(data_dir, 'attribution.csv')):
-        if row['firm'] == firm:
-            week = effects.setdefault(row['week_end'], {})
-            key = row['action']
-            week[key] = week.get(key, 0) + float(row['dn_exact'])
+    attribution = [r for r in read(os.path.join(data_dir, 'attribution.csv')) if r['firm'] == firm]
+    effects, decisions = {}, {}
+    for row in attribution:
+        week = effects.setdefault(row['week_end'], {})
+        key = row['action']
+        week[key] = week.get(key, 0) + float(row['dn_exact'])
+        if key in ('issue_common', 'issue_pref', 'est_issuance', 'retire_pref', 'buyback_common'):
+            decisions.setdefault(row['week_end'], []).append(dict(
+                action=key, ticker=row['ticker'], usd=float(row['usd']), dn=float(row['dn_exact']),
+                ratio=float(row['m'] or row['q']), url=row['filing_url']))
     sale_m = {(r['week_end'], r['usd']): float(r['m']) for r in read(os.path.join(data_dir, 'attribution.csv'))
               if r['firm'] == firm and r['action'] == 'issue_common'}
     out = []
@@ -102,7 +106,7 @@ def firm_weeks(data_dir, firm):
                     'offering': issue(dict(firm=firm, week_end=w)), 'url': filings[w]['filing_url'], 'C': st['C'], 'R': st['R'], 'p': st['p'], 's': st['s'],
                     'q': float(weekly[w]['q']) if weekly[w]['q'] else None, 'common': st['basic'] + st['awards'],
                     'prefs': st['prefs'], 'options': [list(o) for o in st['options']], 'n': x['n'], 'm': x['mnav'],
-                    'S': x['S'], 'sales': sales, 'effects': effects.get(w),
+                    'S': x['S'], 'sales': sales, 'effects': effects.get(w), 'decisions': decisions.get(w, []),
                     'retired': {'usd': sum(float(a['usd']) for a in retired), 'units': sum(float(a['units']) for a in retired)},
                     'partial': partial(firm, w)})
         if firm == 'MSTR':
@@ -135,10 +139,20 @@ def build(data_dir='data', pages=None):
                        'quotes': {t: closes.get((weeks[-1]['price_date'], t)) for t in last['prefs']},
                        'conv': last['conv'], 'rates': RATES[firm], 'rate_until': RATE_UNTIL.get(firm), 'rate_note': text, 'rate_url': url}
     monitor(data_dir, firms['MSTR']['weeks'])
+    # Match both stocks to the same BTC dates. ASST has quotes but no weekly treasury model.
+    daily = os.path.join(data_dir, 'capital', 'daily.csv')
+    stocks = {(r['date'], r['firm']): float(r['close']) for r in read(daily)
+              if r['firm'] in ('MSTR', 'ASST')} if os.path.exists(daily) else {}
+    paired = [[day, price, stocks[day, 'MSTR'], stocks[day, 'ASST']]
+              for (day, ticker), price in sorted(closes.items())
+              if ticker == 'BTC' and price > 0 and all(stocks.get((day, t), 0) > 0 for t in ('MSTR', 'ASST'))]
     disc = [{'what': what, 'firms': {f: {'answer': a, 'detail': d, 'url': u} for f, (a, d, u) in by.items()}}
             for what, by in DISCLOSURES]
     urls = {c['url'] for r in disc for c in r['firms'].values()} | {f['rate_url'] for f in firms.values()} | {DEAL['url']}
-    return {'firms': firms, 'deal': deal_example(data_dir, firms['SBET']['weeks']), 'disclosures': disc, 'read_on': READ_ON,
+    eth_pairs = [[day, p, closes[day, 'BMNR'], closes[day, 'SBET']]
+                 for (day, t), p in sorted(closes.items()) if t == 'ETH' and p > 0
+                 and all(closes.get((day, k), 0) > 0 for k in ('BMNR', 'SBET'))]
+    return {'eth_pairs': eth_pairs, 'btc_pairs': paired, 'firms': firms, 'deal': deal_example(data_dir, firms['SBET']['weeks']), 'disclosures': disc, 'read_on': READ_ON,
             'pages': pages(urls) if pages else {}}
 
 
