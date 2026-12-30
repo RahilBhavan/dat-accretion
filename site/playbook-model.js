@@ -139,6 +139,12 @@
     return {trades, carry, afterCarry, price, itm_flip, residual};
   }
 
-  const api = { attribution, net, funding, bridge, simulate, replay, stress, deal, coverage, payout, Limit };
+  function cashCover(report, annual) {
+    if (!Number.isFinite(report?.operations) || !(report.days > 0) || !(annual > 0)) return null;
+    const burden = annual * report.days / 365;
+    return {burden, coverage: report.operations / burden, difference: report.operations - burden};
+  }
+
+  const api = { cashCover, attribution, net, funding, bridge, simulate, replay, stress, deal, coverage, payout, Limit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PlaybookModel = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
