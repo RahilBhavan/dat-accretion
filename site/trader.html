@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- design-owner: rahil-design because this is DAT Research's public stock analysis interface. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#131b30">
+<title>Stock moves &amp; hedges · DAT Research</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="dat-shell.css">
+<link rel="stylesheet" href="trader.css">
+<link rel="stylesheet" href="trader-tape.css">
+<link rel="stylesheet" href="trader-risk.css">
+<link rel="stylesheet" href="trader-events.css">
+<script src="dat-shell.js" data-pages defer></script>
+<script src="playbook-model.js" defer></script>
+<script src="trader-model.js" defer></script>
+<script src="trader-tape.js" defer></script>
+<script src="trader-risk.js" defer></script>
+<script src="trader-events.js" defer></script>
+<script src="trader.js" defer></script>
+</head>
+<body>
+<a class="tr-skip" href="#main">Skip to analysis</a>
+<main id="main">
+<h1>Stock moves &amp; hedges</h1>
+<p id="status" role="status">Loading prices and disclosures…</p>
+<div id="desk" hidden>
+<nav class="tr-nav" aria-label="Stock analysis">
+<label>Stock <select id="symbol"></select></label>
+<a href="#tape">Moves</a><a href="#risk">Hedge</a><a href="#stress">Stress test</a>
+<a href="#events">Filings</a><a id="book-link" href="#book">Saved</a>
+</nav>
+<section id="tape"></section>
+<section id="risk"></section>
+<section id="stress">
+<h2 id="stress-title">Test a price gap</h2>
+<p id="basis"></p>
+<div class="tr-fields">
+<label><span id="stock-name"></span><input id="stock-mark" type="number" min="0" step="any" inputmode="decimal"></label>
+<label><span id="coin-name"></span><input id="coin-mark" type="number" min="0" step="any" inputmode="decimal"></label>
+<button id="repeat"></button>
+<button id="reset-marks">Reset to closes</button>
+</div>
+<div id="answer" aria-live="polite"></div>
+<div id="grid"></div>
+<div id="backing"></div>
+<div class="tr-fields"><button id="pin">Save starting position</button><a href="#book">Review saved positions</a><a id="report">Issuer report</a></div>
+<p id="save-status" role="status"></p>
+</section>
+<section id="events"></section>
+<section id="book">
+<h2>Saved positions</h2>
+<p>One hypothetical position per ticker in this browser. Saving again replaces its starting marks. Reopen after a data refresh to compare with the newest paired closes. Loading assumptions uses the latest marks and refits rolling beta. Saved results keep the original hedge. No background monitoring.</p>
+<div id="positions"></div>
+<div id="joint"></div>
+</section>
+</div>
+</main>
+</body>
+</html>

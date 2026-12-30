@@ -149,6 +149,7 @@ def build(data_dir='data', pages=None):
     disc = [{'what': what, 'firms': {f: {'answer': a, 'detail': d, 'url': u} for f, (a, d, u) in by.items()}}
             for what, by in DISCLOSURES]
     urls = {c['url'] for r in disc for c in r['firms'].values()} | {f['rate_url'] for f in firms.values()} | {DEAL['url']}
+    urls.update(w['url'] for firm in firms.values() for w in firm['weeks'] if w.get('url'))
     eth_pairs = [[day, p, closes[day, 'BMNR'], closes[day, 'SBET']]
                  for (day, t), p in sorted(closes.items()) if t == 'ETH' and p > 0
                  and all(closes.get((day, k), 0) > 0 for k in ('BMNR', 'SBET'))]

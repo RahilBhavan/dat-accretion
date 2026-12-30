@@ -242,6 +242,7 @@ let field = 'n';
 function drawTrace() {
   const firm = STATE.firm, f = FIRM[firm], ws = weeksOf(firm), active = ws.indexOf(current());
   $('trace-stock').value = firm;
+  $('stock-moves').href = 'trader.html?ticker=' + firm;
   for (const b of document.querySelectorAll('.metrics button')) b.setAttribute('aria-pressed',b.dataset.field === field);
   for (const b of document.querySelectorAll('.issuer')) b.setAttribute('aria-pressed',b.dataset.firm === firm && STATE.week === latest(firm).week_end);
   const unit = field === 'n' ? 'net ' + f.unit : field === 'm' ? 'net mNAV' : firm + ' close on reported dates';

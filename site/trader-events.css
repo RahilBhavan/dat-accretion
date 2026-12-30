@@ -1,0 +1,86 @@
+.te-filter, .te-links, .te-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: baseline;
+}
+.te-filter {
+  align-items: end;
+  margin: 14px 0;
+}
+.te-filter label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+.te-filter button, .te-links button {
+  min-height: 42px;
+  padding: 8px 12px;
+  font: 600 var(--fs-small)/1.4 var(--font-body);
+  color: var(--link);
+  background: var(--wash);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.te-filter button:enabled:hover, .te-links button:hover { border-color: var(--accent); }
+.te-filter button:disabled {
+  color: var(--muted);
+  background: var(--subtle);
+  cursor: default;
+}
+.te-status, .te-note, .te-facts small {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.te-feed { border-bottom: 1px solid var(--line); }
+.te-row {
+  border-top: 1px solid var(--line);
+  padding: 0;
+}
+.te-row summary {
+  display: grid;
+  grid-template-columns: 12px minmax(200px, auto) 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+  cursor: pointer;
+  padding: 14px 4px;
+  list-style: none;
+}
+.te-row summary::-webkit-details-marker { display: none; }
+.te-row summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  align-self: start;
+  margin-top: 7px;
+  border-right: 2px solid var(--link);
+  border-bottom: 2px solid var(--link);
+  transform: rotate(-45deg);
+}
+.te-row[open] summary::before { transform: rotate(45deg); }
+.te-row summary:hover { background: var(--subtle); }
+.te-row summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.te-id { color: var(--muted); font-size: var(--fs-small); }
+.te-id strong {
+  display: inline-block;
+  min-width: 54px;
+  color: var(--link);
+  font-size: var(--fs-body);
+}
+.te-detail {
+  padding: 0 4px 14px 28px;
+  max-width: 90ch;
+}
+.te-detail p { margin: 0 0 6px; }
+.te-links { margin-top: 8px; align-items: center; }
+.te-links a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+@media(max-width: 880px) {
+  .te-row summary { grid-template-columns: 12px 1fr; }
+  .te-facts { grid-column: 2; gap: 2px 12px; }
+  .te-facts small { flex-basis: 100%; }
+  .te-filter label { flex: 1 1 126px; }
+  .te-filter label:nth-child(2) { flex-basis: 176px; }
+}

@@ -145,6 +145,24 @@
     return {burden, coverage: report.operations / burden, difference: report.operations - burden};
   }
 
-  const api = { cashCover, attribution, net, funding, bridge, simulate, replay, stress, deal, coverage, payout, Limit };
+  function exposure(pairs, count, column) {
+    if (pairs.length <= count || count < 2) return null;
+    const sample = pairs.slice(-count - 1);
+    const returns = sample.slice(1).map((row, i) =>
+      [row[1] / sample[i][1] - 1, row[column] / sample[i][column] - 1]);
+    const mean = k => returns.reduce((total, r) => total + r[k], 0) / count;
+    const mx = mean(0), my = mean(1);
+    let xx = 0, yy = 0, xy = 0;
+    for (const [x, y] of returns) {
+      xx += (x - mx) ** 2;
+      yy += (y - my) ** 2;
+      xy += (x - mx) * (y - my);
+    }
+    if (!xx || !yy) return null;
+    const correlation = xy / Math.sqrt(xx * yy);
+    return {beta: xy / xx, correlation, r2: correlation ** 2, start: sample[0][0], end: sample.at(-1)[0]};
+  }
+
+  const api = { exposure, cashCover, attribution, net, funding, bridge, simulate, replay, stress, deal, coverage, payout, Limit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PlaybookModel = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -44,6 +44,10 @@ jobs:
           code=${PIPESTATUS[0]}
           echo "code=$code" >> "$GITHUB_OUTPUT"
           [ "$code" = 0 ] || [ "$code" = 2 ]
+      - name: Update stock and coin closes together
+        timeout-minutes: 4
+        run: |
+          python -m dat.trader || echo "::warning::Matched closes unavailable. Keeping the last complete dated snapshot."
       # memo.pdf differs on every build (Chrome stamps the creation time), so it alone is not a change; it rides
       # along in the commit below when something else changed. data/check.json is gitignored (the data branch has it).
       # A scheduled run picks up changes to filed or derived rows, staking inputs and holds. Daily prices move often,
@@ -53,7 +57,7 @@ jobs:
         id: diff
         run: |
           paths=(data docs site ':!docs/memo.pdf')
-          [ "${{ github.event_name }}" != schedule ] || paths=(data/actions.csv data/stated.csv data/behind.csv data/staking.csv data/balances.csv data/attribution.csv data/weekly.csv site/fundamentals.json)
+          [ "${{ github.event_name }}" != schedule ] || paths=(data/actions.csv data/stated.csv data/behind.csv data/staking.csv data/balances.csv data/attribution.csv data/weekly.csv site/fundamentals.json site/trader-prices.json)
           if [ "${{ github.event_name }}" = schedule ]; then
             git show HEAD:data/prices.csv > "$RUNNER_TEMP/old-prices.csv"
             correction=$(python -c 'import sys; from dat.refresh import corrections; print(corrections(open(sys.argv[1]).read(), open("data/prices.csv").read()))' "$RUNNER_TEMP/old-prices.csv")
