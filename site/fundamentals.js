@@ -145,6 +145,15 @@ function statements({companies, tags}) {
   }
   function report() {
     const c = companies[ticker.value], r = c.reports[period.selectedIndex];
+    const t = ticker.value, weekly = ['MSTR','BMNR','SBET'].includes(t);
+    const actions = $('statement-actions');
+    actions.hidden = false;
+    actions.innerHTML = '<strong>' + t + '</strong>' +
+      '<a href="fundamentals.html?view=report&ticker=' + t + '">Company report</a>' +
+      '<a href="fundamentals.html?view=allocation&ticker=' + t + '">Capital allocation</a>' +
+      '<a href="capital/firms/' + t + '.html">Investors & terms</a>' +
+      (weekly ? '<a href="index.html?firm=' + t + '">Latest weekly trades</a>' : '');
+    document.dispatchEvent(new CustomEvent('issuerchange', {detail: t}));
     const prior = c.reports.find(p => Number(p.end.slice(0,4)) === Number(r.end.slice(0,4))-1 &&
       p.end.slice(4) === r.end.slice(4) && p.start && r.start && p.start.slice(4) === r.start.slice(4) &&
       Number(p.start.slice(0,4)) === Number(r.start.slice(0,4))-1);

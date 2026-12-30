@@ -15,25 +15,39 @@
     ['Holdings', 'history.html'],
     ['Fundamentals', 'fundamentals.html', true],
     ['Investors', 'capital/index.html', true],
-    ['Scenarios', 'playbook.html', true],
+    ['Trade simulator', 'playbook.html', true],
     ['Treasury models', 'models.html'],
     ['Stock sales & buybacks', 'index.html'],
     ['Fund redemptions', 'credit.html'],
   ]
-  const secondary = [
-    ['Results', 'results.html'],
-    ['Trade ledger', 'ledger.html'],
-    ['Companies', 'companies.html'],
-    ['Metric definitions', 'methods.html'],
-    ['Research studies', 'studies.html'],
-    ['Weekly note', 'weekly.html'],
-    ['Demo & data import', 'demo.html'],
-  ]
+  const groups = {
+    'Model a decision': [
+      ['Financing comparison', 'financing.html', true],
+      ['Bitcoin purchase simulator', 'deployment.html', true],
+      ['Preferred stock study', 'rotation.html', true],
+      ['The Cost of Waiting', 'cost-of-waiting.html', true],
+    ],
+    'Check the evidence': [
+      ['SEC filings', 'filings/index.html', true],
+      ['Strategy history', 'history.html', true],
+      ['Weekly methodology', 'research.html', true],
+      ['Trade ledger', 'ledger.html'],
+      ['Metric definitions', 'methods.html'],
+    ],
+    'Explore research': [
+      ['Companies', 'companies.html'],
+      ['Results', 'results.html'],
+      ['Research studies', 'studies.html'],
+      ['Weekly note', 'weekly.html'],
+      ['Demo & data import', 'demo.html'],
+    ],
+  }
   const destination = ([text, file, fromPages = false]) => {
     const local = fromPages === pages
     const current =
       local &&
       (file === path ||
+        (file === 'filings/index.html' && path.startsWith('filings/')) ||
         (file === 'capital/index.html' && path.startsWith('capital/')) ||
         (file === 'companies.html' && /^[A-Z0-9]+\.html$/.test(path)))
     const href = local ? rel + file : (fromPages ? archive : origin) + file
@@ -42,7 +56,8 @@
   const home = pages ? rel + 'index.html' : archive
   bar.innerHTML = `<div class="dat-inner"><a class="dat-brand" href="${home}"><svg width="25" height="24" viewBox="0 0 28 26" aria-hidden="true"><path fill="#e4bb80" d="M0 25 11 2h6L6 25zm10 0 9-19 3 6-6 13zm10 0 4-9 4 9z"/></svg>DAT Research</a>
  <button type="button" id="theme"></button><button type="button" class="dat-menu" aria-controls="dat-links" aria-expanded="false">Menu</button>
- <nav id="dat-links" class="desk-nav" aria-label="Research">${primary.map(destination).join('')}<details><summary>More</summary><div>${secondary.map(destination).join('')}</div></details></nav></div>`
+ <nav id="dat-links" class="desk-nav" aria-label="Research">${primary.map(destination).join('')}<details><summary>More</summary><div class="dat-tools">${Object.entries(groups).map(([label, links]) =>
+   `<section><strong>${label}</strong>${links.map(destination).join('')}</section>`).join('')}</div></details></nav></div>`
   const old = document.querySelector('body > header')
   const source = old?.querySelector('.top-nav')
   if (source) document.querySelector('main').prepend(source)
@@ -60,7 +75,12 @@
   }
   document.addEventListener('click', (e) => {
     if (!bar.contains(e.target)) close()
+    else if (!more.contains(e.target)) more.open = false
   })
+  bar.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !bar.contains(event.relatedTarget)) close()
+  })
+  matchMedia('(max-width: 1279px)').addEventListener('change', close)
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return
     if (more.open) {

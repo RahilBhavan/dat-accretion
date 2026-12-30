@@ -34,14 +34,24 @@
   const link = (url, label) => `<a href="${esc(url)}">${esc(label)}</a>`;
   const page = (id) => (scenario.includes(id) ? 'playbook.html' : 'fundamentals.html');
   const href = (id, t) => page(id) + '?view=' + id + (t ? '&ticker=' + encodeURIComponent(t) : '');
+  const common = ['MSTR', 'BMNR', 'SBET'];
   function navigation(t) {
+    const overview = play
+      ? 'playbook.html' + (common.includes(t) ? '?firm=' + t : '')
+      : 'fundamentals.html' + (t ? '?ticker=' + encodeURIComponent(t) + '#statement' : '');
     nav.innerHTML =
-      `<a href="${play ? 'playbook' : 'fundamentals'}.html" ${!Object.hasOwn(pages, current) ? 'aria-current="page"' : ''}>${play ? 'All scenarios' : 'Overview'}</a>` +
+      `<a href="${esc(overview)}" ${!Object.hasOwn(pages, current) ? 'aria-current="page"' : ''}>${play ? 'All scenarios' : 'Overview'}</a>` +
       Object.entries(pages)
-        .map(([k, v]) => `<a href="${href(k, t)}" ${current === k ? 'aria-current="page"' : ''}>${v}</a>`)
+        .map(([k, v]) => {
+          const supported = ['allocation', 'report'].includes(k) || (common.includes(t) && k !== 'preferred');
+          const target = !t || supported ? t : 'MSTR';
+          return `<a href="${href(k, target)}" ${current === k ? 'aria-current="page"' : ''}>${v}${target !== t ? ' (MSTR)' : ''}</a>`;
+        })
         .join('');
   }
-  navigation(params.get('ticker'));
+  navigation(params.get('ticker') || params.get('firm'));
+  document.addEventListener('issuerchange', event => navigation(event.detail));
+  get('sim')?.elements.firm.addEventListener('change', event => navigation(event.target.value));
   if (!Object.hasOwn(pages, current)) return;
   if (play !== scenario.includes(current)) {
     location.replace(page(current) + location.search);
@@ -144,7 +154,6 @@
       <svg role="img" aria-label="${esc(series.map((s) => s[0]).join(' and '))} from ${labels[0]} to ${labels.at(-1)}" viewBox="0 0 ${width} ${height}">${grid}${reference === null ? '' : `<path class="r-ref" d="M${pad} ${Y(reference)} H${width - 12}"/>`}${lines}${dates}</svg></figure>`;
   }
   let book, financial, market, dataHistory, ticker, firm, w;
-  const common = ['MSTR', 'BMNR', 'SBET'];
   const rank = (v, list) =>
     v == null || !list.length ? null : list.filter((n) => n <= v).length / list.length;
   function valuation({ start }) {
