@@ -1,0 +1,194 @@
+<!doctype html>
+<!-- design-owner: rahil-design | DAT Research terminal identity -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Treasury deployment simulator · DAT Research</title>
+    <meta
+      name="description"
+      content="Compare immediate BTC purchases, gradual deployment and buybacks after a hypothetical STRC financing. Replay 85 two-year windows."
+    />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="dat-shell.css" />
+    <link rel="stylesheet" href="deployment.css" />
+    <script src="dat-shell.js" data-weekly data-pages defer></script>
+    <script src="deployment-history.js" defer></script>
+    <script src="deployment-model.js" defer></script>
+    <script src="deployment.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="kicker"><a href="playbook.html">Scenarios</a> / Strategy · BTC</p>
+          <h1>When should a treasury deploy cash?</h1>
+          <p>
+            Compare five uses of the same STRC proceeds over 24 months. Financing and trades are
+            synthetic.
+          </p>
+        </div>
+        <a class="note" href="cost-of-waiting.html">Read the study ↗</a>
+      </div>
+      <noscript
+        >This calculator requires JavaScript. The research note is available without it.</noscript
+      >
+      <form id="settings">
+        <div class="tools">
+          <label
+            >BTC path<select id="path">
+              <option value="history">Historical</option>
+              <option value="synthetic">Synthetic</option>
+            </select></label
+          >
+          <label id="period">Raise month<select id="start"></select></label>
+          <div id="simulation" hidden></div>
+          <label>Compare with immediate<select id="pick"></select></label>
+          <button type="reset">Reset</button>
+        </div>
+        <div class="layout">
+          <aside>
+            <h2>Financing assumptions</h2>
+            <div class="grid" id="funding"></div>
+            <p class="hint">
+              Set aside a share of net proceeds for dividends only. The cash floor remains separate.
+            </p>
+            <details>
+              <summary>Timing &amp; purchase rules</summary>
+              <div class="grid" id="rules"></div>
+              <p>
+                The conditional rule issues only near the trailing high and above the minimum offer
+                price. The offer price is a demand proxy.
+              </p>
+            </details>
+            <details>
+              <summary>Buybacks &amp; execution</summary>
+              <div class="grid" id="buyback"></div>
+              <p>
+                Discounts use hypothetical security prices.
+                <a href="#rules-note">See the priority order.</a>
+              </p>
+            </details>
+            <details>
+              <summary>Opening balance</summary>
+              <div class="grid" id="opening"></div>
+              <p>Illustrative balance, USD millions. Existing net operating flows are zero.</p>
+            </details>
+          </aside>
+          <div id="output">
+            <section class="plot">
+              <div class="plotbar">
+                <h2 id="window"></h2>
+                <select aria-label="Chart measure" id="metric">
+                  <option value="nav">Common NAV / share</option>
+                  <option value="sats">Net sats / share</option>
+                  <option value="cash">Cash ($m)</option>
+                  <option value="coins">BTC held</option>
+                  <option value="price">BTC price ($)</option>
+                </select>
+              </div>
+              <div id="headline" aria-live="polite"></div>
+              <div id="chart"></div>
+              <div id="legend"></div>
+              <label class="slider"
+                >Inspect month<input type="range" min="0" max="24" value="24" id="month" /><output
+                  id="cursor"
+                ></output
+              ></label>
+            </section>
+            <p id="basis"></p>
+            <div class="pair">
+              <section>
+                <h3 id="parTitle">Cost of holding cash</h3>
+                <div id="par"></div>
+              </section>
+              <section>
+                <h3>Average price to match immediate</h3>
+                <div id="hurdle"></div>
+              </section>
+            </div>
+          </div>
+          <p id="error" role="alert" hidden></p>
+        </div>
+      </form>
+      <div id="more">
+        <section class="sheet">
+          <div class="heading">
+            <h2>Month 24 · synthetic financing</h2>
+            <button id="download">Export monthly CSV</button>
+          </div>
+          <p>
+            Choose a row to inspect that strategy. The difference compares common NAV per share with
+            buying immediately.
+          </p>
+          <div class="scroll" tabindex="0" role="region" aria-label="Results by strategy">
+            <table id="results"></table>
+          </div>
+          <p id="exception"></p>
+        </section>
+        <section class="sheet" id="history">
+          <h2>85 overlapping windows · synthetic financing</h2>
+          <p id="rolling"></p>
+          <div class="scroll" tabindex="0" role="region" aria-label="Rolling historical comparisons">
+            <table id="cohorts"></table>
+          </div>
+          <p>
+            January 2015 through January 2022 starts. Windows overlap and share price moves. Counts
+            describe these paths only.
+            <a href="cost-of-waiting.html">Read the methods and limitations.</a>
+          </p>
+        </section>
+        <section class="sheet">
+          <h2 id="ledgerTitle">Monthly ledger</h2>
+          <p>
+            Cash and claims in USD millions. Common shares in millions. Sales restore the cash floor.
+          </p>
+          <div class="scroll ledger" tabindex="0" role="region" aria-label="Selected monthly ledger">
+            <table id="ledger"></table>
+          </div>
+        </section>
+      </div>
+      <section id="rules-note">
+        <h2>How the rules work</h2>
+        <p>
+          <b>Raise once or skip.</b> Both decisions use the same starting month. The optional filter
+          compares that month’s BTC mark with the peak including the prior 12 months and checks the
+          assumed preferred offer. A failed filter leaves the no-raise balance. In synthetic mode the
+          first mark is the initial high.
+        </p>
+        <p>
+          <b>Spend the available proceeds.</b> Immediate deploys at issuance. Dollar-cost averaging (DCA)
+          starts then and places equal monthly or quarterly orders through the selected term, subject to
+          the cash floor. The rule term applies to drawdown and flexible orders only. The drawdown rule
+          doubles a scheduled slice when BTC falls far enough from its highest mark since issuance. It
+          never spends beyond the original budget.
+        </p>
+        <p>
+          <b>Flexible treasury.</b> A BTC drawdown of 20% reduces the assumed preferred quote by 5% and
+          the common NAV multiple by 10%, scaled proportionally. After trading costs, the model first
+          retires qualifying preferred shares, otherwise repurchases discounted common stock up to 5% of
+          outstanding shares per order. It spends the balance on BTC. These assumed marks cannot
+          establish liquidity or authorization.
+        </p>
+        <p>
+          <b>Cash first.</b> After issuance, before each monthly trade, opening cash earns interest and
+          outstanding new preferred face incurs dividends. Designated cash pays dividends first and stays
+          off limits for trades even after retirement. Interest flows to general cash. If needed, BTC is
+          sold at a discount to maintain the floor. A failed floor stops the path. Runway measures months
+          of current new dividends above that floor without future income. Drawdown uses month-end common
+          NAV per share, including the pre-issue starting value. Net BTC per share includes cash less
+          senior claims and preferred face at the current BTC mark.
+        </p>
+        <p>
+          <b>Source.</b> Monthly BTC returns derived from
+          <a href="https://www.kaggle.com/datasets/shiivvvaam/bitcoin-historical-data"
+            >Bitcoin Historical Data, version 1</a
+          >, rebased to the chosen opening BTC price. Historical returns are observed. All other prices,
+          balances, costs and rules are assumptions. The synthetic generator fixes annual growth and
+          scales seeded monthly log moves to the selected annual volatility. No forecast or actual
+          Strategy trades.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

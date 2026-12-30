@@ -1,0 +1,473 @@
+/* design-owner: rahil-design | DAT Research */
+@font-face {
+  font-family: Plex;
+  src: url(fonts/ibm-plex-sans-400.woff2);
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url(fonts/ibm-plex-sans-600.woff2);
+  font-weight: 600 800;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  padding-bottom: 60px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-size: 15px;
+}
+p {
+  color: var(--muted);
+}
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.intro,
+.heading,
+.plotbar,
+.tools,
+#simulation,
+.slider,
+#legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.intro,
+.heading,
+.plotbar {
+  justify-content: space-between;
+}
+.intro {
+  align-items: baseline;
+  margin-bottom: 22px;
+}
+.note {
+  font-weight: 600;
+}
+.tools {
+  padding: 16px 0;
+  border-block: 1px solid var(--edge);
+  align-items: flex-end;
+  margin-bottom: 20px;
+}
+.tools label {
+  flex: 1;
+  min-width: 154px;
+}
+#simulation {
+  flex: 2;
+}
+#simulation label {
+  min-width: 84px;
+}
+label {
+  font-size: 13px;
+  color: var(--muted);
+  display: block;
+  font-weight: 600;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  max-width: 100%;
+  min-height: 40px;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button,
+select {
+  font-weight: 600;
+  padding: 7px 12px;
+}
+input,
+select {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+button:hover {
+  background: var(--wash);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 22px;
+}
+aside,
+.sheet,
+.pair,
+#rules-note {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+}
+aside {
+  align-self: start;
+}
+aside h2 {
+  margin-bottom: 14px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px 10px;
+}
+.grid label {
+  align-self: end;
+  min-width: 0;
+}
+.grid select {
+  grid-column: span 2;
+}
+.grid label:has(select) {
+  grid-column: span 2;
+}
+details {
+  border-top: 1px solid var(--line);
+  margin-top: 15px;
+  padding-top: 12px;
+}
+summary {
+  font-weight: 600;
+}
+details[open] summary {
+  margin-bottom: 14px;
+}
+details p,
+.sheet p,
+#basis,
+.pair p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 9px;
+}
+.plot {
+  background: var(--field);
+  color: var(--on-field);
+  border-radius: 10px;
+  padding: 20px 24px;
+}
+.plotbar h2 {
+  font-size: 16px;
+  color: var(--field-muted);
+  font-weight: 400;
+}
+.plotbar #metric {
+  width: auto;
+  font-size: 14px;
+  margin: 0;
+  color: white;
+  background: var(--field);
+  border-color: #8190b2;
+}
+#headline {
+  font-size: clamp(21px, 2vw, 27px);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  margin: 12px 0 4px;
+}
+#chart svg {
+  display: block;
+  width: 100%;
+  height: 235px;
+  overflow: visible;
+}
+#chart text {
+  fill: var(--field-muted);
+  font:
+    12px Plex,
+    Arial,
+    sans-serif;
+}
+#legend {
+  font-size: 14px;
+  justify-content: space-between;
+}
+#legend span:before {
+  display: inline-block;
+  content: '';
+  width: 18px;
+  border-top: 3px solid var(--signal);
+  vertical-align: middle;
+  margin-right: 7px;
+}
+#legend span + span:before {
+  border-color: var(--metal);
+  border-top-style: dashed;
+}
+.slider {
+  border-top: 1px solid var(--field-rule);
+  padding-top: 9px;
+  margin-top: 13px;
+  color: var(--field-muted);
+}
+.slider input {
+  flex: 1;
+  min-height: 32px;
+  min-width: 60px;
+  margin: 0;
+  accent-color: var(--signal);
+}
+.slider output {
+  min-width: 55px;
+  text-align: right;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 14px;
+  gap: 18px;
+}
+.pair section + section {
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+}
+.pair strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 6px;
+}
+.sheet,
+#rules-note {
+  margin-top: 20px;
+}
+.scroll {
+  overflow: auto;
+  margin: 14px -4px 0;
+  max-width: calc(100% + 8px);
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 14px;
+}
+td,
+th {
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+th {
+  font-weight: 600;
+}
+thead th {
+  color: var(--muted);
+  font-size: 13px;
+  position: sticky;
+  top: 0;
+  background: var(--subtle);
+  z-index: 1;
+}
+tr > :first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  box-shadow: 1px 0 var(--line);
+}
+thead tr > :first-child {
+  z-index: 2;
+}
+tr.selected > * {
+  background: var(--wash);
+  color: var(--link);
+}
+td button,
+th button {
+  padding: 3px 2px;
+  min-height: 30px;
+  color: var(--link);
+  border: 0;
+  background: none;
+}
+.ledger {
+  max-height: 410px;
+}
+#rules-note p {
+  max-width: 93ch;
+  margin-top: 14px;
+}
+#error {
+  color: var(--decline);
+  font-weight: 600;
+  padding: 20px;
+}
+@media (max-width: 920px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    order: 2;
+  }
+  #funding {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .tools label {
+    min-width: 140px;
+  }
+}
+@media (max-width: 600px) {
+  .tools {
+    gap: 10px;
+  }
+  .tools label {
+    min-width: 120px;
+  }
+  .tools #simulation {
+    flex-basis: 100%;
+  }
+  .tools select {
+    padding-inline: 5px !important;
+  }
+  .plot,
+  aside,
+  .sheet,
+  #rules-note,
+  .pair {
+    padding: 14px;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .pair section + section {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 0;
+  }
+  #funding {
+    grid-template-columns: 1fr 1fr;
+  }
+  #chart svg {
+    height: 188px;
+  }
+  .plotbar {
+    gap: 6px;
+  }
+  .plotbar #metric {
+    width: 100%;
+  }
+  #legend {
+    gap: 5px;
+    font-size: 13px;
+  }
+  #legend span {
+    width: 100%;
+  }
+  .slider {
+    gap: 6px;
+  }
+  .intro {
+    gap: 8px;
+  }
+  .intro .kicker {
+    margin-top: 18px;
+  }
+  th,
+  td {
+    padding: 10px 7px;
+  }
+  .sheet {
+    margin-top: 14px;
+  }
+  .tools label:has(#pick) {
+    min-width: 185px;
+  }
+}
+main {
+  padding-top: 24px;
+}
+#output,
+.layout > * {
+  min-width: 0;
+}
+#chart svg {
+  height: auto;
+}
+body main .plotbar #metric {
+  color: white;
+  background: var(--field);
+  border-color: #8190b2;
+}
+#legend,
+.pair,
+table {
+  font-variant-numeric: tabular-nums;
+}
+.article {
+  max-width: 780px;
+}
+.article p {
+  margin: 14px 0;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.article h2 {
+  margin-top: 28px;
+}
+.article .lede {
+  font-size: 19px;
+}
+.article .source {
+  font-size: 14px;
+  color: var(--muted);
+}
+.hint {
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.45;
+}
+caption {
+  color: var(--muted);
+  text-align: left;
+  padding-bottom: 9px;
+  font-size: 13px;
+  white-space: normal;
+}
+@media (max-width: 380px) {
+  .tools label:has(#pick) {
+    min-width: 180px;
+  }
+  .tools button {
+    padding-inline: 9px;
+  }
+}

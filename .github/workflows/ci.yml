@@ -29,3 +29,4 @@ jobs:
           python -m dat.playbook
           node site-src/playbook/model.test.mjs
           node site-src/playbook/rotation.test.cjs
+      - run: node --test site-src/deployment/model.test.cjs
