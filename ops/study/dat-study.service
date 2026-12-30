@@ -1,0 +1,11 @@
+[Unit]
+Description=Archive DAT study filings and exact closes
+OnFailure=dat-study-alert.service
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=20min
+ExecStart=%h/.local/bin/dat-study collect
+ExecStartPost=%h/.local/bin/dat-study backup

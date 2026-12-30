@@ -1,0 +1,29 @@
+{
+  "basis": "Retrospective, synthetic orders, reconstructed balances, execution unverified",
+  "MSTR": {
+    "releases": 26,
+    "gross": 24,
+    "positive": {
+      "primary": 24,
+      "no_dividends": 24,
+      "90_days": 24,
+      "half_cost": 24,
+      "double_cost": 24
+    },
+    "unresolved": 24,
+    "confirmed_feasible": null
+  },
+  "BMNR": {
+    "releases": 26,
+    "gross": 12,
+    "positive": {
+      "primary": 4,
+      "no_dividends": 9,
+      "90_days": 8,
+      "half_cost": 4,
+      "double_cost": 2
+    },
+    "unresolved": 12,
+    "confirmed_feasible": null
+  }
+}

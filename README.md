@@ -14,6 +14,10 @@ At the 18 December 2026 close, Strategy could issue common stock to retire its S
 | 3 minutes | [One-page PDF memo](https://www.rahilbhavan.com/research/treasury/memo.pdf) |
 | 30 minutes | [Full study](https://www.rahilbhavan.com/research/treasury/study/index.html) and its [six source rows](site/rotation.csv) |
 
+[26-week financing study](docs/financing-study.md) · [Synthetic demo](https://dat.rahilbhavan.com/demo.html) · [Discuss an institutional evaluation](mailto:rahil@bhavanzim.com?subject=DAT%20Research%20pilot)
+
+For the January 2027 financing study, see the [frozen protocol](docs/research-protocol.md) and [private collection runbook](docs/study-operations.md).
+
 ## Results
 
 Closes are from 18 December 2026 and holdings from 20 December. Prices are USD per preferred share.

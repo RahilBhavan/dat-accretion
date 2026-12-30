@@ -1,0 +1,6 @@
+[Unit]
+Description=Warn the local operator when the DAT archive job fails
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/notify-send -u critical "DAT study collection failed" "Check journalctl --user -u dat-study.service and run dat-study verify"
