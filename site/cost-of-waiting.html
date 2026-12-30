@@ -1,0 +1,159 @@
+<!doctype html>
+<!-- design-owner: rahil-design | DAT Research terminal identity -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Cost of Waiting · DAT Research</title>
+    <meta
+      name="description"
+      content="What happened when a hypothetical treasury spread BTC purchases over 24 months in 85 historical windows?"
+    />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="dat-shell.css" />
+    <link rel="stylesheet" href="deployment.css" />
+    <script src="dat-shell.js" data-weekly data-pages defer></script>
+  </head>
+  <body>
+    <main class="article">
+      <p class="kicker"><a href="deployment.html">Treasury simulator</a> / Research note</p>
+      <h1>The Cost of Waiting</h1>
+      <p class="lede">
+        Suppose Strategy sold STRC when Bitcoin was near a high and spread its purchases over two years.
+        In our replay, buying gradually left common shareholders ahead of buying immediately in 9 of the
+        39 windows that qualified.
+      </p>
+      <p class="source">
+        Synthetic financing on historical BTC returns · All dollar figures below are model outputs or
+        stated assumptions. This study does not measure Strategy’s trades, actual STRC demand or investor
+        returns.
+      </p>
+      <p><a class="note" href="deployment.html">Change the assumptions and inspect the trades →</a></p>
+      <h2>What counts as a high?</h2>
+      <p>
+        At each month-end we checked whether BTC was within 10% of its highest close across that month
+        and the previous 12 months. We assumed a $100 preferred offer against a $99 minimum. That offer
+        always cleared the test, so only the BTC rule selected dates. The treasury skipped 46 of 85
+        possible raises. A high can come early in a rally.
+      </p>
+      <p>
+        We also ran every start without the filter. Each pair used the same financing and BTC path. We
+        compared common net asset value (NAV) per share after 24 months, marking BTC to market, adding
+        cash and deducting senior claims and remaining preferred face.
+      </p>
+      <div
+        class="scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Synthetic financing results by strategy"
+      >
+        <table>
+          <caption>
+            Synthetic financing · month 24 vs immediate purchase
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Rule</th>
+              <th scope="col">Ahead, all starts</th>
+              <th scope="col">Median gap / share</th>
+              <th scope="col">Ahead, near highs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">12-month DCA</th>
+              <td>27 / 85</td>
+              <td>−$9.22</td>
+              <td>10 / 39</td>
+            </tr>
+            <tr>
+              <th scope="row">24-month DCA</th>
+              <td>25 / 85</td>
+              <td>−$16.91</td>
+              <td>9 / 39</td>
+            </tr>
+            <tr>
+              <th scope="row">Drawdown rule</th>
+              <td>26 / 85</td>
+              <td>−$11.86</td>
+              <td>10 / 39</td>
+            </tr>
+            <tr>
+              <th scope="row">Flexible treasury</th>
+              <td>21 / 85</td>
+              <td>−$16.57</td>
+              <td>10 / 39</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="source">
+        Median gaps use all 85 paired differences. No ties or cash failures occurred in these
+        comparisons. Adjacent windows share 23 months of returns. These counts cannot estimate
+        independent odds of success.
+      </p>
+      <h2>The financing decision changes the answer</h2>
+      <p>
+        Against leaving the balance sheet alone, 24-month dollar-cost averaging (DCA) came out ahead in
+        62 of 85 windows. Immediate buying did so in 63. Among the 39 qualifying starts, those counts
+        were 23 and 29 respectively. Both policies could add value relative to skipping the raise while
+        one still gave up much of the gain.
+      </p>
+      <p>
+        Consider two starts chosen to show opposite outcomes. From
+        <a href="deployment.html?start=94">November 2021 to November 2023</a>, the model ended at $30.31
+        per share with 24-month DCA, $22.60 with immediate buying and $28.57 with no raise. From
+        <a href="deployment.html?start=36">January 2017 to January 2019</a>, immediate buying reached
+        $195.99. DCA ended at $171.66, below the $173.42 no-raise balance.
+      </p>
+      <h2>Who pays the dividend while the cash sits?</h2>
+      <p>
+        Assume $1 billion of preferred face issued at par with a 1% fee. Hold all $990 million of
+        proceeds for a year, earn 4% annually and pay a 12% annual dividend on face in monthly
+        installments. The proceeds fall to $908.11 million. Net carry costs $81.89 million, on top of the
+        $10 million issue fee.
+      </p>
+      <p>
+        In this separate stress test, suppose BTC immediately rebounds to its opening price after a
+        single purchase at month 12. With 0.5% trading costs, the entry must be at least 9.64% below the
+        opening mark to cover preferred face on that rebound. At an 8% dividend the required dip falls to
+        5.59%. At 16% it rises to 13.69%. A rebound is an assumption.
+      </p>
+      <p>
+        The $81.89 million measures the cost of financing idle cash. Charging it again when comparing
+        purchase dates would double count dividends. Both fully issued schedules pay $240 million over
+        two years. The gradual buyer earns more interest but can miss a rally. Retiring preferred shares
+        changes future dividends.
+      </p>
+      <h2>What the replay assumes</h2>
+      <p>
+        Each treasury starts with $5 billion in BTC rebased to $50,000 per coin, $500 million cash, $1
+        billion of senior claims and 100 million common shares. The cash floor is $100 million. No
+        proceeds are separately reserved by default. We assume zero operating flows and no taxes,
+        refinancing or other changes to the capital structure.
+      </p>
+      <p>
+        Monthly orders begin at issuance. The drawdown rule doubles an 18-month installment at a 20%
+        decline from the running high, within the remaining budget. The flexible rule uses an 18-month
+        schedule and favors preferred repurchases at a 5% discount to face, then common at a 15% discount
+        to NAV, then BTC. Assumed security prices fall with BTC drawdowns. See the
+        <a href="deployment.html#rules-note">execution rules</a> for marks and limits.
+      </p>
+      <p>
+        Testing the demand thesis would require dated executable offers, issuance capacity, variable
+        dividends, cash yields and buyback quotes with available size. The case for waiting would
+        strengthen if newly observed qualifying raises consistently produced higher common NAV after
+        those costs. Lower NAV would count against it. This retrospective exercise is separate from the
+        weekly prospective study.
+      </p>
+      <p class="source">
+        Source for BTC returns ·
+        <a href="https://www.kaggle.com/datasets/shiivvvaam/bitcoin-historical-data"
+          >Bitcoin Historical Data, version 1</a
+        >. Month-end closes from January 2014 through January 2024 give 12 months of lookback and 24
+        months of follow-up for starts from January 2015 through January 2022. The model uses rounded
+        monthly returns. All security terms and buybacks are synthetic.
+      </p>
+    </main>
+  </body>
+</html>
