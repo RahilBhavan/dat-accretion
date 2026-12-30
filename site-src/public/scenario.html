@@ -1,0 +1,46 @@
+<section id="try" aria-labelledby="try-title">
+  <div class="scenario-heading">
+    <div>
+      <h2 id="try-title">Preferred stock break-even</h2>
+      <p id="try-source"></p>
+    </div>
+    <div class="seg" role="group" aria-label="Scenario company" id="programs">
+      <button type="button" data-program="MSTR">Strategy</button>
+      <button type="button" data-program="BMNR">BitMine</button>
+    </div>
+  </div>
+  <div class="try-grid">
+    <div id="balance"></div>
+    <div class="result" id="result">
+      <div class="outcome">
+        <div>
+          <p class="result-label" id="result-label">Value to common holders</p>
+          <p class="result-num" id="result-num" aria-live="polite" aria-describedby="result-label result-unit"></p>
+        </div>
+        <div class="threshold">
+          <span id="threshold-label"></span>
+          <strong id="threshold"></strong>
+        </div>
+      </div>
+      <p id="result-unit">Per $100 raised, before fees</p>
+      <p id="result-be"></p>
+      <dl id="result-parts"></dl>
+      <p class="rounding">The total uses unrounded amounts. The displayed amounts can differ from it by a cent.</p>
+      <div class="result-actions">
+        <button type="button" class="btn" id="exact">Set to break-even</button>
+        <button type="button" class="btn" id="try-latest">Reset to latest</button>
+        <button type="button" class="btn" id="try-copy">Copy link</button>
+      </div>
+    </div>
+  </div>
+  <p class="note">This independent scenario uses first-order estimates. Inputs start at the latest filed week and can differ from the filing. <a href="playbook.html">Explore other scenarios</a></p>
+  <details class="fold">
+    <summary>How to read the balance</summary>
+    <p>On the left, net mNAV (m) is the share price divided by the net coin value per share. On the right, q is the preferred price divided by $100. The beam is level when m equals q. Strategy sells common shares to retire preferred stock. BitMine sells preferred stock to buy back common shares.</p>
+    <p id="precision"></p>
+  </details>
+  <details class="fold">
+    <summary>Why buying back a $100 claim for less adds coins per share</summary>
+    <div id="example"></div>
+  </details>
+</section>

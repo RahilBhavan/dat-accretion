@@ -1,0 +1,380 @@
+/* DAT Research · shared reading, comparison and input states. */
+@media screen {
+  html[data-view] { --dat-target: 42px; --dat-rule: 1px solid var(--line) }
+  html[data-view] body .dat-bar #dat-find {
+    order:2; display:flex; align-items:center; justify-content:center; gap:9px; padding:0 10px;
+    min-width:40px; height:40px; border:1px solid #ffffff38; border-radius:8px;
+    color:#f2f6fb; background:#ffffff0a; font:400 15px var(--font-body); cursor:pointer
+  }
+  .dat-bar #dat-find kbd { font:14px var(--font-body); color:#cbd6e6; border:1px solid #ffffff45; padding:0 6px; border-radius:4px }
+  html[data-view] body .dat-bar #dat-find:hover { background:#ffffff18 }
+  .dat-bar #dat-links details .dat-tools a { min-height:42px; box-sizing:border-box }
+  .dat-bar #dat-links details .dat-tools [aria-current] { box-shadow:inset 3px 0 var(--metal) }
+  .dat-skip { position:fixed; left:12px; top:-200px; z-index:9999; padding:12px; background:var(--surface); color:var(--link) }
+  .dat-skip:focus { top:8px }
+  html:has(#dat-search[open]) { overflow:hidden }
+  body dialog#dat-search {
+    box-sizing:border-box; width:min(620px,100vw - 24px); max-width:none; max-height:85dvh;
+    margin: min(10vh,80px) auto auto; padding:0; border:1px solid var(--edge); border-radius:16px;
+    background:var(--surface); color:var(--ink); font:16px/1.45 var(--font-body); text-align:left;
+    box-shadow:0 20px 90px #02091255
+  }
+  #dat-search::backdrop { background:#061325a8 }
+  #dat-search .find-head { display:flex; align-items:center; justify-content:space-between; padding:12px 16px 10px 22px }
+  #dat-search .find-head label { font:600 19px/1.25 var(--font-body); color:var(--ink) }
+  #dat-search .find-head button { border:0; min-width:42px; height:42px; padding:0; font:24px/1 var(--font-body); border-radius:8px; background:transparent; color:var(--muted); cursor:pointer }
+  #dat-search #dat-query { box-sizing:border-box; width:calc(100% - 40px); padding:12px; font:16px var(--font-body); color:var(--ink); border:1px solid var(--edge); border-radius:8px; margin:0 20px; background:var(--subtle) }
+  #dat-search #dat-query::placeholder { color:var(--muted); opacity:1 }
+  #dat-search p[role=status] { color:var(--muted); margin:0; padding:14px 22px; font:600 14px/1.4 var(--font-body) }
+  #dat-search .find-results { overflow:auto; max-height:min(54dvh,440px); overscroll-behavior:contain; border-top:var(--dat-rule) }
+  #dat-search .find-results a { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 22px; color:var(--ink); background:var(--surface); text-decoration:none; border:0; border-bottom:var(--dat-rule); font:600 16px/1.4 var(--font-body) }
+  #dat-search .find-results small { flex:none; color:var(--muted); font:400 14px var(--font-body) }
+  #dat-search .find-results a:is(:hover,:focus),#dat-search .find-head button:hover { background:var(--wash); color:var(--link) }
+  #dat-search :focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
+  @media(max-width:1160px) {
+    .dat-bar #dat-find :is(span,kbd) { display:none }
+    html[data-view] body .dat-bar #dat-find { padding:0 }
+  }
+  @media(max-width:999px) {
+    .dat-bar #dat-find { margin-left:auto }
+    html[data-view] body .dat-bar #theme { margin-left:0; order:2 }
+    html[data-view] body .dat-bar .dat-menu { order:3 }
+  }
+  @media(max-width:410px) {
+    html[data-view] body .dat-bar .dat-brand span { display:none }
+    #dat-search .find-results a { padding:12px 16px; display:grid; gap:3px }
+  }
+  @media(max-height:500px) {
+    body dialog#dat-search { margin:6px auto auto; max-height:calc(100dvh - 12px) }
+    #dat-search .find-results { max-height:calc(100dvh - 180px) }
+  }
+
+  /* Common input affordances. Preserve state colors on charts and the heat map. */
+  html[data-view] main :is(input,select,textarea) { font-variant-numeric:tabular-nums }
+  html[data-view] main :is(input,select,textarea):focus-visible { outline-offset:2px }
+  html[data-view] main :is(input[type=checkbox],input[type=radio],input[type=range]) { accent-color:var(--accent) }
+  html[data-view] main :is(.inputs,.work,.workbench,.tr-fields,.filing-picker,.tools,#r-form) :is(input:not([type=checkbox],[type=range],[type=radio]),select) {
+    min-height:44px; padding-inline:11px; box-sizing:border-box; min-width:0; border-radius:7px
+  }
+  html[data-view] main :is(.work,.workbench,.filing-picker,.tr-fields,.tools) label:focus-within { color:var(--link) }
+  html[data-view] main :is(.inputs,.workbench,.tools,.tr-fields,.filing-picker) label { gap:6px }
+  html[data-view] main :is(.result,.plot,.hero:not(.cap-hero),.premium) :focus-visible { outline-color:var(--metal) }
+  html[data-view] main :is(.fold,details.sources,.work details,#settings details,.cover)>summary {
+    padding-block:13px; min-height:44px; line-height:1.45; cursor:pointer; box-sizing:border-box
+  }
+  html[data-view] main :is(.fold,details.sources,.work details,#settings details,.cover)>summary:hover { color:var(--link) }
+  html[data-view] body :is(.jump,.dat-subnav,.local-nav,.top-nav,#research-nav) a[aria-current] { color:var(--ink); border-color:var(--accent); box-shadow:inset 0 -1px var(--accent) }
+  html[data-view] main :where(.tbl,.table-scroll,.scroll-x,.scroll,.table-wrap,.tr-scroll) {
+    scrollbar-width:thin; scrollbar-color:var(--mid) var(--subtle); overscroll-behavior-inline:contain
+  }
+  html[data-view] main :is(.dat-more-left,.dat-more-right) {
+    --left-edge:transparent; --right-edge:transparent;
+    box-shadow:inset 4px 0 var(--left-edge),inset -4px 0 var(--right-edge)
+  }
+  html[data-view] main .dat-more-right { --right-edge:var(--accent) }
+  html[data-view] main .dat-more-left { --left-edge:var(--accent) }
+  html[data-view] main :is(.dat-more-left,.dat-more-right):focus-visible { outline-offset:-2px }
+  html[data-view] main :is(.scroll-x,.table-scroll,.tbl) :is(td,th) { font-variant-numeric:tabular-nums }
+  html[data-view] main :is(.scroll-x,.tbl,.table-scroll) table:not(.layout) tbody tr:hover { background-color:var(--wash) }
+  html[data-view] main :is(.scroll-x,.tbl,.table-scroll) table:not(.layout) tbody tr:focus-within { outline:2px solid var(--accent); outline-offset:-2px }
+  html[data-view] main :where(h2,h3,section,summary):target { scroll-margin-block-start:14px }
+
+  /* Screeners, return history and event tape. */
+  [data-market] #benchmarks { padding-block:8px }
+  [data-market] #benchmarks b { color:var(--ink); margin-right:6px }
+  [data-market] #board .switch button, [data-market] #views button, [data-market] #export { min-height:40px }
+  [data-market] #matrix th[aria-sort] { box-shadow:inset 0 -2px var(--accent); background:var(--wash) }
+  [data-market] #matrix thead th button:hover { text-decoration:underline; text-underline-offset:4px }
+  [data-market] #matrix tbody tr[data-active] th { box-shadow:inset 4px 0 var(--accent),1px 0 var(--line) }
+  [data-market] #matrix tbody tr[data-active] :is(.price,button) { color:var(--ink) }
+  [data-market] #board .legend { line-height:1.55; gap:6px 18px }
+  [data-market] #analysis { --inset:clamp(15px,1.35vw,24px) }
+  [data-market] #company .quote { font-size:clamp(30px,2.6vw,40px); line-height:1.18 }
+  [data-market] #detail dl>div { padding-block:10px }
+  [data-market] #detail dd { font-weight:600 }
+  [data-market] #related { gap:2px 16px; padding-top:8px }
+  [data-market] #related a { padding-block:8px }
+  [data-market] .feed-item[open] { background:var(--subtle); box-shadow:inset 3px 0 var(--accent) }
+  [data-market] .feed-item summary:hover { background:var(--wash) }
+  [data-market] #reading { min-height:22px; font-size:14px }
+  [data-market] #views [aria-pressed=true], [data-market] #columns [aria-pressed=true],
+  html[data-view=history] .trace-modes button[aria-pressed=true],
+  html[data-view=credit] .funds #mode button[aria-pressed=true],
+  html[data-view=weekly-fundamentals] .metrics button[aria-pressed=true] {
+    color:white; background:var(--field); box-shadow:inset 0 -3px var(--metal)
+  }
+  html[data-view=history] main .pick-history { display:flex; align-items:end; gap:12px 16px; flex-wrap:wrap; margin:24px 0 16px }
+  html[data-view=history] main .pick-history select { min-height:44px; background:var(--surface); color:var(--ink); border:1px solid var(--edge); padding:8px; font-size:16px }
+  html[data-view=history] main .timeline { border:var(--dat-rule) }
+  html[data-view=history] main .trace-modes { gap:4px; padding-block:12px; border-bottom:var(--dat-rule) }
+  html[data-view=credit] .funds #heat button { min-height:40px }
+  html[data-view=credit] .funds #inspect { padding:var(--pad); border:var(--dat-rule); background:var(--subtle); color:var(--ink) }
+  html[data-view=weekly-trader] main .tr-fields { gap:14px; align-items:end }
+  html[data-view=weekly-trader] main .tr-nav a { min-height:42px; display:inline-flex; align-items:center; box-sizing:border-box }
+  html[data-view=weekly-trader] main #desk>section { border:var(--dat-rule); padding:var(--pad) }
+  html[data-view=weekly-trader] main #desk :is(th,td) { padding-block:11px }
+  html[data-view=weekly-trader] main #desk tbody tr:hover { background:var(--wash) }
+  html[data-view=weekly-trader] main #desk>section:target { scroll-margin-top:70px }
+
+  /* Filing dates, source tables and investor records. */
+  body main :is(.dat-filter,.company-filter) { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:20px 0 16px }
+  html[data-view] body main :is(.dat-filter,.company-filter) :is(input,select) {
+    max-width:100%; min-width:0; box-sizing:border-box; font:16px var(--font-body); height:44px;
+    background:var(--surface); color:var(--ink); border:1px solid var(--edge); border-radius:8px; padding:0 12px
+  }
+  body main :is(.dat-filter,.company-filter) span { color:var(--muted); font-size:15px }
+  body main .dat-filter button { padding:8px 16px; min-height:42px; border:1px solid var(--edge); color:var(--link); background:var(--surface); border-radius:8px; font:600 15px var(--font-body) }
+  body main .dat-filter button:enabled:hover { background:var(--wash) }
+  html[data-view=filings] main :is(.filing-list li,#doc section)[hidden], html[data-view=ledger] main > [hidden] { display:none }
+  [data-view=filings] main .filing-list { border:var(--dat-rule); border-radius:10px; background:var(--surface); overflow:clip }
+  [data-view=filings] main .filing-list li:last-child { border:0 }
+  [data-view=filings] main .filing-list li a { padding:14px 18px; align-items:baseline }
+  [data-view=filings] main .filing-list a:focus-visible { outline-offset:-3px }
+  [data-view=filings] main .filing-list .k { font-weight:600; color:var(--link) }
+  [data-view=filings] main .filing-list .d { color:var(--ink); font-weight:600 }
+  [data-view=filings] main .doc-head { margin-bottom:22px }
+  [data-view=filings] main .doc-head .meta { max-width:78ch }
+  [data-view=filings] main .feeds { border:var(--dat-rule); border-radius:12px; background:var(--surface); padding:var(--pad); margin-bottom:28px }
+  [data-view=filings] main .feeds .tbl { margin-bottom:0 }
+  [data-view=filings] main .feeds :is(th,td) { padding-block:10px; font-size:14px }
+  [data-view=filings] main .doc p { line-height:1.68 }
+  [data-view=filings] main .doc aside.sn { border-left:3px solid var(--edge); padding-inline-start:16px }
+  [data-view=filings] main .doc .cover { border:var(--dat-rule); border-radius:8px; padding-inline:16px }
+  [data-view=investors] main .cap-hero:not(:has(.findings)) { display:block; max-width:82ch; padding:26px 0 }
+  [data-view=investors] main .cap-hero .dek { margin-bottom:12px }
+  [data-view=investors] main .issuer-links { gap:8px }
+  [data-view=investors] main .issuer-links a { display:inline-flex; align-items:center; min-height:42px; box-sizing:border-box }
+  [data-view=investors] .cap-page main section + section { padding-block:26px; border-top:var(--dat-rule) }
+  [data-view=investors] main table.cap th { color:var(--muted); font-weight:600 }
+  [data-view=investors] main table.cap .l { text-align:left }
+  [data-view=investors] main .history .lead { max-width:78ch }
+  [data-view=investors] main .figure { margin-block:20px }
+  [data-view=investors] main .findings dd { line-height:1.55 }
+  html[data-view=companies] main .listing { padding:0; overflow:clip; column-gap:0 }
+  html[data-view=companies] main .listing a { padding:15px 18px; line-height:1.4; color:var(--ink); min-width:0; overflow-wrap:anywhere }
+  html[data-view=companies] main .listing a:focus-visible { outline-offset:-3px }
+  html[data-view=companies] main .listing a b { color:var(--link); flex:0 0 62px }
+  html[data-view=companies] main .listing a:hover { text-decoration:underline; text-underline-offset:3px }
+}
+
+@media screen {
+  /* Research notes and source guides share a measured reading column. */
+  html:is([data-view=methods],[data-view=weekly],[data-view=studies],[data-view=company],[data-view=models],[data-view=results]) body main > article {
+    padding-block:clamp(20px,2vw,32px); grid-template-columns:minmax(0,26%) minmax(0,1fr); gap:6%;
+    border-color:var(--edge); align-items:start
+  }
+  html:is([data-view=methods],[data-view=weekly],[data-view=studies],[data-view=company],[data-view=models],[data-view=results]) body main > article h2 {
+    margin:0; line-height:1.35; text-wrap:pretty
+  }
+  html:is([data-view=weekly],[data-view=studies],[data-view=methods],[data-view=company],[data-view=models]) main > article p { margin-top:0; max-width:70ch }
+  html:is([data-view=weekly],[data-view=studies],[data-view=methods],[data-view=company],[data-view=models]) main > article p+p { margin-top:12px }
+  [data-view=company] main > article:nth-of-type(-n+2) div { display:flex; gap:8px 16px; flex-wrap:wrap; align-items:center }
+  [data-view=company] main > article:nth-of-type(-n+2) a { display:inline-block; font-weight:600; padding-block:6px }
+  [data-view=company] main > article:last-of-type a { margin-block:3px }
+  html:is([data-view=ledger],[data-view=results]) main > aside { padding:14px 18px; margin-block:22px; background:var(--wash); color:var(--ink); border-left:3px solid var(--accent) }
+  html:is([data-view=ledger],[data-view=results],[data-view=weekly-cost-of-waiting],[data-view=weekly-research]) main table caption {
+    font:600 17px/1.4 var(--font-body); color:var(--ink); text-align:left; padding:12px 0
+  }
+  html:is([data-view=results],[data-view=ledger]) main table { margin-block:12px 26px }
+  html:is([data-view=results],[data-view=ledger]) main table thead th { color:var(--muted); background:var(--subtle); font-weight:600 }
+  [data-view=ledger] main h2 { margin:32px 0 12px }
+  [data-view=ledger] main td a { padding:2px 0; font-variant-numeric:tabular-nums }
+  html:is([data-view=weekly-cost-of-waiting],[data-view=weekly-research],[data-view=weekly-rotation],[data-view=weekly-history]) main :is(p,li) { line-height:1.62; max-width:75ch }
+  html:is([data-view=weekly-cost-of-waiting],[data-view=weekly-research],[data-view=weekly-history]) main h2 { margin-block:30px 12px; text-wrap:balance }
+  html[data-view=weekly-history] main nav[aria-label="Filing year"] { display:flex; gap:6px; flex-wrap:wrap; padding:10px 0; border-block:var(--dat-rule) }
+  html[data-view=weekly-history] main nav[aria-label="Filing year"] a {
+    display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 15px; margin:0;
+    font:600 16px var(--font-body); background:var(--surface); color:var(--link); border:1px solid var(--edge); border-radius:7px; text-decoration:none
+  }
+  html[data-view=weekly-history] main nav[aria-label="Filing year"] a:hover { background:var(--wash) }
+  [data-view=weekly-history] main section:target h2 { color:var(--link) }
+  [data-view=weekly-history] main section { padding-block:16px; border-color:var(--edge) }
+  [data-view=weekly-history] main section h2 { margin-top:8px }
+  [data-view=weekly-rotation] main .lead figure { padding:var(--pad); border:var(--dat-rule); border-radius:12px }
+  [data-view=weekly-rotation] main nav a { min-height:42px; box-sizing:border-box }
+  [data-view=weekly-rotation] main .controls { gap:14px }
+  [data-view=weekly-research] main>p:first-child { margin:0 0 16px }
+  [data-view=weekly-research] main section { padding-block:20px }
+
+  /* Calculation workspaces. Keep the assumptions next to the result. */
+  html:is([data-view=sales],[data-view=models]) main .filing-picker { margin:22px 0 18px; gap:16px 22px; border:var(--dat-rule) }
+  html:is([data-view=sales],[data-view=models]) main .filing-picker #evidence { line-height:1.6; overflow-wrap:anywhere }
+  html:is([data-view=sales],[data-view=models]) main .work { gap:22px; border:var(--dat-rule) }
+  html:is([data-view=sales],[data-view=models]) main .work .inputs { gap:16px 14px }
+  html:is([data-view=sales],[data-view=models]) main .work .hero { margin-bottom:14px }
+  html:is([data-view=sales],[data-view=models]) main .work table :is(th,td) { padding-block:11px }
+  html:is([data-view=sales],[data-view=models]) main .work tbody tr:hover { background:var(--wash) }
+  html[data-view=models] #lab>label { display:block; margin:20px 0; font-weight:600 }
+  html[data-view=models] #lab>label select { margin-top:7px; padding:10px; border:1px solid var(--edge); border-radius:8px; background:var(--surface); color:var(--ink); font-size:16px }
+  html[data-view=weekly-playbook] .pb-hero p.meta:has(a) { margin:12px 0; line-height:1.85 }
+  html[data-view=weekly-playbook] .pb-hero p.meta a { display:inline-block; padding:3px 0 }
+  html[data-view=weekly-playbook] main .tool { align-items:start; gap:20px }
+  html[data-view=weekly-playbook] main .result-num { line-height:1.16; font-variant-numeric:tabular-nums }
+  html[data-view=weekly-playbook] main .result dl div { padding-block:12px }
+  html[data-view=weekly-playbook] main .form-foot { gap:10px }
+  html[data-view=weekly-playbook] main .tool .inputs { row-gap:18px }
+  html[data-view=weekly-financing] main .step-row { padding-block:10px }
+  html[data-view=weekly-financing] main .reading { padding:var(--pad); gap:18px }
+  html[data-view=weekly-financing] main .reading strong { font-variant-numeric:tabular-nums }
+  html[data-view=weekly-financing] main #comparison > p { margin:12px 0; max-width:80ch }
+  html:is([data-view=weekly-financing],[data-view=weekly-fundamentals],[data-view=weekly-playbook]) main .scroll-x:has(table.compare) {
+    border:var(--dat-rule); border-radius:10px; background:var(--surface); padding-inline:12px
+  }
+  html:is([data-view=weekly-financing],[data-view=weekly-fundamentals],[data-view=weekly-playbook]) main table.compare :is(th,td) { padding-block:12px }
+  html:is([data-view=weekly-fundamentals],[data-view=weekly-playbook]) #study .r-stats { padding:var(--pad); gap:16px }
+  html:is([data-view=weekly-fundamentals],[data-view=weekly-playbook]) main #r-form { gap:14px }
+  html[data-view=weekly-fundamentals] main #preferred .metrics button { min-height:42px }
+  html[data-view=weekly-deployment] #settings .tools { gap:14px }
+  html[data-view=weekly-deployment] #settings .answer { padding-block:6px 16px }
+  html[data-view=weekly-deployment] #settings #headline { font-size:clamp(22px,2vw,30px); line-height:1.22 }
+  html[data-view=weekly-deployment] #settings .layout { gap:22px }
+  html[data-view=weekly-deployment] #more .sheet table :is(th,td) { padding-block:11px }
+  html[data-view=weekly-deployment] #more .sheet tbody tr:hover { background:var(--wash) }
+  html[data-view^=coverage-] main .workbench #fields { gap:16px }
+  html[data-view^=coverage-] main .workbench .measure { padding-block:11px }
+  html[data-view^=coverage-] main .workbench .measure dd { font-variant-numeric:tabular-nums; font-size:16px }
+  html[data-view^=coverage-] main .workbench #results>h2 { margin-block:0 18px }
+  html[data-view^=coverage-] main .workbench #results article h3 { margin-block:16px 8px }
+  html[data-view=coverage-models] main section { margin:24px 0; padding:12px 0; border-top:var(--dat-rule) }
+  [data-view=coverage-index] main .table-scroll th, [data-view=coverage-index] main .table-scroll td { padding-block:13px }
+  html[data-view=coverage-textbook] .page .chapter .prose { max-width:70ch; line-height:1.7 }
+  html[data-view=coverage-textbook] .page .toc-side a { display:block; padding-block:6px }
+  html[data-view=coverage-textbook] .page .toc-mobile summary { min-height:44px; padding:10px 0 }
+  html[data-view=reserves-web-index] main .input { margin-block:18px; border:var(--dat-rule) }
+  html[data-view=reserves-web-index] main .input input[type=file] { max-width:100%; padding:10px; background:var(--subtle); border:1px dashed var(--mid); border-radius:8px }
+  html[data-view=reserves-web-index] main .input input::file-selector-button { background:var(--surface); color:var(--link); padding:8px; border:1px solid var(--edge); cursor:pointer }
+  html[data-view=reserves-web-index] main .input summary { padding:12px 0; cursor:pointer }
+  html[data-view=demo] main .bar { padding-block:14px; gap:10px }
+  html[data-view=demo] main .company { padding-block:14px; text-align:left }
+  html[data-view=demo] main .company[aria-pressed=true] { box-shadow:inset 3px 0 var(--accent) }
+  html[data-view=demo] main .metrics { gap:14px; margin-block:12px }
+  html[data-view=demo] main .metrics strong { font-variant-numeric:tabular-nums }
+  html[data-view=demo] main .line { padding-block:10px }
+  html[data-view=demo] main .stress :is(input,button):focus-visible { outline-color:var(--metal) }
+
+  @media(max-width:760px) {
+    html:is([data-view=methods],[data-view=weekly],[data-view=studies],[data-view=company],[data-view=models],[data-view=results]) body main > article {
+      grid-template-columns:minmax(0,1fr); gap:10px; padding-block:20px
+    }
+    html[data-view] body main .dat-filter :is(input,select) { flex:1 1 100%; width:100% }
+    body main .dat-filter button { margin-left:auto }
+    html[data-view=history] main .pick-history label { flex:1 1 100%; min-width:0 }
+    html[data-view=history] main .pick-history select { width:100% }
+    html[data-view=weekly-playbook] main .tool { grid-template-columns:minmax(0,1fr) }
+    html[data-view=weekly-playbook] main .tool .result { position:static }
+    html[data-view=weekly-deployment] #settings .layout { gap:16px }
+    html[data-view=weekly-trader] main #desk>section { padding:14px }
+    html[data-view=weekly-history] main nav[aria-label="Filing year"] a { flex:1 0 22%; padding-inline:4px }
+    html[data-view=weekly-index] body > .dat-education { padding-bottom:80px }
+    html[data-view=filings] main .filing-list li a { padding:12px; gap:5px 14px }
+    html[data-view=filings] main .feeds { padding:14px }
+    html[data-view=investors] main .cap-hero:not(:has(.findings)) { padding:22px 0 }
+    [data-market] #benchmarks span { padding-inline:6px }
+    [data-market] #benchmarks span:first-child { padding-left:0 }
+    [data-market] #benchmarks b { margin:0 0 3px }
+    [data-market] #views button { padding-inline:2px }
+    [data-market] #analysis { --inset:12px }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    html[data-view], html[data-view] body * { scroll-behavior:auto }
+  }
+}
+@media print { #dat-find,#dat-search,.dat-filter,.dat-skip,.company-filter { display:none } }
+
+/* Shared controls must be independent of article display type and imported form styles. */
+@media screen {
+  html[data-view] body .dat-bar #dat-find span { font:inherit; margin:0; color:inherit; letter-spacing:normal }
+  html[data-view] #dat-search .find-results a span { font:inherit; color:inherit; overflow-wrap:anywhere; margin:0; letter-spacing:normal }
+  [data-view=filings] main #doc > section { padding-block:6px; border-top:0 }
+  [data-view=filings] main #doc > section h2 { margin:12px 0 }
+  [data-view=filings] main #doc .filing-list { margin-bottom:16px }
+  [data-view=investors] .cap-page .matrix tr > :first-child {
+    position:sticky; left:0; background:var(--surface); box-shadow:1px 0 var(--edge); z-index:1
+  }
+  [data-view=investors] .cap-page .matrix tbody tr:hover > :first-child { background:var(--wash) }
+  html[data-view] main button.dat-jump { display:none }
+  @media(max-width:700px) {
+    html[data-view] body main button.dat-jump {
+      display:block; grid-column:1/-1; min-height:42px; margin:0; width:fit-content; max-width:100%; padding:8px 0;
+      color:var(--link); font:600 15px/1.4 var(--font-body); background:none; border:0; text-decoration:underline;
+      text-underline-offset:4px; cursor:pointer
+    }
+    html[data-view] body main .tool form:has(.dat-jump) label:first-of-type { grid-column:1/-1 }
+    html[data-view] body main .tool:has(.dat-jump) { row-gap:10px }
+    html[data-view] body main .dat-jump + .result { scroll-margin-top:48px }
+    html[data-view] body main .workbench:has(.dat-jump),html[data-view] body main #lab .work { grid-template-columns:minmax(0,1fr) }
+    [data-view=investors] .cap-page .matrix tr > :first-child { min-width:114px; max-width:125px; white-space:normal; overflow-wrap:anywhere }
+  }
+}
+@media print { .dat-jump { display:none } }
+@media screen and (max-width:700px) {
+  html[data-view=models] body main #lab .work>.dat-jump { grid-row:2 }
+  html[data-view=models] body main #lab .work form { grid-row:3 }
+  html[data-view=models] body main #lab .work .out table { grid-row:4 }
+  html[data-view=models] body main #lab .work:not(:has(.hero))>.dat-jump { display:none }
+  html[data-view=models] body main #lab .work:not(:has(.hero)) form { grid-row:1 }
+  html[data-view=models] body main #lab .work .hero:focus-visible { outline-color:var(--accent) }
+}
+@media screen {
+  /* The imported textbook uses its own figure variables, including outside figures. */
+  html[data-view=coverage-textbook] .page {
+    --color-figure-ink:var(--ink); --color-figure-secondary:var(--muted);
+    --color-figure-surface:var(--surface); --color-figure-canvas:var(--subtle); --color-figure-border:var(--edge)
+  }
+  html[data-view=coverage-textbook] .page .node.dark { background:var(--field); color:white; border-color:var(--field-rule) }
+  html[data-view=coverage-textbook] .page .node.dark small { color:var(--field-muted) }
+  html[data-view=coverage-textbook] .page :is(.node.hot,.pill) { background:var(--signal); color:var(--mast); border-color:var(--accent) }
+  html[data-view=coverage-textbook] .page .node.hot :is(small,.s,.col-h,a.xref) { color:var(--mast) }
+  html[data-view=coverage-textbook] .page .figure { --color-accent:var(--accent) }
+  html[data-view=coverage-textbook] .page .figure .tag { color:var(--ink) }
+}
+
+/* Reading copy, identifiers and interactive financial figures. */
+@font-face { font-family:'DAT Serif'; src:url(/weekly/fonts/source-serif-4.woff2) format('woff2'); font-display:swap }
+@font-face { font-family:'DAT Mono'; src:url(/weekly/fonts/ibm-plex-mono-500.woff2) format('woff2'); font-weight:500; font-display:swap }
+@media screen {
+  html[data-view] {
+    --identifier:500 13px/1.45 'DAT Mono',monospace;
+    --reading:'DAT Serif',Georgia,serif
+  }
+  html[data-view] body main :is(.listing a b,.filing-list .d,.feed-day) {
+    font:var(--identifier); letter-spacing:0
+  }
+  html:is([data-view=company],[data-view=methods],[data-view=studies],[data-view=weekly],[data-view=weekly-cost-of-waiting]) main :is(article>div>p,.article>p:not(.source,.kicker)):not(:has(a)) {
+    font:400 clamp(17px,1.4vw,20px)/1.62 var(--reading); text-wrap:pretty
+  }
+  html[data-view=company] main > article:nth-of-type(-n+2) p {
+    display:flex; flex-wrap:wrap; gap:8px; margin:0
+  }
+  html[data-view=company] main > article:nth-of-type(-n+2) p a {
+    background:var(--surface); border:1px solid var(--edge); border-radius:7px;
+    font:600 15px/1.4 var(--font-body); text-decoration:none; padding:10px 14px
+  }
+  html[data-view=company] main > article:nth-of-type(-n+2) a:hover { background:var(--wash); border-color:var(--accent) }
+  html[data-view] body main :is(.work,.workbench,.filing-picker,.tr-fields,.inputs) :is(select,input[type=number]):hover:not(:disabled) { border-color:var(--accent) }
+  html[data-view] main :is(.tools,.work,.workbench,.inputs,.filing-picker,.tr-fields) input[type=number] { text-align:right }
+  html[data-view] main :is(.result,.work .hero,.trace,#company,.premium) { font-variant-numeric:tabular-nums }
+  html[data-view] body .dat-bar #dat-links .dat-tools a:hover { box-shadow:inset 3px 0 var(--metal) }
+  #dat-search::backdrop { backdrop-filter:blur(4px) }
+  [data-market] #benchmarks span { display:grid; grid-template-columns:auto auto; gap:2px 10px; align-items:baseline }
+  [data-market] #benchmarks span b { font:var(--identifier); margin:0; color:var(--muted) }
+  [data-market] #benchmarks span strong { grid-column:1/-1; grid-row:2; font-size:18px; line-height:1.2; letter-spacing:-.025em }
+  [data-market] #benchmarks span em { margin:0; text-align:right }
+  [data-market] #benchmarks { padding-block:0; font-variant-numeric:tabular-nums }
+  [data-market] #matrix tbody tr[data-active] :is(td,th) { border-bottom-color:var(--edge) }
+  [data-market] #plot #point-date { font:var(--identifier); color:#e3ebf7 }
+  [data-market] #plot #reading {
+    border-top:1px solid var(--line); display:flex; justify-content:space-between;
+    flex-wrap:wrap; gap:4px 10px; padding-top:10px; font-variant-numeric:tabular-nums
+  }
+  [data-market] #reading span:before { content:''; display:inline-block; width:15px; margin-right:6px; vertical-align:middle; border-top:2px solid var(--accent) }
+  [data-market] #reading span+span:before { border-color:var(--metal); border-top-style:dashed }
+  [data-market] #reading em { font-weight:600; margin-left:3px }
+  [data-market] #plot svg { cursor:crosshair; margin-block:12px }
+  @media(max-width:600px) {
+    [data-market] #benchmarks span { display:flex; flex-direction:column; gap:2px }
+    [data-market] #benchmarks span strong { font-size:15px }
+    [data-market] #plot #reading { font-size:13px }
+    [data-market] #reading span:before { width:10px; margin-right:4px }
+  }
+}

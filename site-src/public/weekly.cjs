@@ -1,0 +1,62 @@
+// Exercise the built weekly page against its own embedded filing data.
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const path = require('node:path')
+
+;(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM })
+  const home = 'https://dat.rahilbhavan.com/weekly/index.html'
+  try {
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      const p = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: 'reduce' })
+      p.setDefaultTimeout(5000)
+      const errors = []
+      p.on('pageerror', e => errors.push(e.message))
+      await p.route('**/*', r => r.fulfill({ path: path.join(process.argv[2], new URL(r.request().url()).pathname) }))
+      await p.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async url => { window.copied = url } }
+      }))
+      await p.goto(home)
+      await p.evaluate(() => document.fonts.ready)
+      const fit = async () => assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width)
+      await fit()
+      const latest = await p.inputValue('#week-select')
+      await p.press('#trace-plot', 'ArrowLeft')
+      assert.notEqual(await p.inputValue('#week-select'), latest)
+      await p.click('#next')
+      assert.equal(await p.inputValue('#week-select'), latest)
+      await p.click('#theme')
+      await p.click('#programs [data-program=BMNR]')
+      assert.match(await p.innerText('#threshold-label'), /BMNP/)
+      await p.fill('#edit-m', '1.48')
+      await p.press('#edit-m', 'Enter')
+      await p.click('#exact')
+      assert.equal(await p.innerText('#result-num'), '$0.00')
+      assert.equal(await p.inputValue('[data-range=price]'), '148')
+      await p.press('[data-range=price]', 'ArrowRight')
+      assert.match(await p.innerText('#result-num'), /^\+/)
+      await p.fill('#edit-price', '151')
+      assert.equal(await p.getAttribute('#edit-price', 'aria-invalid'), 'true')
+      await p.fill('#edit-price', '147.37')
+      await p.press('#edit-price', 'Enter')
+      assert.match(await p.innerText('#result-num'), /^−/)
+      await p.click('#try-copy')
+      const url = await p.evaluate(() => window.copied)
+      assert.equal(new URL(url).searchParams.get('price'), '147.37')
+      await p.goto(url)
+      assert.equal(await p.inputValue('#edit-price'), '147.37')
+      await p.click('#try-latest')
+      assert.notEqual(await p.inputValue('#edit-price'), '147.37')
+      await p.evaluate(() => document.querySelectorAll('main details').forEach(d => { d.open = true }))
+      await p.waitForSelector('#week-table tbody tr')
+      await fit()
+      await p.goto(home + '?firm=SBET&week=2000-01-01#week')
+      assert.ok(await p.isVisible('#missing'))
+      await p.selectOption('#week-select', {index:1})
+      assert.ok(await p.isVisible('#week'))
+      assert.deepEqual(errors, [])
+      console.log(width, 'weekly interactions passed')
+      await p.close()
+    }
+  } finally { await browser.close() }
+})().catch(e => { console.error(e); process.exitCode = 1 })

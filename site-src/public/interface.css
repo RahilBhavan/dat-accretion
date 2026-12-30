@@ -1,0 +1,511 @@
+/* design-owner: rahil-design | DAT Research. Brass marks selection on navy.
+   Data surfaces use Plex tabular figures. Archivo is reserved for page titles. */
+@font-face{font-family:Archivo;src:url(/weekly/fonts/archivo.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(/fonts/ibm-plex-sans-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(/fonts/ibm-plex-sans-600.woff2);font-weight:600 900;font-display:swap}
+@media screen {
+:root:root[data-view]{
+  --bar-h:62px;--mast:#101e32;--field:#122742;--metal:#edc37f;--signal:#adceff;
+  --bg:#f4f6f8;--ink:#14243b;--muted:#506076;--line:#e0e5eb;--edge:#c8d1dd;
+  --subtle:#f7f9fb;--wash:#e7effc;--link:#1e5399;--accent:#275fae;
+  --rise:#087053;--decline:#aa3547;--bronze:#975915;
+  --lift:0 1px 2px #0a244209,0 5px 18px #0a244205;
+  --gutter:clamp(14px,2.4vw,42px);--pad:clamp(15px,1.7vw,26px);
+  scroll-padding-top:76px;
+}
+:root:root[data-view][data-theme=dark]{
+  --bg:#0b1320;--surface:#131f30;--subtle:#192739;--ink:#f1f5fb;--muted:#b2c0d3;
+  --line:#2a394c;--edge:#40526a;--field:#101e33;--wash:#223b5c;
+  --link:#a9cfff;--accent:#8ebeff;--rise:#67dfb4;--decline:#ff9aa7;--bronze:#edc37f;
+  --lift:0 1px 2px #0002;
+}
+body>header.dat-bar{background:var(--mast);box-shadow:0 1px 0 #ffffff19,0 2px 8px #09172612}
+.dat-bar .dat-inner{gap:clamp(10px,1.15vw,24px);min-height:62px}
+.dat-bar .dat-brand span{letter-spacing:-.02em}
+.dat-bar #dat-links a,.dat-bar #dat-links summary{color:#cbd6e6;font-weight:400}
+.dat-bar #dat-links :is(a,summary):hover{color:white;border-color:#7b91ad}
+.dat-bar #dat-links [aria-current],.dat-bar #dat-links details:has([aria-current]) summary{
+  color:white;border-color:var(--metal);box-shadow:none;font-weight:600
+}
+.dat-bar #dat-links summary{list-style:none;display:flex;align-items:center;gap:8px}
+.dat-bar #dat-links summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.dat-bar #dat-links details[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.dat-bar #theme,.dat-bar .dat-menu{min-height:40px;border:1px solid #ffffff38;border-radius:8px;color:#fff}
+.dat-bar #theme{width:40px;display:grid;place-items:center}
+.dat-bar button:hover,.dat-bar .dat-menu[aria-expanded=true]{background:#ffffff17}
+.dat-bar #dat-links details .dat-tools{border-radius:10px;background:#182940;box-shadow:0 15px 38px #07142635}
+.dat-bar #dat-links .dat-tools a{border-radius:5px}
+html[data-view] body :is(main,.page) :is(h1,#study h1){
+  font:720 clamp(27px,2.55vw,40px)/1.09 Archivo,var(--font-body);letter-spacing:-.038em;text-wrap:balance;text-transform:none;color:var(--ink);max-width:36ch;margin:0 0 10px
+}
+body main :is(h2,h3,.ledger-head h2,.funds h2){letter-spacing:-.022em;text-wrap:pretty}
+body main .kicker{margin:30px 0 10px;color:var(--muted);font-size:14px}
+body main :is(.dek,.lead:not(div),.lede){font-size:17px;line-height:1.52;max-width:70ch}
+body main a{text-decoration-thickness:1px;text-underline-offset:3px}
+body main a:hover{text-decoration-thickness:2px}
+body main :where(button,select,summary,[type=range]){cursor:pointer}
+body main :is(button,input,select):disabled{cursor:not-allowed;opacity:.62}
+body main :is(input,select):not([type=range]):not([type=checkbox]):not([type=radio]){
+  min-height:42px;border-radius:7px;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px #14243b08
+}
+body main :is(input,select):not(:disabled):hover{border-color:var(--accent)}
+body main :is(button,a,summary,select,input,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body main :is(.trace,.plot,.result,.premium,.findings,#plot,#company) :focus-visible{outline-color:var(--metal)}
+body main :is(.timeline,.overview,.work,.listing,.filing-picker,.funds section,.trace,.hero:not(.cap-hero),.premium,.cap-hero .findings,.result:not(:empty),#desk>section,.plot){
+  border-radius:12px;box-shadow:var(--lift)
+}
+body main :is(.overview,.work,.filing-picker,.timeline,.funds section,#desk>section){border:1px solid var(--line)}
+body main :is(.work,.timeline,.funds section,.overview,#desk>section){padding:var(--pad)}
+body main :is(.work,.timeline,.funds section,.listing,#desk) tbody tr:hover{background:var(--subtle)}
+body main :is(.work,.funds,.timeline,#desk) thead th{color:var(--muted);font-weight:600}
+body main :is(.work,.timeline,.funds,.listing) :is(td,th){line-height:1.5}
+body main :is(.work,.funds,.timeline) button[type=reset]{border-radius:7px;min-height:38px}
+body main .dat-actions:not([hidden]){background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 16px}
+body main .dat-actions a{text-decoration:none}
+body main .dat-actions a:hover{text-decoration:underline}
+body footer{margin-top:44px;padding-block:24px 36px}
+@media(prefers-reduced-motion:no-preference){
+  html[data-ready] body :is(a,button,input,select,summary),html[data-ready] #matrix tbody :is(td,th){transition:background-color .14s,color .14s,border-color .14s,box-shadow .14s}
+  body main button:active:not(:disabled){transform:translateY(1px)}
+}
+/* Screener: keep the comparison and selected security in the same viewport. */
+[data-market] body main{width:min(1820px,100% - 2 * var(--gutter))}
+.mastline{padding:24px 0 20px;gap:8px 18px}
+#asof{font-size:14px}
+#benchmarks{gap:0}
+#benchmarks span{padding:0 18px;border-left:1px solid var(--edge);font-size:14px}
+#benchmarks span:last-child{padding-right:0}
+#benchmarks b{color:var(--muted);font-weight:600}
+#board,#analysis,#wire{border:1px solid var(--line);border-radius:12px;box-shadow:var(--lift)}
+#board,#wire{overflow:clip}
+#board .tools,.wire-head{padding:14px 16px}
+[data-market] .switch{background:var(--bg);padding:3px;border-radius:8px}
+[data-market] .switch button,#export{font-size:14px;min-height:34px;border-radius:6px;text-decoration:none}
+[data-market] .switch button:hover,#export:hover{background:var(--wash);color:var(--link)}
+[data-market] .switch button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #0b1b3321;border-color:var(--line)}
+#assets button[aria-pressed=true]{background:var(--field);color:white;border-color:transparent}
+[data-theme=dark] #assets button[aria-pressed=true]{background:var(--wash);color:var(--link)}
+#matrix :is(td,th){height:41px}
+#matrix tbody th button{font-weight:600;color:var(--ink)}
+#matrix tbody tr:hover :is(td,th){background:var(--subtle)}
+#matrix tbody tr[data-active] :is(td,th){background:var(--wash)}
+#matrix tr[data-active] th{box-shadow:inset 3px 0 var(--accent),1px 0 var(--line)}
+#matrix tr[data-active] button,#matrix tr[data-active] .price{color:var(--link);font-weight:600}
+#matrix .price{font-weight:600}
+#matrix :is(.end,.filed){color:var(--muted)}
+#matrix small{color:var(--muted)}
+#matrix .rank :is(span,i){border-radius:3px}
+#board .legend{padding:12px 16px}
+#wire{margin-top:20px}
+.feed-item summary{padding:13px 16px}
+.feed-item summary:after{font-size:18px}
+#analysis{--inset:16px;padding:var(--inset);top:78px;max-height:calc(100dvh - 94px);scrollbar-width:thin}
+[data-market] #company,[data-market] #plot{
+  --accent:#95c3ff;--bronze:var(--metal);--rise:#74e4ba;--decline:#ffa6ae;--line:#304660;--mid:#687e9b;--muted:#c5d1e3;--link:#c2ddff;
+  background:var(--field);color:white;margin-inline:calc(-1 * var(--inset));padding-inline:var(--inset)
+}
+[data-market] #company{margin-top:calc(-1 * var(--inset));padding-top:18px;padding-bottom:12px}
+#company .quote{font-size:31px}
+[data-market] #plot{margin-block:0 16px;padding-bottom:14px}
+[data-market] #plot svg{margin-block:8px}
+#plot output{font-size:13px;color:#e3ebf7;line-height:1.6}
+#length{border-radius:5px;border:1px solid #ffffff40;padding:4px 7px;color:white}
+#length:hover{background:#ffffff14;text-decoration:none}
+#detail dl>div{padding-block:7px}
+#detail :is(dt,p),#related{font-size:14px}
+#detail h3{font-size:16px}
+#related a{padding-block:5px}
+@media(max-width:1100px){
+  #analysis{max-height:none}
+  #benchmarks{width:100%;margin-top:7px}
+  #benchmarks span:first-child{border:none;padding-left:0}
+}
+@media(max-width:700px){
+  .mastline{display:grid;grid-template-columns:1fr;gap:4px;padding:18px 0 14px}
+  #benchmarks{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}
+  #benchmarks span{padding-inline:12px;font-size:13px}
+  #benchmarks b{margin:0}
+  #board .tools,.wire-head{gap:8px;padding:10px}
+  #board .legend{padding:10px}
+  #assets{width:100%}
+  #assets button{flex:auto}
+  [data-market] .switch button,#export{font-size:13px;padding-inline:7px;min-height:37px}
+  #matrix :is(th,td){height:46px}
+  #analysis{--inset:13px}
+  .feed-item summary{padding:12px}
+  #views button{padding-inline:3px}
+  #matrix table{font-size:13px}
+}
+/* Trading, history and scenario tools */
+[data-view=weekly-index] main .opening{padding-top:28px}
+body main .market{gap:20px;margin-top:22px}
+body main .issuer{padding:16px;border-radius:7px}
+body main .issuer[aria-pressed=true]{background:var(--wash);box-shadow:inset 3px 0 var(--accent)}
+body main .trace-stat strong{font-size:clamp(30px,3vw,44px);letter-spacing:-.04em}
+body main .local-nav,body main .jump,body main #research-nav,body main .tr-nav{column-gap:22px}
+body main .jump a,body main .local-nav a,body main #research-nav a{font-size:15px}
+body main .jump,body main #research-nav{border-bottom:1px solid var(--edge)}
+body main .pb-hero{padding:24px 0 12px}
+body main .pb-hero .dek{margin:10px 0}
+body main .pb-hero .meta{font-size:14px;line-height:1.6}
+body main #vintage{margin:12px 0 0;font-size:14px;color:var(--muted)}
+body main .pb-hero+.tool,body.pb main .pb-hero+section{padding-top:20px;border-top:0}
+body.pb main .tool{gap:24px}
+body.pb main .tool form, [data-view=weekly-financing] #window, [data-view=weekly-deployment] .tools{
+  background:var(--surface);padding:var(--pad);border:1px solid var(--line);border-radius:12px;box-shadow:var(--lift)
+}
+[data-view=weekly-financing] #window{margin-block:20px}
+body main #study h1{margin-bottom:12px}
+body main .tr-nav{padding-block:10px}
+body main #desk>section{margin-block:16px}
+body main #desk>section>h2:first-child{font-size:23px}
+body main .tr-nav a{padding-block:8px}
+body main #status{line-height:1.5}
+body main #picker{padding:var(--pad)}
+body main .work :is(input,select):not([type=range]):not([type=checkbox]){background:var(--surface)}
+body main .work label,body main .filing-picker label,body main .inputs label{font-size:14px}
+body main .work .hero .big{letter-spacing:-.045em}
+body main .work .hero:not(.cap-hero){padding:var(--pad)}
+body main .funds #heat button{border-radius:5px}
+body main .funds #heat button:focus-visible{outline-offset:1px}
+body main .funds #inspect{border-radius:10px}
+body main .funds #mode button,body main .trace-modes button{min-height:39px}
+[data-view=history] #pick-history{margin-block:18px}
+[data-view=history] .timeline{padding:var(--pad)}
+[data-view=weekly-deployment] main .intro{padding-top:10px}
+[data-view=weekly-deployment] main #headline{letter-spacing:-.03em;max-width:48ch}
+[data-view=weekly-deployment] main #examples{margin-block:14px}
+[data-view=weekly-deployment] main #chart{margin-top:14px}
+[data-view=investors] body main{max-width:1280px}
+[data-view=investors] .cap-hero{align-items:center;padding-block:28px;gap:32px}
+[data-view=investors] main .cap-hero .findings{padding:var(--pad)}
+[data-view=investors] main .cap-hero .findings a{line-height:1.5}
+[data-view=investors] main .issuer-links a{background:var(--surface);border:1px solid var(--edge);border-radius:6px;color:var(--link)}
+[data-view=investors] main .issuer-links a:hover{background:var(--wash)}
+[data-view=investors] .cap-page section+section{padding-top:30px;border-top:1px solid var(--edge)}
+[data-view=investors] main .scroll-x{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+[data-view=investors] table.cap :is(th,td){padding-block:12px}
+/* Research and evidence: a continuous reading column rather than one panel per paragraph. */
+:is([data-view=methods],[data-view=studies],[data-view=company],[data-view=companies],[data-view=weekly],[data-view=results],[data-view=ledger],[data-view=weekly-rotation]) :is(main,footer){max-width:1060px}
+:is([data-view=methods],[data-view=studies],[data-view=company],[data-view=weekly],[data-view=models],[data-view=results]) body main>article{
+  margin:0;padding:25px 0;box-shadow:none;background:none;border:0;border-radius:0;border-top:1px solid var(--edge);
+  grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:5%;align-items:baseline;font-size:17px;line-height:1.62
+}
+body main>article h2{font-size:21px}
+body main>article p+p{margin-top:12px}
+body main>article a{overflow-wrap:anywhere}
+[data-view=company] main article:last-of-type a{display:inline-block;padding-block:5px}
+[data-view=companies] .listing{padding:6px var(--pad);border-color:var(--line)}
+[data-view=companies] .listing a{display:flex;align-items:center;gap:10px;padding:15px 9px;font-size:16px;text-decoration:none}
+[data-view=companies] .listing b{color:var(--ink)}
+[data-view=companies] .listing a:hover{background:var(--wash)}
+[data-view=companies] .listing a[hidden]{display:none}
+.company-filter{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:18px 0 12px}
+.company-filter input{width:min(100%,340px)}
+.company-filter span{color:var(--muted);font-size:14px}
+:is([data-view=results],[data-view=ledger],[data-view=weekly-cost-of-waiting],[data-view=weekly-research]) main table{
+  background:var(--surface);border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:10px;overflow:hidden
+}
+:is([data-view=results],[data-view=ledger],[data-view=weekly-cost-of-waiting],[data-view=weekly-research]) main table :is(th,td){padding:12px 14px;border-color:var(--line);line-height:1.45}
+:is([data-view=results],[data-view=ledger],[data-view=weekly-research]) main table thead th{background:var(--subtle)}
+:is([data-view=results],[data-view=ledger],[data-view=weekly-research]) main tbody tr:hover{background:var(--wash)}
+[data-view=weekly-rotation] body main .lead{max-width:none;gap:5%;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);margin:32px auto}
+[data-view=weekly-rotation] main .lead figure{background:var(--surface);border-radius:12px;border:1px solid var(--line);padding:var(--pad)}
+[data-view=weekly-rotation] main .lead .kicker{margin-top:0}
+[data-view=weekly-rotation] main p{font-size:17px;line-height:1.58}
+[data-view=weekly-rotation] main nav{padding:20px 0}
+[data-view=weekly-rotation] main .primary{color:var(--on-signal);border:0;border-radius:6px}
+:is([data-view=weekly-cost-of-waiting],[data-view=weekly-research],[data-view=weekly-history]) body main{max-width:860px;font-size:17px;line-height:1.65}
+[data-view=weekly-cost-of-waiting] main.article .lede{font-size:20px;line-height:1.48}
+[data-view=weekly-history] main nav{border-color:var(--edge);display:flex;gap:8px 22px;flex-wrap:wrap}
+[data-view=weekly-history] main nav a{padding:6px 0}
+[data-view=weekly-research] main section{border-color:var(--edge)}
+[data-view=filings] main.filing{padding-top:22px}
+[data-view=filings] main .top-nav{margin-bottom:18px}
+[data-view=filings] main .doc-head{margin:0 0 26px;max-width:800px}
+[data-view=filings] main .doc-head .meta{font-size:16px;line-height:1.55}
+[data-view=filings] main .filing-list li a{padding-block:13px}
+[data-view=filings] main .filing-list li a:hover{background:var(--wash)}
+[data-view=filings] main .doc{font-size:17px;line-height:1.65}
+/* The archived shell stacks its old ten-link bar below 1400px. */
+.dat-bar #dat-links details .dat-tools{grid-template-columns:1fr;gap:2px;padding:8px}
+.dat-bar #dat-links .dat-tools a{display:flex;align-items:center;padding:9px 12px;font-size:15px}
+.dat-bar #dat-links .dat-tools a[aria-current]{background:#203653}
+@media(min-width:1000px){
+  .dat-bar .dat-inner{flex-wrap:nowrap;padding-block:0}
+  .dat-bar button.dat-menu{display:none}
+  .dat-bar #theme{margin-left:0}
+  .dat-bar #dat-links{
+    display:flex;order:1;width:auto;margin:0 auto;max-height:none;overflow:visible;
+    gap:clamp(16px,2.2vw,38px)
+  }
+  .dat-bar #dat-links summary{height:62px;padding:3px 0 0;font-size:15px}
+  .dat-bar #dat-links details .dat-tools{
+    position:absolute;left:0;right:auto;width:254px;max-height:calc(100dvh - 90px)
+  }
+  .dat-bar #dat-links details:nth-last-child(-n+2) .dat-tools{left:auto;right:0}
+}
+@media(max-width:999px){
+  .dat-bar .dat-inner{gap:0 10px;padding-inline:var(--gutter);min-height:58px}
+  .dat-bar #dat-links details .dat-tools{box-shadow:none}
+  .dat-bar #dat-links a,.dat-bar #dat-links summary{font-size:15px;min-height:44px}
+  .dat-bar #dat-links summary{justify-content:space-between;padding-inline:8px}
+  .dat-bar #dat-links summary:focus-visible{outline-offset:-2px}
+  .dat-bar #dat-links{padding-bottom:10px}
+}
+@media(max-width:760px){
+  body main .kicker{margin:20px 0 8px}
+  body main .pb-hero,body main .opening{padding-top:18px}
+  body main :is(.jump,.local-nav,#research-nav,.tr-nav){gap:0 15px}
+  body main :is(.jump,.local-nav,#research-nav,.tr-nav) a{font-size:14px;padding-block:11px}
+  body main .market{gap:14px;margin-top:16px}
+  body main .issuer{padding:14px 10px}
+  body main .work .hero:not(.cap-hero){padding:16px}
+  body main .tool form.inputs{gap:14px}
+  body main .funds #mode button{font-size:13px}
+  [data-view=investors] .cap-hero{gap:18px;padding-block:18px}
+  [data-view=companies] .listing{grid-template-columns:1fr;padding:0 8px}
+  :is([data-view=methods],[data-view=studies],[data-view=company],[data-view=weekly],[data-view=models],[data-view=results]) body main>article{grid-template-columns:1fr;gap:10px;padding:20px 0}
+  :is([data-view=results],[data-view=ledger],[data-view=weekly-cost-of-waiting],[data-view=weekly-research]) main table :is(th,td){padding:10px 7px}
+  [data-view=weekly-rotation] body main .lead{margin:22px auto}
+}
+@media(max-width:380px){
+  .dat-bar .dat-brand span{font-size:15px}
+  .dat-bar #dat-links a,.dat-bar #dat-links summary{font-size:14px}
+  #matrix table{font-size:12px}
+  #matrix tbody th button{font-size:13px}
+}
+}
+@media screen {
+  [data-view=investors] table.cap :is(th,td){overflow-wrap:normal;word-break:normal}
+  [data-view=investors] table.cap .l{min-width:9rem}
+  [data-view=investors] table.cap th{white-space:nowrap}
+  [data-view=investors] .cap-page .scroll-x{scrollbar-width:thin}
+  [data-view=companies] .listing[hidden]{display:none}
+  [data-view=companies] .company-filter input::placeholder{opacity:1;color:var(--muted)}
+  [data-theme=dark] main :is(.pick-history,.lead,.pair,.article,.meta,.note,.source,.kicker,.listing) a:not(.primary),
+  [data-theme=dark] main>article a,[data-theme=dark] main>p a,[data-theme=dark] body.evidence main a{color:#afceff}
+  [data-view=weekly-rotation] .dat-brand span{margin:0}
+  [data-view=weekly-rotation] main figure figcaption{font:600 23px/1.2 var(--font-body)}
+  [data-view=weekly-rotation] main a:hover{color:var(--on-signal)}
+  [data-view=weekly-playbook] main .pb-hero .meta:has(a){max-width:88ch}
+  [data-view=weekly-trader] main .tr-nav{background:var(--bg)}
+  [data-view=weekly-trader] main .tr-nav a:is(:hover,[aria-current]){color:var(--link);text-decoration:underline;text-underline-offset:6px}
+  [data-view=weekly-trader] main .tr-nav a[aria-current]{text-decoration-thickness:2px}
+  [data-view=weekly-research] main>p:first-child,[data-view=weekly-history] main>.brand{font-size:14px}
+  @media(min-width:1101px) and (max-width:1320px){
+    #matrix :is(td,th){padding-inline:4px}
+    #matrix .spark{display:none}
+  }
+  @media(min-width:701px) and (max-width:940px){
+    #matrix :is(td,th){padding-inline:4px}
+    #matrix .spark{display:none}
+  }
+}
+@media screen{
+  [data-market] body main #plot select#length{
+    width:auto;min-height:36px;line-height:1.4;border:1px solid #ffffff48;
+    font-size:14px;font-weight:600;color:white;background:#203a59;padding:5px 7px;color-scheme:dark
+  }
+  [data-market] body main #plot select#length:hover{border-color:#acc9eb}
+  [data-market] body main #plot select#length:focus-visible{outline-color:var(--metal)}
+  #matrix thead th button{min-height:38px}
+  #matrix tbody th button{min-height:39px}
+  #matrix :is(td,th) button:focus-visible{outline-offset:-2px}
+  #board .legend button{min-height:32px}
+  @media(max-width:420px){
+    #plot .plot-key{gap:6px;flex-wrap:wrap}
+    #analysis #plot select#length{max-width:130px}
+  }
+}
+
+/* Shared screen primitives. Product tools own their layout and data, never a second theme. */
+@media screen {
+  html[data-view]{background:var(--bg);color:var(--ink)}
+  html[data-view] body{
+    font:15px/1.5 var(--font-body);font-variant-numeric:tabular-nums;
+    color:var(--ink);background:var(--bg)
+  }
+  html[data-view] body>header.dat-bar{
+    max-width:none;min-height:var(--bar-h);height:auto;line-height:1.5;
+    font-family:var(--font-body);letter-spacing:normal;box-sizing:border-box
+  }
+  .dat-bar :is(.dat-inner,#dat-links,.dat-brand,summary,button){box-sizing:border-box}
+  html[data-view] body .dat-bar .dat-brand span{font:400 17px/1 var(--font-body);letter-spacing:-.02em}
+  html[data-view] body .dat-bar :is(.dat-menu,#theme){min-height:40px;line-height:1.3}
+  html[data-view] body .dat-bar #dat-links a{text-transform:none;letter-spacing:normal;text-decoration:none}
+  html[data-view] body :is(main,.page) :is(h2,.chapter>h2,h3,.chapter h3){
+    font:600 21px/1.25 var(--font-body);text-transform:none;letter-spacing:-.023em
+  }
+  html[data-view] body :is(main,.page) :is(h3,.chapter h3){font-size:17px}
+  html[data-view] body :is(main,.page) :is(.dek,.lead:not(div),.lede,.lede-big,.intro #subtitle,.intro h1+p){
+    font:400 clamp(18px,1.55vw,22px)/1.48 var(--reading);color:var(--muted);max-width:68ch;text-wrap:pretty;margin:8px 0 18px
+  }
+  html[data-view] body :is(main,.page) :is(.kicker,.date,.issue-line,.eyebrow,#study .r-kicker){
+    display:flex;align-items:center;gap:9px;font:var(--identifier);letter-spacing:0;
+    text-transform:none;color:var(--muted);margin:0 0 10px
+  }
+  html[data-view] body :is(main,.page) :is(.kicker,.date,.issue-line,.eyebrow,#study .r-kicker)::before{
+    content:"";width:18px;height:3px;flex-shrink:0;background:var(--bronze)
+  }
+  html[data-view] body main:has(>.kicker),html[data-view=weekly-trader] body main,
+  html[data-view=weekly-deployment] body main{padding-top:var(--pad)}
+  html[data-view=weekly-deployment] main .intro{padding:0;margin-bottom:5px}
+  html[data-view=weekly-rotation] body main .lead{align-items:start}
+  html[data-view=investors] .cap-hero{align-items:start}
+  html[data-view] body :is(.dat-subnav,#research-nav,.jump,.local-nav,.top-nav){
+    display:flex;align-items:center;justify-content:flex-start;gap:0 20px;flex-wrap:wrap;
+    border:0;border-bottom:1px solid var(--edge);padding:0;margin:0
+  }
+  html[data-view] body :is(.dat-subnav,#research-nav,.jump,.local-nav,.top-nav) a{
+    display:inline-flex;align-items:center;min-height:43px;padding:10px 0 8px;
+    color:var(--muted);font:600 14px/1.35 var(--font-body);letter-spacing:0;
+    border:0;border-bottom:2px solid transparent;text-decoration:none;background:transparent
+  }
+  html[data-view] body :is(.dat-subnav,#research-nav,.jump,.local-nav,.top-nav) a:is(:hover,[aria-current]){
+    color:var(--link);border-color:currentColor
+  }
+  [data-view=filings] main .top-nav+.doc-head{padding-top:var(--pad)}
+  [data-view=weekly-rotation] body main :is(.example,output){background:var(--wash);color:var(--ink);border-left:3px solid var(--accent);border-radius:5px}
+  [data-view=weekly-rotation] main .controls button:not([type=reset]){border:1px solid var(--edge);color:var(--link);background:var(--surface);border-radius:7px;font:600 14px/1.4 var(--font-body)}
+  [data-view=weekly-rotation] main .controls button:not([type=reset]):hover{background:var(--wash)}
+  [data-view=weekly-rotation] main nav .primary{font:600 14px/1.4 var(--font-body);background:var(--field);color:white}
+  [data-view=weekly-rotation] main nav .primary:hover{color:white;text-decoration:underline}
+  [data-view=demo] main #plot .chart path[stroke="#e4eaf0"]{stroke:var(--line)}
+  [data-view=demo] main #plot .chart text{fill:var(--muted)}
+  html[data-view] body main :is(.reading,#study .r-stats,.figure,.timeline,.work,.trace,.premium,.plot,.result:not(:empty),.funds section,#desk>section){border-radius:12px}
+  html[data-view] body main :is(.inputs,.work,.tools,.tr-fields,.workbench,.controls,.filing-picker,#calc,#r-form) label{
+    font:600 14px/1.4 var(--font-body);color:var(--muted)
+  }
+  html[data-view] body main :is(.inputs,.work,.tools,.tr-fields,.workbench,.controls,.filing-picker,#calc,#r-form) :is(input,select):not([type=range],[type=checkbox],[type=radio]){
+    border:1px solid var(--edge);background:var(--surface);color:var(--ink);font:400 16px/1.4 var(--font-body);font-variant-numeric:tabular-nums
+  }
+  html[data-view] body main :is(.inputs,.work,.tools,.tr-fields,.workbench,.controls,.filing-picker,#calc,#r-form) :is(input,select):is(:hover,:focus){border-color:var(--accent)}
+  html[data-view] body main :is(button[type=reset],.btn):not(:disabled){
+    background:var(--wash);color:var(--link);border:1px solid transparent;border-radius:7px;
+    font:600 14px/1.4 var(--font-body);padding:9px 14px;min-height:40px
+  }
+  html[data-view] body main :is(button[type=reset],.btn):hover{border-color:var(--accent)}
+  @media(max-width:999px){html[data-view]{--bar-h:58px}}
+  @media(max-width:700px){
+    html[data-view] body :is(.dat-subnav,#research-nav,.jump,.local-nav,.top-nav){column-gap:15px}
+    html[data-view] body :is(main,.page) :is(h2,.chapter>h2){font-size:19px}
+  }
+
+  /* Imported publications inherit the same palette in both appearance modes. */
+  :is([data-view^=coverage-],[data-view^=reserves-]){
+    --canvas:var(--bg);--border:var(--line);--secondary:var(--muted);
+    --color-canvas:var(--bg);--color-surface:var(--surface);--color-ink:var(--ink);
+    --color-border:var(--edge);--color-secondary:var(--muted);
+    --color-accent:var(--link);--color-accent-dark:var(--link);--color-selection:var(--wash);
+    --color-success:var(--rise);--color-error:var(--decline);
+    --figure-ink:var(--ink);--figure-surface:var(--surface);--figure-secondary:var(--muted);
+    --figure-border:var(--line);--figure-pass:var(--rise);--figure-fail:var(--decline)
+  }
+  :is([data-view^=coverage-],[data-view^=reserves-]) body :is(main,.page,body>nav,body>footer){
+    width:min(1060px,100% - var(--gutter)*2);max-width:none;margin-inline:auto;padding-inline:0
+  }
+  :is([data-view^=coverage-],[data-view^=reserves-]) body main{padding-block:var(--pad) 50px;font-size:17px;line-height:1.55}
+  html[data-view^=coverage-] body>nav.dat-subnav#model-links{margin-inline:auto}
+  [data-view^=coverage-] body :is(main,.page) :is(.status,.fl,.note,dt,footer){color:var(--muted)}
+  [data-view^=coverage-] body>footer{color:var(--muted);border-color:var(--line)}
+  [data-view^=coverage-] body main :is(h2,h3){margin:24px 0 12px}
+  [data-view^=coverage-] body main :is(.workbench>section,.workbench>form,.figure,.table-scroll),
+  [data-view^=reserves-] main :is(.input,#result){
+    padding:var(--pad);border-radius:12px;background:var(--surface);color:var(--ink);
+    border:1px solid var(--line);box-shadow:var(--lift);min-width:0
+  }
+  [data-view^=coverage-] body main .workbench{border:none;gap:20px;padding:0 0 24px;align-items:start}
+  [data-view^=coverage-] body main :is(.workbench,.figure,.table-scroll) h2:first-child{margin-top:0}
+  [data-view^=coverage-] .workbench .measure{gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+  [data-view^=coverage-] .workbench .measure dd{font-weight:600}
+  [data-view^=coverage-] body main :is(.flag,mark){color:var(--link);background:var(--wash);padding:5px 9px;border-radius:5px}
+  [data-view^=coverage-] body main :is(article,section,.method,td,th,dl>div){border-color:var(--line)}
+  [data-view^=coverage-] body main :is(.actions,.figure,.table-scroll){margin-block:18px}
+  [data-view^=coverage-] body main .actions{gap:10px}
+  [data-view^=coverage-] body main>h1+p{color:var(--muted);margin:8px 0 20px}
+  [data-view^=coverage-] body main.model-library a{color:var(--link)}
+  [data-view^=coverage-] body main .workbench :is(label,input,select){min-width:0}
+  html[data-view^=coverage-] body main .workbench .measure{flex-wrap:wrap;gap:3px 10px}
+  [data-view^=coverage-] .workbench .measure dd{margin-left:auto}
+  [data-view^=coverage-] body main .workbench article{border-color:var(--line)}
+  [data-view^=coverage-] body main .workbench #fields{gap:12px}
+  [data-view^=coverage-] body main .workbench form>label{margin-bottom:12px}
+  [data-view^=coverage-] body main .table-scroll{padding:0 12px}
+  [data-view^=coverage-] body main .figure a{color:var(--link)}
+  [data-view^=coverage-] body main .figure input{accent-color:var(--accent)}
+  [data-view^=coverage-] body main :is(button,.button),
+  [data-view^=reserves-] body main button{
+    display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:7px;
+    padding:9px 15px;background:var(--wash);border:1px solid transparent;color:var(--link);
+    font:600 15px/1.4 var(--font-body);text-decoration:none
+  }
+  [data-view^=coverage-] body main .button.primary,[data-view^=reserves-] body main button{background:var(--field);color:white;border-color:var(--edge)}
+  :is([data-view^=coverage-],[data-view^=reserves-]) body main :is(.button,button):hover{border-color:var(--accent);box-shadow:var(--lift)}
+  [data-view=coverage-textbook] body .page{padding-bottom:48px;font-size:17px;line-height:1.6}
+  [data-view=coverage-textbook] .page .hero{padding:var(--pad) 0}
+  [data-view=coverage-textbook] .page .toc-side{top:80px;max-height:calc(100dvh - 98px)}
+  [data-view=coverage-textbook] .page :is(.ch-num,.part,.chapter h4){font:600 15px/1.4 var(--font-body);letter-spacing:0;text-transform:none}
+  [data-view=coverage-textbook] .page .chapter>h2{max-width:none}
+  [data-view=coverage-textbook] .page .chapter{padding:28px 0}
+  [data-view=coverage-textbook] .page .figure{--color-accent:#c9dfff;border:1px solid var(--edge);border-radius:12px}
+  [data-view^=reserves-] body main{padding-top:0}
+  [data-view^=reserves-] .verification-intro{padding:var(--pad) 0}
+  [data-view^=reserves-] main .basis{border-color:var(--bronze);font-size:15px;margin:0}
+  [data-view^=reserves-] main #result{color-scheme:inherit}
+  [data-view^=reserves-] main .checks .skip .tag{background:var(--wash)}
+  [data-view^=reserves-] main .limits{border:0}
+  [data-view^=reserves-] main input::file-selector-button{border-radius:7px;border-color:var(--edge);font-family:var(--font-body)}
+  /* Retain the import controls below the shared header. */
+  html[data-view=demo] body{--ink:inherit;--line:inherit;--blue:var(--link);--quiet:var(--muted);--green:var(--rise)}
+  [data-view=demo] main .bar{width:100%;margin:0 0 18px;padding:10px 0;border-block:1px solid var(--line)}
+  [data-view=demo] main #mode{color:var(--bronze);border:none;margin:0;padding:0;font-size:14px;font-weight:600}
+  [data-view=demo] :is(main,dialog) :is(section:not(.stress),aside,details,button:not(#neutral),input:not([type=range]),select),
+  [data-view=demo] dialog{background:var(--surface);border-color:var(--line);color:var(--ink)}
+  [data-view=demo] main :is(.company[aria-pressed=true],button:hover,tbody tr:hover,th){background:var(--wash);color:var(--link)}
+  [data-view=demo] main #open{background:var(--field);color:white}
+  [data-view=demo] main .metrics{background:transparent}
+  [data-view=demo] main .stress{background:var(--field)}
+  [data-view=demo] main button{min-height:40px;border-radius:7px}
+  [data-view=demo] main .company{border-radius:0}
+  [data-view=demo] main .line{border-color:var(--line)}
+  [data-view=demo] main .intro{margin:var(--pad) 0 0}
+  [data-view=demo] main #subtitle{font-size:17px}
+  @media(max-width:480px){
+    [data-view^=coverage-] .workbench #fields{grid-template-columns:minmax(0,1fr)}
+    [data-view=demo] main .bar{gap:8px}
+  }
+}
+
+@media screen {
+  [data-view=ledger] .ledger td a,
+  [data-view=weekly-index] .meta > a[href="history.html"] {
+    display:inline-block;
+    min-height:24px;
+    line-height:24px;
+  }
+  [data-view^=coverage-] :is(.tbl,.table-scroll,.chartwrap):focus-visible {
+    outline:2px solid currentColor;
+    outline-offset:2px;
+  }
+}
+
+[data-market] #detail input[aria-invalid=true] {
+  border-color:var(--down, #b44444);
+  outline:2px solid currentColor;
+  outline-offset:1px;
+}
+[data-market] #plot svg:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+[data-market] #reading {display:block;white-space:normal;line-height:1.55;min-height:1.55em}
+[data-market] #feed summary:focus-visible {outline-offset:-2px}
+
+body > p.dat-education {
+  box-sizing: border-box;
+  max-width: 82ch;
+  margin: 24px auto;
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 14px/1.55 var(--font-body, sans-serif);
+  text-align: left;
+}
