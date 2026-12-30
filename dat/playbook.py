@@ -6,6 +6,7 @@ dividend rates, one filed offering as a worked example, and what each firm's fil
 """
 import json, os, sys
 from dat.balances import load, read
+from dat.strc import monitor
 from dat.engine import states, state_net
 from dat.prices import load as load_prices, close_on_or_before
 
@@ -83,6 +84,12 @@ def firm_weeks(data_dir, firm):
     sts = states(firm, bal, weekly, stated, actions)
     from dat.observation import issue
     filings = {r["week_end"]: r for r in stated}
+    effects = {}
+    for row in read(os.path.join(data_dir, 'attribution.csv')):
+        if row['firm'] == firm:
+            week = effects.setdefault(row['week_end'], {})
+            key = row['action']
+            week[key] = week.get(key, 0) + float(row['dn_exact'])
     sale_m = {(r['week_end'], r['usd']): float(r['m']) for r in read(os.path.join(data_dir, 'attribution.csv'))
               if r['firm'] == firm and r['action'] == 'issue_common'}
     out = []
@@ -95,9 +102,12 @@ def firm_weeks(data_dir, firm):
                     'offering': issue(dict(firm=firm, week_end=w)), 'url': filings[w]['filing_url'], 'C': st['C'], 'R': st['R'], 'p': st['p'], 's': st['s'],
                     'q': float(weekly[w]['q']) if weekly[w]['q'] else None, 'common': st['basic'] + st['awards'],
                     'prefs': st['prefs'], 'options': [list(o) for o in st['options']], 'n': x['n'], 'm': x['mnav'],
-                    'S': x['S'], 'sales': sales,
+                    'S': x['S'], 'sales': sales, 'effects': effects.get(w),
                     'retired': {'usd': sum(float(a['usd']) for a in retired), 'units': sum(float(a['units']) for a in retired)},
                     'partial': partial(firm, w)})
+        if firm == 'MSTR':
+            out[-1]['flows'] = [dict(action=a['action'], ticker=a['ticker'], usd=float(a['usd']),
+                                     units=float(a['units'] or 0)) for a in actions if a['week_end'] == w]
     return out, sts
 
 
@@ -124,6 +134,7 @@ def build(data_dir='data', pages=None):
         firms[firm] = {'name': name, 'coin': coin, 'pref': pref, 'weeks': weeks, 'converts': [list(c) for c in last['converts']],
                        'quotes': {t: closes.get((weeks[-1]['price_date'], t)) for t in last['prefs']},
                        'conv': last['conv'], 'rates': RATES[firm], 'rate_until': RATE_UNTIL.get(firm), 'rate_note': text, 'rate_url': url}
+    monitor(data_dir, firms['MSTR']['weeks'])
     disc = [{'what': what, 'firms': {f: {'answer': a, 'detail': d, 'url': u} for f, (a, d, u) in by.items()}}
             for what, by in DISCLOSURES]
     urls = {c['url'] for r in disc for c in r['firms'].values()} | {f['rate_url'] for f in firms.values()} | {DEAL['url']}

@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- design-owner: rahil-design because this is Rahil's public research page (Proofline: ink, citrus, paper) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F5EF"><!-- design-lint: allow Proofline paper colour -->
+<title>Financing and net coins per share · DAT Research</title>
+
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261228c"><!-- design-lint: allow static site stylesheet -->
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="stylesheet" href="desk.css?v=1">
+<link rel="stylesheet" href="dat-shell.css">
+<script src="dat-shell.js" data-pages defer></script>
+<link rel="stylesheet" href="financing.css">
+</head>
+<body class="pb">
+<a class="skip-link" href="#main">Skip to content</a>
+
+
+<main id="main">
+<section class="pb-hero">
+  <p class="meta"><a href="playbook.html">Scenarios</a> / Financing</p>
+  <h1>What changed per share?</h1>
+  <p class="dek">Value both balance sheets at one coin price. Then check how much of the reported change came from trades, payments and the market.</p>
+  <nav class="jump" aria-label="Study sections"><a href="#bridge">Attribution</a><a href="#demand">STRC trading</a><a href="#policies">Policy replay</a><a href="#forward">Forward scenarios</a><a href="#note">December study</a></nav>
+  <form class="inputs grid" id="window">
+    <label>Company<select id="firm"></select></label>
+    <label>Opening date<select id="from"></select></label>
+    <label>Closing date<select id="to"></select></label>
+    <label><span id="coin">Coin price, $</span><input type="number" min="0.01" max="100000000" step="any" id="price" required></label>
+  </form>
+  <p id="status" role="status">Loading filing data…</p>
+  <div id="comparison" aria-live="polite"></div>
+  <p class="note" id="basis"></p>
+</section>
+<section id="bridge">
+  <h2>Where the change came from</h2>
+  <p class="lead" id="period"></p>
+  <label class="zoom"><input type="checkbox" id="exclude"> Exclude coin repricing and rescale</label>
+  <div id="waterfall" aria-live="polite"></div>
+  <p class="note">Each bar starts where the previous one ends. Contributions use each week’s own prices. Grouping by cause changes the display order only. Residual includes rounding and changes the ledger cannot explain.</p>
+  <details><summary>Weekly calculations and source filings</summary><div id="weekly"></div></details>
+</section>
+<section id="demand">
+  <h2>STRC repurchases and new issuance</h2>
+  <p class="lead" id="activity"></p>
+  <p id="streak"></p>
+  <p>Reported volume counts traded shares. It cannot identify buyers or measure how much new issuance investors would absorb at $100.</p>
+  <p id="follow"></p>
+  <div id="monitor"></div>
+  <p id="terms" class="note"></p>
+  <details><summary>Issuance proceeds and Bitcoin purchases</summary>
+    <p>Compare net proceeds with Bitcoin spending in the same filing interval. The smaller amount is an upper bound on direct same-period funding. A positive overlap alone cannot establish use of proceeds.</p>
+    <div id="funding"></div>
+  </details>
+</section>
+<section id="policies">
+  <h2>Replay Strategy’s funding choices</h2>
+  <p class="lead" id="dates"></p>
+  <div id="history-results"></div>
+  <p>The hypothetical alternatives pay the same disclosed dividends and interest and keep cash interest received. Hold pays from cash. Sell BTC covers payments with Bitcoin. Neither issues shares. The remaining alternatives repeat the filed common sales and direct the proceeds to one use at each closing price. Once STRC runs out, excess cash stays on hand.</p>
+  <p class="note">Annual dividends use the same stated rates for every row. Other trades and balance adjustments are omitted from the alternatives. No additional fees or price impact. Coverage measures cash divided by annual preferred dividends, excluding debt service. The stress column reprices Bitcoin alone at 80% of the closing mark.</p>
+</section>
+<section id="forward">
+  <h2>One year under six policies</h2>
+  <p class="lead" id="anchor"></p>
+  <form id="assumptions" class="inputs grid">
+    <label>BTC annual drift, %<input name="drift" type="number" min="-100" max="200" step="any" value="0" required></label>
+    <label>Annual volatility, %<input name="volatility" type="number" min="0" max="150" step="any" value="60" required></label>
+    <label>MSTR move vs. BTC, %<input name="relative" type="number" min="-90" max="100" step="any" value="0" required></label>
+    <label>Common sales, $M/week<input name="common" type="number" min="0" max="2000" step="any" value="100" required></label>
+    <label>STRC sales, $M/week<input name="preferred" type="number" min="0" max="2000" step="any" value="25" required></label>
+    <label>STRC trade price, $<input name="quote" type="number" min="1" max="200" step="any" value="100" required></label>
+    <label>STRC annual rate, %<input name="rate" type="number" min="0" max="50" step="any" value="12" required></label>
+    <label>Other costs, $M/year<input name="other" type="number" min="0" max="50000" step="any" value="0" required></label>
+    <button type="submit" class="btn">Run 2,000 paths</button>
+  </form>
+  <p id="simulation-status" role="status"></p>
+  <div id="paths"></div>
+  <details><summary>Path assumptions and limits</summary>
+    <p>Each policy faces the same 2,000 synthetic Bitcoin paths. The model uses 52 weekly lognormal returns with the chosen annual drift and volatility, fixed seed 20261227. MSTR follows BTC with a separate change in the MSTR/BTC price ratio, phased in evenly over the year. Zero keeps the ratio fixed. STRC trades at the entered price with unlimited assumed liquidity. Only the STRC issuance policy sells preferred stock. It spends all proceeds on Bitcoin.</p>
+    <p>Each week starts with dividends on outstanding preference plus other costs, spread evenly over the year. Other costs default to zero. Debt maturities, puts, taxes, fees and operating cash flows are excluded unless reflected in that input. Other preferred rates stay fixed. A policy stops when its designated funding source falls short. Percentiles cover completed paths only. These frequencies describe the assumptions and do not estimate real-world probabilities.</p>
+  </details>
+</section>
+<section id="note">
+  <article>
+    <p class="meta">Strategy · November 29 to December 27, 2026 · Research note</p>
+    <h2>Two break-even prices for Strategy’s $1.61 billion in common stock sales</h2>
+    <p class="lead">At $49,400 per Bitcoin, Strategy ended the four weeks with 77 fewer net sats per share than it started with. It also finished 249 sats ahead of a hypothetical company that made no trades and paid the same bills.</p>
+    <p class="caveat"><strong>Why the answer changes</strong> The opening balance still includes $69.8 million that Strategy later paid out. Leaving that cash untouched makes the opening balance a higher bar to clear.</p>
+    <p>Strategy raised $1.614 billion by issuing 25.72 million common shares and added 2,500 BTC. It spent $1.171 billion retiring $1.238 billion of STRC face value. At a constant 12% rate, that cuts annual dividends by $148.6 million. The common shares now divide a larger Bitcoin balance into smaller pieces.</p>
+    <h3>Two comparisons at one Bitcoin price</h3>
+    <table class="compare"><thead><tr><th>Reference</th><th>Net sats at $49,400</th><th>Break-even BTC</th></tr></thead>
+      <tbody><tr><th>November 29</th><td>128,946</td><td>$49,038</td></tr>
+      <tr><th>November 29 after payments</th><td>128,620</td><td>$50,576</td></tr>
+      <tr><th>December 27</th><td>128,869</td><td>Closing</td></tr></tbody></table>
+    <p>The gross Bitcoin backing fell by 10,461 sats per share. Debt and preferred claims, net of cash, fell by $5.13 per share. At the first break-even price, that dollar reduction is worth exactly the lost sats. Charging the opening balance for payments raises the difference to $5.29 per share.</p>
+    <p>Below each threshold, retiring dollar claims adds more Bitcoin per share than dilution removes. Above it, the same dollars buy fewer sats. At $60,000 the closing balance trails the opening one by 1,911 sats per share. At $40,000 it leads by 2,364.</p>
+    <h3>Why weekly gains can coexist with a monthly decline</h3>
+    <p>At each week’s own mark, transactions contributed 885 sats per share in total. Preferred dividends of $60.8 million and note interest of $9 million absorbed 334 sats. Bitcoin repricing took away 12,696 sats. A residual added 13. The reconstructed decline was 12,132 sats, or 8.6%. The weekly contributions use different Bitcoin prices, so adding them cannot reproduce a fixed-price comparison.</p>
+    <p>These are DAT estimates. They use weekly market closes, rolled share counts and the same conversion rules for both gross and net holdings. The figures here do not replicate the investor briefing series. The reference prices and share definitions need to match before comparing the two. The $9 million interest payment appears separately in the December 21 filing.</p>
+    <h3>What to watch at par</h3>
+    <p>From June 7 through December 27, STRC closed within $1 of par in six weekly observations. Strategy repurchased STRC in all six. None was followed by new STRC issuance the next week. That record gives us no example of how the market handled a switch from repurchases to issuance near par.</p>
+    <p>In the week ending December 27, Strategy repurchased 2,477,886 STRC shares against 7,563,900 shares of reported volume. Issuing $250 million at par would put 2.5 million shares into the market before fees. A close near $100 tells us little about whether buyers would absorb that change. Consecutive issues near par, their size and the accompanying Bitcoin purchases would give stronger evidence.</p>
+    <p><a href="?firm=MSTR&amp;from=2026-11-29&amp;to=2026-12-27&amp;price=49400">Reproduce the December comparison</a></p>
+    <p class="note">DAT Research · Calculated from the <a href="data/prices.csv">price history</a>, <a href="data/balances.csv">balance ledger</a>, <a href="data/attribution.csv">attribution</a>, <a href="data/actions.csv">transactions</a> and <a href="data/strc_volume.csv">weekly volume derived from Yahoo Finance</a>. <span id="sources"></span></p>
+  </article>
+</section>
+</main>
+<script src="playbook-model.js"></script>
+<script src="financing-model.js"></script>
+<script src="financing.js"></script>
+</body></html>
