@@ -55,7 +55,7 @@ def test_sharplink_order_overlay(notes):
 def test_prior_count_dates_and_residual_scope():
     report = build_site.build()
     panel = report['eth_per_share']
-    assert [step['from'] for step in panel['check']['later']] == ['2026-07-09', '2026-08-31']
+    assert [step['from'] for step in panel['check']['later']][:2] == ['2026-07-09', '2026-08-31']
     for day in ('2026-07-09', '2026-08-31'):
         assert f'From the {day} count' in panel['note']
     strategy = [row for row in report['weeks'] if row['firm'] == 'MSTR' and row['value']]

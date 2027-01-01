@@ -9,7 +9,13 @@ import check
 from dat import balances, build_site, engine, playbook, weekly_archive, weekly_audit, weekly_sources
 
 # The filing cache is not in Git. check.py replays the same filings live before any release.
-needs_filings = pytest.mark.skipif(not Path('data/raw/000119312526249768').is_dir(), reason='needs the local filing cache')
+def cached_filings():
+    docs = weekly_sources.citations(balances.read('data/actions.csv'), balances.read('data/stated.csv'))
+    urls = {d['url'] for d in docs} | {u for u, _, _ in weekly_sources.QUARTERS}
+    return all(Path('data/raw', *u.split('/')[-2:]).is_file() for u in urls)
+
+
+needs_filings = pytest.mark.skipif(not cached_filings(), reason='needs every cited filing in the local cache')
 
 
 @pytest.fixture
@@ -74,7 +80,7 @@ def test_decimal_check_catches_engine_and_output_wrong_together(tables, monkeypa
     monkeypatch.setattr(engine, 'apply', omit_cost)
     # Replay using that same bad engine still matches. Residual absorbs the error.
     assert engine.main(tables) == 0
-    with pytest.raises(ValueError, match='independent attribution mismatch'):
+    with pytest.raises(ValueError, match='second calculation of attribution differs'):
         weekly_audit.audit(tables)
 
 
@@ -108,7 +114,6 @@ def test_missing_expired_future_and_mismatched_checks(tables):
         check.verify_inputs(dict(record, run_at='2026-12-29'), tables)
 
 
-@pytest.mark.skipif(not Path('data/raw').is_dir(), reason='Cached SEC filings unavailable')
 @needs_filings
 def test_replay_rejects_incorrect_amount(tables):
     edit(tables, 'actions', lambda rows: rows[0].update(usd='1'))
@@ -117,7 +122,6 @@ def test_replay_rejects_incorrect_amount(tables):
                               weekly_sources.cached('data/raw'))
 
 
-@pytest.mark.skipif(not Path('data/raw').is_dir(), reason='Cached SEC filings unavailable')
 @needs_filings
 def test_capture_cutoffs_and_corruption(tmp_path):
     before = datetime.now(UTC)
@@ -137,3 +141,33 @@ def test_capture_cutoffs_and_corruption(tmp_path):
     with pytest.raises(ValueError, match='checksum'):
         weekly_archive.as_of(datetime.now(UTC), tmp_path)
     assert weekly_archive.as_of(at, tmp_path) == report
+
+
+def test_replay_compares_order_within_a_week():
+    fields = ('firm', 'week_end', 'action', 'filing_url')
+    a, b = (dict(firm='SBET', week_end='2026-06-28', action=k, filing_url='synthetic') for k in ('buy_coin', 'issue_common'))
+    weekly_sources.compare('actions.csv', [b, a], [a, b], fields)
+    with pytest.raises(ValueError, match='not in ledger order'):
+        weekly_sources.compare('actions.csv', [a, b], [b, a], fields)
+    with pytest.raises(ValueError, match='differs from'):
+        weekly_sources.compare('actions.csv', [a, b], [a, b, b], fields)
+
+
+def test_filing_links_may_end_in_html():
+    row = dict(firm='BMNR', week_end='2027-01-03', filed='2027-01-04',
+               filing_url='https://www.sec.gov/Archives/edgar/data/1829311/000000000027000001/ex99-1.html')
+    assert weekly_sources.citations([], [row])[0]['accession'] == '0000000000-27-000001'
+
+
+def test_equal_dividends_in_one_week_are_not_duplicates(tables):
+    """Synthetic: a second carry row equal to the first must fail on its effect, not as a duplicate."""
+    def twice(rows):
+        carry = next(r for r in rows if r['firm'] == 'BMNR' and r['action'] == 'carry')
+        rows.append(dict(carry))
+    edit(tables, 'actions', twice)
+    with pytest.raises(ValueError) as error:
+        weekly_audit.audit(tables)
+    assert 'Duplicate' not in str(error.value)
+    edit(tables, 'actions', lambda rows: rows.append(dict(next(r for r in rows if r['action'] == 'issue_common'))))
+    with pytest.raises(ValueError, match='Duplicate'):
+        weekly_audit.audit(tables)

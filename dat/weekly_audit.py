@@ -1,4 +1,7 @@
-"""Independent decimal cross-checks and evidence for the weekly treasury model."""
+"""A second calculation of each weekly balance and effect, in decimal, and the evidence behind each figure.
+
+It checks the arithmetic, not the inputs: share counts and claims come from dat.engine.states, as in the engine.
+dat.weekly_sources checks the filed amounts."""
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
@@ -54,7 +57,8 @@ def validate(weekly, balances_rows, stated, actions, prices, held, today):
     book = unique(balances_rows, 'firm', 'date')
     if weeks.keys() != book.keys() or weeks.keys() != statements.keys():
         raise ValueError('weekly, stated and balance dates differ')
-    unique(actions, *parse_mstr.ACTION_FIELDS)
+    # Two equal dividends can fall in one week. The SEC replay counts carry rows against the filing instead.
+    unique([r for r in actions if r['action'] != 'carry'], *parse_mstr.ACTION_FIELDS)
     for r in stated + actions:
         key = r['firm'], r['week_end']
         if key not in weeks or date.fromisoformat(r['filed']) > today or date.fromisoformat(key[1]) > today:
@@ -154,7 +158,7 @@ def reconcile(firm, weeks, states, actions, by_week):
         level = value / (shares * p)
         if (abs(number(row['n']) - level) > Decimal('5.01e-10') * level
                 or abs(number(row['m']) - s * shares / value) > Decimal('0.000000501')):
-            raise ValueError(f'{firm} {w}: independent backing mismatch')
+            raise ValueError(f'{firm} {w}: second calculation of backing differs')
         if previous is not None:
             old = states[previous]
             dollars, count = backing(old, p, number(old['s']))
@@ -196,7 +200,7 @@ def reconcile(firm, weeks, states, actions, by_week):
             for i, (delta, saved) in enumerate(zip(deltas, by_week[firm, w], strict=True), 1):
                 # Allow binary arithmetic noise up to one cent in total shareholder dollars.
                 if abs(delta - number(saved['dn_exact'])) * p * shares > Decimal('0.01'):
-                    raise ValueError(f'{firm} {w}: independent attribution mismatch at row {i}, expected {delta}, got {saved["dn_exact"]}')
+                    raise ValueError(f'{firm} {w}: second calculation of attribution differs at row {i}, expected {delta}, got {saved["dn_exact"]}')
         previous, prior_level = w, level
 
 
