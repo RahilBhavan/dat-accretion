@@ -70,8 +70,10 @@ def block_before(target, known, rpc):
     high, above = known
     if above <= target:
         return known
-    low = high - -(-(above - target) // 12)
+    low = max(0, high - -(-(above - target) // 12))
     below = stamp(low, rpc)
+    if below > target:
+        raise ValueError(f'{target} is before the first block')
     halve = False
     while True:
         guess = low + (target - below) // 12  # no later block can qualify

@@ -53,6 +53,13 @@ def test_known_block_at_the_target_needs_no_search():
     assert onchain.block_before(500, (7, 500), None) == (7, 500)
 
 
+def test_search_stops_at_the_first_block():
+    rpc = chain([100, 124])
+    assert onchain.block_before(100, (1, 124), rpc) == (0, 100)
+    with pytest.raises(ValueError, match='before the first block'):
+        onchain.block_before(99, (1, 124), rpc)
+
+
 def test_stale_block_answer_is_refused():
     with pytest.raises(ValueError, match='Asked for block 101'):
         onchain.stamp(101, lambda calls: [{'number': hex(100), 'timestamp': hex(1200)}])
