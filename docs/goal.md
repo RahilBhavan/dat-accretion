@@ -1,5 +1,9 @@
 # Goal
 
+On January 1, 2027, Rahil asked to combine the dashboard and terminal as a student educational project. A student should be able to trace an issuer's weekly balance to its source, distinguish growth in holdings from growth per share, and test dilution offline. Preserve the underlying research milestones below.
+
+**Proposed verification.** Build the lab from a clean checkout, reconcile every observation to the weekly net coins per share, and exercise the synthetic example and weekly data without network access. Keep private records and account services outside the public build. Student comprehension remains unmeasured until a student completes the exercise independently.
+
 Set 2026-12-23. Dates are targets.
 
 **By 2027-12-31: a public record of every Strategy capital action since its first bitcoin purchase in 2020, each row

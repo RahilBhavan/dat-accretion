@@ -1,4 +1,18 @@
-# dat-accretion: opposite trades can raise net coins per share
+# DAT Research · A student project on crypto treasuries
+
+Can a company hold more bitcoin while each diluted share represents less? This educational project follows Strategy, BitMine and SharpLink from SEC filings to weekly balances. Use the same records to test how issuing shares changes the answer. The scenarios illustrate accounting mechanics and provide no investment advice.
+
+## Try the student lab
+
+The dashboard lab starts with synthetic examples. Try **Synthetic issuer 2** and compare the two growth lines. For a local exercise with the weekly records, run `python3.12 -m terminal.student --weekly student.html` from the project root and open the new file in a browser. The lab runs offline without an account or a private archive. Choose a new filename for each build. Keep the weekly file local. Omit `--weekly` to build the synthetic edition.
+
+1. Choose BitMine. Compare **Holdings** with **Units per share**. In **Observation history**, check how the diluted share count changed between two dates.
+2. Compare the closing date in the source column with the observation date. Find the underlying rows in [balances](data/balances.csv) and [weekly prices](data/weekly.csv). Some share counts are estimates.
+3. Change the hypothetical issue price while holding the raise and fee fixed. Find where the effect on net asset value per share changes sign. The chart tracks gross tokens per share. Net asset value also accounts for cash, debt and preferred claims.
+
+**Reset example** switches to synthetic data. **Weekly data** restores the public records. Imported files stay in the tab. Exports can contain your own data.
+
+## Research dashboard
 
 [![ci](https://github.com/RahilBhavan/dat-accretion/actions/workflows/ci.yml/badge.svg)](https://github.com/RahilBhavan/dat-accretion/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-142e28)](LICENSE)
 

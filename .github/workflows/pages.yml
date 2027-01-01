@@ -4,7 +4,7 @@ on:
     branches: [main]
     # Only what the page is built from. The refresh dispatches this workflow itself, and a passing snapshot run
     # redeploys daily.
-    paths: ['site/**', 'dat/**', 'data/**', pyproject.toml, requirements-dev.txt, .github/workflows/pages.yml]
+    paths: ['site/**', 'terminal/share/**', 'terminal/student.py', 'dat/**', 'data/**', pyproject.toml, requirements-dev.txt, .github/workflows/pages.yml]
   workflow_dispatch:
   workflow_run:
     workflows: [snapshot]
@@ -49,6 +49,8 @@ jobs:
           cp data/*.csv _site/data/
           cp -r data/capital _site/data/capital
           python -m dat.stage _site
+      - name: Build the standalone student lab with synthetic examples
+        run: python -m terminal.student _site/student.html
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
   deploy:

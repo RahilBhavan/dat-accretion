@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@HASH@'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAT Research · Treasury analysis</title>
+<style>@FONTS@
+@STYLE@</style></head>
+<body><header><div class="bar">
+<div class="brand"><svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true"><path fill="#fc9e64" d="M0 25 11 2h6L6 25zm10 0 9-19 3 6-6 13zm10 0 4-9 4 9z"/></svg>DAT <span>Research</span></div>
+<span id="mode">Synthetic example</span><div class="push"></div>
+<button id="reset" hidden>Reset example</button><button id="open">Open data</button>
+<input type="file" hidden id="file" accept=".csv,.json"><button id="print" aria-label="Print current view">Print</button></div></header>
+<main><div class="row intro"><div><h1 id="title">Treasury analysis</h1><p id="subtitle">Compare balance growth, dilution and the value left for common shareholders.</p></div><div class="push"></div><button id="help">Import guide</button><button id="sample">Example CSV ↓</button></div>
+<div id="alert" role="alert" hidden></div>
+<div id="workspace"></div>
+@NOTICE@<footer><div>DAT Research · Offline edition 1.0</div><span>Files are processed in this tab. Reload to clear imported data.</span><button id="licenses">Licenses</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dt"><div class="row"><h2 id="dt"></h2><div class="push"></div><button id="close">Close</button></div><div id="copy"></div></dialog>
+<noscript>Enable JavaScript to use this offline research file.</noscript>
+<script>@SCRIPT@</script>
+</body></html>

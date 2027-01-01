@@ -27,3 +27,6 @@ site/research.html
 site/pilot.csv
 site/diagnostics.csv
 site/orders.csv
+
+# A local lab can contain market data.
+/student.html
