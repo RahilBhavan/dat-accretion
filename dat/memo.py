@@ -203,9 +203,9 @@ def causes(d):
         since.setdefault(t[f]['since'], []).append(FIRMS[f]['name'])
     since = ', '.join(' and '.join(names) + ' ' + w for w, names in since.items())
     caption = (f"Value to common (change in n × S × coin price) by cause, summed from each firm's first week "
-               f"({since}); the parts sum to the observed change before rounding. Strategy's residual is {usd_m(m['residual'] - m['residual_checked'])} before "
-               f"{m['checked_from']}, when the 8-Ks did not itemize cash flows, and {usd_m(m['residual_checked'])} in "
-               "the weeks since, which the R check tests against the filings. BitMine's and SharpLink's residuals are "
+               f"({since}); the parts sum to the observed change before rounding. Strategy's residual is {usd_m(m['residual'] - m['residual_since'])} before "
+               f"{m['checked_from']}, when the 8-Ks did not itemize cash flows, and {usd_m(m['residual_since'])} in "
+               "the weeks since. Only periods with a reserve check are tested. BitMine's and SharpLink's residuals are "
                "report only.")
     return ['Since first week'] + [FIRMS[f]['name'] for f in firms], rows, caption
 

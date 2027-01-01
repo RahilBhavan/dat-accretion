@@ -16,9 +16,9 @@ Per firm, per week (USD unless noted):
 |---|---|
 | C | coins held (BTC or ETH) |
 | R | USD assets. Strategy: USD Reserve plus USD Cash. BitMine: cash and marketable securities |
-| D | notional of out-of-the-money convertible notes and other debt-like instruments |
-| F | notional of perpetual preferred (liquidation preference, not trading price) |
-| S | fully diluted shares: common, awards, and shares from in-the-money converts and preferred |
+| D | principal of convertible notes at or below their conversion threshold. Strategy’s secured facilities are excluded |
+| F | Strategy preferred stated face, excluding modeled conversions. BitMine uses BMNP liquidation preference. Legal claims can differ |
+| S | modeled common plus awards and shares from in-the-money converts and preferred. This differs from full conversion |
 | p | coin close |
 | s | common close |
 | q | preferred close / $100 notional (STRC for Strategy, BMNP for BitMine) |
@@ -57,14 +57,47 @@ this order. Each step recomputes n exactly; the rest is the residual.
 
 1. Price: last week's balances revalued at this week's coin price.
 2. In-the-money flips: converts or preferred crossing their conversion price at this week's common price.
-3. Each action, in filing order, at its own price: common at its average sale or repurchase price, preferred at
+3. Each action, in actions.csv order, at its own price: common at its average sale or repurchase price, preferred at
    q = average price / 100 (BMNP issue: $80, q = 0.80), coins at their USD cost.
 4. Carry: preferred dividends and convert interest paid from R.
 5. BitMine only: estimated share issuance (see below), at that week's BMNR close.
 6. Residual: observed change minus the sum of the above.
 
 The page draws each part in basis points of that week's n (Δn / n × 10,000), so the three firms share one scale, and gives it in its details as value to common: Δn × S × p at this week's S and p. First-order values use the
-table's formulas; exact values use the cash actually received, so issue fees show as the gap between them.
+table's formulas. Exact values use the cash received and the actual change in claims and shares.
+Gross proceeds less net proceeds measure discounts, commissions and expenses. The formula gap can differ.
+
+### Dated reconciliations
+
+**Strategy, September 30, 2026.** The [October 5 8-K](https://www.sec.gov/Archives/edgar/data/1050446/000119312526413164/mstr-20261005.htm)
+gives activity for September 28–30. The weekly series rolls $6,020 million forward by subtracting $102.6 million for STRC,
+leaving $5,917.4 million. The [November 2 10-Q](https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm)
+reports September 30 USD Assets of $5.80 billion. At the displayed midpoint the weekly estimate is $117.4 million higher.
+The quarterly figure combines the USD Reserve and USD Cash. Consolidated cash has a different scope.
+
+| USD millions | September 30 close | September unexplained | October 1–4 flow | October 4 close | October unexplained |
+|---|---:|---:|---:|---:|---:|
+| Weekly ledger | 5,917.4 | 0.0 | −207.0 | 5,713.4 | +3.0 |
+| Quarterly midpoint reconciliation | 5,800.0 | −117.4 | −207.0 | 5,713.4 | +120.4 |
+
+The same $3 million remains across both periods. Footnote (1) of the repurchase table assigns $80.4 million of
+USD Cash and $22.2 million of earned interest to the September purchases. The ledger dates the interest proxy
+to October 4. The interest recognition date and the allocation of the $142.5 million reserve draw between the
+periods remain unknown. The weekly check still compares the September 27 and October 4 disclosed anchors.
+
+**BitMine, June 2026.** The [BMNP release](https://www.sec.gov/Archives/edgar/data/1829311/000149315226028622/ex99-1.htm)
+reports 3.5 million shares at $80 and about $273.8 million net. Gross proceeds of $280 million imply $6.2 million
+in deductions. On the pre-issue share count, $350 million face value less net proceeds gives a $76.2 million
+reduction in common backing. The first-order reduction is $68.45 million because it applies the 0.80 price ratio
+to net proceeds. The $7.75 million difference equals the deductions divided by 0.80.
+
+**SharpLink, June 28, 2026.** The [share issue](https://www.sec.gov/Archives/edgar/data/1981535/000149315226029804/form8-k.htm)
+closed June 23. The [buyback and ETH purchase](https://www.sec.gov/Archives/edgar/data/1981535/000149315226031202/form8-k.htm)
+both fall in June 24–26. The [Q2 equity statement](https://www.sec.gov/Archives/edgar/data/1981535/000149315226036620/form10-q.htm)
+supplies $73.331 million net issuance proceeds and $10.022 million treasury stock cost. The archived ledger
+applies purchases before issuance. Replaying issuance first increases its contribution by about $109,079
+at the closing share count and ETH price. The two purchase contributions offset that change in aggregate.
+The filings do not establish their relative order. Total backing and closing shares are unchanged.
 
 ## Labeled estimates and decisions
 
@@ -82,7 +115,7 @@ table's formulas; exact values use the cash actually received, so issue fees sho
 | One BitMine release dated "As of June 28" is assigned to 2026-07-05. | The release's own staking sentence and dateline give July 5. |
 | BMNP q uses its $100 liquidation preference. | Certificate of Designations. After a follow-on BMNP sale the preference floats to max($100, last sale price, 10-day average). |
 | STRC retirements use the 8-K's disclosed average price where given, else the daily close. | The filings do not always state it. |
-| The residual test applies to Strategy weeks from 2026-08-02. A week passes if the residual is under 5% of the week's change, or within that week's R rounding. | R is checked only from that date. A quiet week with rounded disclosures would otherwise fail with nothing wrong (8/30: $10.6M on a $107M week, inside ±$20M rounding). BitMine residuals are reported, not tested. |
+| The residual test applies to Strategy weeks with a reserve check from 2026-08-02. The September 30 holdings row has no independent reserve check. A week passes if the residual is under 5% of the week's change, or within that week's R rounding. | R is checked only from that date. A quiet week with rounded disclosures would otherwise fail with nothing wrong (8/30: $10.6M on a $107M week, inside ±$20M rounding). BitMine residuals are reported, not tested. |
 | SharpLink rows exist only on the dates its filings state ETH holdings (2026-06-16, 06-28, 06-30, 08-03, 09-30 and 11-02 so far); nothing is carried forward between them. | SharpLink files no weekly holdings update. |
 | SharpLink C is its stated Total ETH Holdings: native ETH plus LsETH and weETH at the stated as-if-redeemed equivalence. | The filings state the total and its three parts; the parser checks that the parts sum to the total. |
 | SharpLink carry rows: the stated ETH change less stated purchases, labeled inferred staking and LST accrual. | SharpLink states its purchases separately (unlike BitMine, whose "acquired" figure includes staking). |
@@ -121,7 +154,7 @@ count as failures.
    more than 6 weeks before SharpLink's own last filed holdings date (not the calendar, since SharpLink files rarely).
    While the site is retired, both rows print SKIP and are left out of the pass count. BitMine's weekly ETH is also compared
    with the units its 10-Q and 10-K state at period end, within 0.1%. Same company, separate filings.
-4. The residual test above, for every Strategy week from 2026-08-02. SharpLink residuals are printed per filed
+4. The residual test above, for Strategy weeks with a reserve check from 2026-08-02. SharpLink residuals are printed per filed
    date, not tested.
 5. Every filing link in `data/actions.csv` returns HTTP 200 from EDGAR.
 

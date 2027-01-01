@@ -202,6 +202,8 @@ def test_since_keeps_the_day_the_hold_started(data):
 
 
 def test_held_strategy_is_not_compared_with_the_live_api_and_the_page_says_so(data):
+    # This case builds the current report, without the fixture's simulated next Friday.
+    shutil.copyfile('data/prices.csv', data / 'prices.csv')
     last = week(data, 'MSTR')
     refresh.write_behind(str(data), {'MSTR': f'unknown label ({URL})'}, {'MSTR': last}, dt.date(2026, 12, 28))
     rs = check.kpi(str(data))  # no network: returns before the API call

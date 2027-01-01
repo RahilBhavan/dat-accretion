@@ -6,12 +6,12 @@ dividend rates, one filed offering as a worked example, and what each firm's fil
 """
 import json, os, sys
 from dat.balances import load, read
-from dat.strc import monitor
+from dat.strategy_register import PREFERRED
+from dat.strc import NOTICES, due, monitor
 from dat.engine import states, state_net
 from dat.prices import load as load_prices, close_on_or_before
 
 SEC = 'https://www.sec.gov/Archives/edgar/data/'
-MSTR_RATES = SEC + '1050446/000119312526462151/mstr-20261116.htm'
 MSTR_WEEK = SEC + '1050446/000119312526504333/mstr-20261221.htm'
 BMNR_WEEK = SEC + '1829311/000149315226057580/ex99-1.htm'
 BMNR_BUYBACK = SEC + '1829311/000149315226056596/ex99-1.htm'
@@ -24,13 +24,14 @@ BMNP_TERMS = SEC + '1829311/000149315226028140/ex3-1.htm'  # Certificate of Desi
 MSTR_10Q = SEC + '1050446/000105044626000060/mstr-20260930.htm'
 FWP = SEC + '1050446/000119312526363557/d431748dfwp.htm'
 
-# Stated dividend rate per $100 of preferred. STRC's is variable: 12.00% is stated for record dates through 2026-12-31.
-RATES = {'MSTR': {'STRF': .10, 'STRC': .12, 'STRK': .08, 'STRD': .10, 'STRE': .10}, 'BMNR': {'BMNP': .095}, 'SBET': {}}
+# Stated dividend rate per $100 of preferred. STRC's is variable and comes from the latest notice in dat/strc.py NOTICES.
+_, STRC_UNTIL, STRC_RATE, STRC_NOTICE = NOTICES[-1]
+RATES = {'MSTR': {p.ticker: p.rate_pct / 100 for p in PREFERRED} | {'STRC': STRC_RATE}, 'BMNR': {'BMNP': .095}, 'SBET': {}}
 RATE_SOURCE = {
-    'MSTR': ('STRC pays 12.00%, the rate stated for record dates through 2026-12-31; STRF, STRD and STRE pay 10%; STRK pays 8%. '
-             'Convertible note interest is not included.', MSTR_RATES),
+    'MSTR': (f'STRC pays {STRC_RATE:.2%}, the rate stated for record dates through {STRC_UNTIL}; STRF, STRD and STRE pay 10%; STRK pays 8%. '
+             'Convertible note interest is not included.', SEC + '1050446/' + STRC_NOTICE),
     'BMNR': ('BMNP pays 9.50% on $100.', BMNP_TERMS), 'SBET': ('SharpLink has no preferred stock or debt.', SBET_10Q)}
-RATE_UNTIL = {'MSTR': '2026-12-31'}  # last record date the stated STRC rate covers; the page and the build warn after it
+RATE_UNTIL = {'MSTR': STRC_UNTIL}  # last record date the stated STRC rate covers; the page and the build warn after it
 FIRMS = {'MSTR': ('Strategy', 'BTC', 'STRC'), 'BMNR': ('BitMine', 'ETH', 'BMNP'), 'SBET': ('SharpLink', 'ETH', None)}
 
 READ_ON = '2026-12-26'
@@ -126,6 +127,8 @@ def deal_example(data_dir, weeks):
 
 
 def build(data_dir='data', pages=None):
+    from dat.weekly_audit import audit
+    audit(data_dir)
     firms = {}
     closes = {(r['date'], r['ticker']): float(r['close']) for r in load_prices(os.path.join(data_dir, 'prices.csv'))}
     for firm, (name, coin, pref) in FIRMS.items():
@@ -163,9 +166,8 @@ def main(data_dir='data', out='site/playbook.json'):
     with open(out, 'w') as f:
         json.dump(d, f, indent=1, sort_keys=True)
         f.write('\n')
-    for k, f in d['firms'].items():
-        if f['rate_until'] and f['weeks'][-1]['week_end'] > f['rate_until']:
-            print(f"WARNING {k}: the stated preferred rate covered record dates to {f['rate_until']}; update dat/playbook.py RATES", file=sys.stderr)
+    if message := due():
+        print(f'WARNING {message}', file=sys.stderr)
     print(f"{out}: {', '.join(k + ' ' + v['weeks'][-1]['week_end'] for k, v in d['firms'].items())}")
     return 0
 

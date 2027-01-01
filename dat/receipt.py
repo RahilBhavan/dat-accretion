@@ -18,7 +18,12 @@ def digest(data_dir):
 def verify(check, data_dir, now=None):
     if check.get('status') != 'pass' or not check.get('checks') or not all(r.get('ok') for r in check['checks']):
         raise ValueError('No passing done check')
-    if check.get('inputs_sha256') != digest(data_dir):
+    expected = check.get('inputs_sha256')
+    if isinstance(expected, dict):
+        from dat.weekly_release import verify_release
+        verify_release(check, data_dir)
+        expected = check.get('calculation_sha256')
+    if expected != digest(data_dir):
         raise ValueError('Done check does not cover this code and data')
     stamp = datetime.fromisoformat(check.get('run_at') or '')
     if stamp.tzinfo is None:

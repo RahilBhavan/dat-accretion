@@ -26,7 +26,7 @@ STRC closed below its break-even in 32 of 33 filed weeks, and BMNP closed below 
 | Residual | −$260.5M | −$73.7M | −$20.2M |
 | Observed | −$4,859.7M | +$88.6M | −$61.1M |
 
-<sub>Value to common (change in n × S × coin price) by cause, summed from each firm's first week (Strategy and BitMine 2026-05-31, SharpLink 2026-06-16); the parts sum to the observed change before rounding. Strategy's residual is −$257.4M before 2026-08-02, when the 8-Ks did not itemize cash flows, and −$3.1M in the weeks since, which the R check tests against the filings. BitMine's and SharpLink's residuals are report only.</sub>
+<sub>Value to common (change in n × S × coin price) by cause, summed from each firm's first week (Strategy and BitMine 2026-05-31, SharpLink 2026-06-16); the parts sum to the observed change before rounding. Strategy's residual is −$257.4M before 2026-08-02, when the 8-Ks did not itemize cash flows, and −$3.1M in the weeks since. Only periods with a reserve check are tested. BitMine's and SharpLink's residuals are report only.</sub>
 
 ![Break-even map: m against q, one mark per quoted firm-week or SharpLink observation](map.svg)
 

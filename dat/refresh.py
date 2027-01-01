@@ -160,7 +160,7 @@ def write_behind(data_dir, held, last, today=None):
         print(f"held back: {r['firm']} at {r['last_week']} since {r['since']}: {r['reason']}")
 
 
-def main(data_dir='data'):
+def main(data_dir='data', *, model_only=False):
     before, rows, held = last_weeks(data_dir), Rows(data_dir), {}
     for name in INPUTS:
         try:
@@ -178,7 +178,7 @@ def main(data_dir='data'):
     run_model(data_dir, rows, held)
     after = last_weeks(data_dir)
     write_behind(data_dir, held, after)  # before the outputs: the memo and the page read it
-    for name in OUTPUTS:
+    for name in (() if model_only else OUTPUTS):
         step(name, data_dir)
     print('last week: ' + ', '.join(f'{f} {before[f]} -> {after[f]}' for f in after))
     return 2 if held else 0
@@ -186,7 +186,6 @@ def main(data_dir='data'):
 
 def corrections(before, after):
     """Existing prices, deleted rows and backfills count. Ordinary daily appends do not."""
-    import csv
     from io import StringIO
 
     def records(text):
@@ -202,4 +201,8 @@ def corrections(before, after):
 
 
 if __name__ == '__main__':
-    sys.exit(main(*sys.argv[1:]))
+    code = main(*sys.argv[1:])
+    if code in (0, 2) and len(sys.argv) == 1 and not os.environ.get('CI'):
+        from dat.weekly_archive import capture
+        print(f'Local weekly snapshot: {capture()}')
+    sys.exit(code)

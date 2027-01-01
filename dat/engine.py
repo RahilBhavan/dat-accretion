@@ -141,6 +141,14 @@ def fmt(v, spec=None):
     return '' if v is None or v == '' else (format(v, spec) if spec else repr(float(v)))
 
 
+def attribution_record(firm, w, r):
+    """Canonical CSV precision shared by the writer and the publication check."""
+    return {'firm': firm, 'week_end': w, 'action': r['action'], 'ticker': r.get('ticker', ''),
+            'usd': fmt(r.get('usd'), '.0f'), 'm': fmt(r.get('m'), '.6f'), 'q': fmt(r.get('q'), '.6f'),
+            'dn_first_order': fmt(r.get('dn_first_order')), 'dn_exact': fmt(r['dn_exact']),
+            'dn_per_dollar': fmt(r.get('dn_per_dollar')), 'filing_url': r.get('filing_url', '')}
+
+
 def main(data_dir='data'):
     out, bad_n, scope = [], [], []
     for firm in ('BMNR', 'MSTR', 'SBET'):
@@ -169,11 +177,7 @@ def main(data_dir='data'):
                 scope.append((firm, w, ok, ratio, res * to_usd, obs * to_usd, tol[w]))
             print(f'{firm} {w} obs dn={obs:+.4e} explained={obs - res:+.4e} residual={res:+.4e} '
                   f'(${res * to_usd / 1e6:+,.1f}M) res/|dn|={ratio:.2%} {verdict}')
-            for r in rows:
-                out.append({'firm': firm, 'week_end': w, 'action': r['action'], 'ticker': r.get('ticker', ''),
-                            'usd': fmt(r.get('usd'), '.0f'), 'm': fmt(r.get('m'), '.6f'), 'q': fmt(r.get('q'), '.6f'),
-                            'dn_first_order': fmt(r.get('dn_first_order')), 'dn_exact': fmt(r['dn_exact']),
-                            'dn_per_dollar': fmt(r.get('dn_per_dollar')), 'filing_url': r.get('filing_url', '')})
+            out.extend(attribution_record(firm, w, r) for r in rows)
     write(os.path.join(data_dir, 'attribution.csv'), FIELDS, out)
     print(f'attribution.csv {len(out)} rows')
     fails = [s for s in scope if not s[2]]
