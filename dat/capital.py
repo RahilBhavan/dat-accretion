@@ -531,6 +531,11 @@ def filings_of(rows):
     return list(by.values())
 
 
+def holding_sources(rows):
+    urls = dict.fromkeys(url for r in rows for url in [r['filing_url'], *r.get('additional_filings', '').split()])
+    return ' '.join(link(url, 'filing' if len(urls) == 1 else f'filing {i}') for i, url in enumerate(urls, 1))
+
+
 def firm_page(d, f):
     name, up, out = FIRMS[f][1], '../', []
     hold = {(r['instrument'], r['period'], r['cik']): r for r in d['f13_holders'] if r['firm'] == f}
@@ -554,14 +559,16 @@ def firm_page(d, f):
         val = (lambda v: usd(v)) if spec['unit'] == 'notes_usd' else n
         rows = [[name_cell(r, up) + (f'<br><span class="muted">{r["holders"]} holders</span>' if int(r['holders']) > 1 else ''), val(r['units']), f"{r['units'] / total:.1%}"] for r in res]
         head = ['<Holder', unit, 'Share of total']
-        out.append(f'<section id="resale"><h2>Investors registered to resell</h2><p class="lead">{e(name)} registered these holders on {date(spec["filed"])}. It covers {e(spec["covers"])}. {link(spec["url"], "Prospectus")}</p>'
+        supplement = (' Includes the ' + link(spec['supplement'], date(spec['supplement_filed']) + ' supplement') + '.'
+                      if spec.get('supplement') else '')
+        out.append(f'<section id="resale"><h2>Investors registered to resell</h2><p class="lead">{e(name)} registered these holders on {date(spec["filed"])}. It covers {e(spec["covers"])}. {link(spec["url"], "Prospectus")}.{supplement}</p>'
                    + table(head, rows[:20]) + (f'<details class="fold"><summary>The other {len(rows) - 20} rows</summary>{table(head, rows[20:])}</details>' if len(rows) > 20 else '') + '</section>')
     com = sorted((r for (i, p, _), r in hold.items() if i == 'common' and p == LAST), key=lambda r: -r['units'])[:15]
     rows = []
     for r in com:
         was = hold.get(('common', PREV, r['cik']))
         rows.append([(inv(r['group'], up) if r['group'] in investors(d) else e(r['manager'])), n(r['units']),
-                     f"{r['units'] - was['units']:+,}".replace('-', '−') if was else '<span class="muted">not in our June list</span>', link(r['filing_url'])])
+                     f"{r['units'] - was['units']:+,}".replace('-', '−') if was else '<span class="muted">not in our June list</span>', holding_sources([r])])
     t, u = tot['common', LAST], tot.get(('common', PREV))
     out.append(f'<section><h2>Largest reported shareholders</h2><p class="lead">{n(int(t["managers"]))} managers reported {n(int(t["units"]))} shares on {date(LAST)}' + (f', against {n(int(u["units"]))} on {date(PREV)}' if u else '') + '.</p>'
                + table(['<Manager', f'Shares, {date(LAST)}', f'Change since {date(PREV)}', '<Source'], rows))
@@ -609,13 +616,14 @@ def investor_page(d, s):
         for r in f13:
             cells[r['firm'], r['instrument'], r['period']] += r['units']
         lab = {'common': 'Shares', 'call': 'Calls, shares covered', 'put': 'Puts, shares covered', 'convertible': 'Notes, face value $', 'preferred': 'Preferred shares', 'warrant': 'Warrants'}
-        latest = {}
+        sources = collections.defaultdict(list)
         for r in f13:
-            if r['period'] >= latest.get(r['firm'], r)['period']:
-                latest[r['firm']] = r
-        rows = [[firm(f, up), lab[i]] + [n(cells[f, i, p]) if (f, i, p) in cells else '<span class="muted">none listed</span>' for p in ps] + [link(latest[f]['filing_url'], 'latest')]
-                for f, i in sorted({(a, b) for a, b, _ in cells}, key=lambda k: (list(FIRMS).index(k[0]), list(lab).index(k[1])))]
-        out.append('<section><h2>Quarter-end holdings (13F)</h2>' + table(['<Company', '<Security'] + [date(p) for p in ps] + ['<Source'], rows)
+            sources[r['firm'], r['instrument'], r['period']].append(r)
+        rows = [[firm(f, up), lab[i]] + [
+            n(cells[f, i, p]) + '<br>' + holding_sources(sources[f, i, p]) if (f, i, p) in cells
+            else '<span class="muted">none listed</span>' for p in ps]
+            for f, i in sorted({(a, b) for a, b, _ in cells}, key=lambda k: (list(FIRMS).index(k[0]), list(lab).index(k[1])))]
+        out.append('<section><h2>Quarter-end holdings (13F)</h2>' + table(['<Company', '<Security'] + [date(p) for p in ps], rows)
                    + '<p class="note">Long positions only. Related managers in the same family are added up and may overlap. “None listed” means no position in the 13Fs read. Counts are as filed: Strive and Nakamoto later combined their shares, so their earlier quarters are not comparable.</p></section>')
     if own:
         out.append('<section><h2>13D and 13G reports</h2>' + table(['<Filed', '<Company', '<Form', '<Largest holder named', 'Shares', 'Share of class', '<Source'],

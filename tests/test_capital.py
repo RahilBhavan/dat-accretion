@@ -64,6 +64,11 @@ def test_13f_amendments_restate_or_add():
     f = lambda day, units, adds: {'cik': 1, 'manager': 'M', 'period': 'P', 'filed': day, 'accession': day, 'adds': adds, 'lines': {k: [units, units]} if units else {}}
     book = lambda *fs: f13.positions(fs)[1, 'P']['lines'].get(k, [0])[0]
     assert book(f('1', 10, False), f('2', 5, True)) == 15
+    assert f13.positions([f('1', 10, False), f('2', 5, True)])[1, 'P']['sources'][k] == ['1', '2']
+    assert f13.positions([f('1', 0, False), f('2', 5, True)])[1, 'P']['sources'][k] == ['2']
+    assert f13.positions([f('1', 10, False), f('2', 7, False)])[1, 'P']['sources'][k] == ['2']
+    sources = capital.holding_sources([f13.citations(1, ['SYN1', 'SYN2'])])
+    assert 'SYN1-index.htm' in sources and 'SYN2-index.htm' in sources
     assert book(f('2', 7, False), f('1', 10, False)) == 7  # filing order, not input order
     assert book(f('1', 10, False), f('2', 0, False)) == 0  # a restatement that drops the position removes it
 
@@ -180,3 +185,10 @@ def test_fee_bars_show_only_comparable_rates_with_cost_flag(d, pages):
     assert page.count('class="cost"') == len(fees)
     assert page.count('%*</b>') == sum(r['basis'].startswith('gross minus net') for r in fees)
     assert next(r['filing_url'] for r in fees if r['deal'] == 'SBET-2025-05-PIPE') == d['term']['SBET-2025-05-PIPE']['agent_fee_usd']['filing_url']
+
+
+def test_resale_identifies_amending_prospectus(pages):
+    page = pages['firms/HSDT.html']
+    assert '000110465925100503' in page
+    assert '000110465925112792' in page
+    assert 'supplement' in page

@@ -720,6 +720,8 @@ function stopTour() {
 if (!touring) return;
 touring = false;
 target.price = snapTo(shown.price, RANGES.price);
+syncInputs();
+describe();
 }
 function steer(next, how, source) {
 stopTour();
