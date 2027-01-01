@@ -147,6 +147,8 @@ def test_replay_compares_order_within_a_week():
     fields = ('firm', 'week_end', 'action', 'filing_url')
     a, b = (dict(firm='SBET', week_end='2026-06-28', action=k, filing_url='synthetic') for k in ('buy_coin', 'issue_common'))
     weekly_sources.compare('actions.csv', [b, a], [a, b], fields)
+    first, second = dict(a, filing_url='synthetic-8k'), dict(a, filing_url='synthetic-exhibit')
+    weekly_sources.compare('actions.csv', [first, second], [second, first], fields)  # one filing, two documents
     with pytest.raises(ValueError, match='not in ledger order'):
         weekly_sources.compare('actions.csv', [a, b], [b, a], fields)
     with pytest.raises(ValueError, match='differs from'):

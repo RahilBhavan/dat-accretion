@@ -53,27 +53,26 @@ def cached(root):
 
 
 def compare(name, expected, actual, fields):
-    """The same rows, in the ledger's order (action, then ticker) within each firm and week.
+    """The same rows, with the ledger sorted by action, then ticker, within each firm and week.
 
-    Attribution depends on that order, so a reordered ledger must fail even when every amount is right."""
+    Attribution depends on that order, so a reordered ledger must fail even when every amount is right. Rows with the
+    same action and ticker may come in either order: one filing can state them in several documents."""
     def rows(source):
         weeks = {}
         for r in source:
-            weeks.setdefault((r['firm'], r['week_end']), []).append(tuple(str(r.get(k, '')) for k in fields))
+            weeks.setdefault((r['firm'], r['week_end']), []).append(r)
         return weeks
-    expected = sorted(expected, key=lambda r: (r.get('action', ''), r.get('ticker', '')))  # stable: ties keep filing order
     ledger, parsed = rows(actual), rows(expected)
     for key in sorted(ledger.keys() | parsed.keys()):
-        have, want = ledger.get(key, []), parsed.get(key, [])
-        if have == want:
-            continue
-        left, right = Counter(have), Counter(want)
-        if left == right:
+        have, want = (Counter(tuple(str(r.get(k, '')) for k in fields) for r in side.get(key, [])) for side in (ledger, parsed))
+        if have != want:
+            diff = next(iter((have - want) or (want - have)))
+            row = dict(zip(fields, diff))
+            raise ValueError(f'{key[0]} {key[1]}: {name} differs from {row["filing_url"]} '
+                             f'({row.get("action", "holdings")}, ledger {have[diff]}, parsed {want[diff]})')
+        order = [(r.get('action', ''), r.get('ticker', '')) for r in ledger[key]]
+        if order != sorted(order):
             raise ValueError(f'{key[0]} {key[1]}: {name} rows are not in ledger order')
-        diff = next(iter((left - right) or (right - left)))
-        row = dict(zip(fields, diff))
-        raise ValueError(f'{key[0]} {key[1]}: {name} differs from {row["filing_url"]} '
-                         f'({row.get("action", "holdings")}, ledger {left[diff]}, parsed {right[diff]})')
 
 
 def verify(actions, stated, prices, get):
