@@ -1,0 +1,334 @@
+{
+  "exercises": [
+    {
+      "accepted": "2026-10-13T20:00:05.000Z",
+      "accession": "000119312526420388",
+      "effective": "2026-10-08",
+      "shares": 1400,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526420388/ownership.xml"
+    },
+    {
+      "accepted": "2026-10-13T20:00:05.000Z",
+      "accession": "000119312526420388",
+      "effective": "2026-10-09",
+      "shares": 1350,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526420388/ownership.xml"
+    },
+    {
+      "accepted": "2026-11-04T21:02:23.000Z",
+      "accession": "000119312526447181",
+      "effective": "2026-11-03",
+      "shares": 950,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526447181/ownership.xml"
+    },
+    {
+      "accepted": "2026-11-06T21:03:22.000Z",
+      "accession": "000119312526451813",
+      "effective": "2026-11-04",
+      "shares": 4750,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526451813/ownership.xml"
+    },
+    {
+      "accepted": "2026-12-09T21:11:24.000Z",
+      "accession": "000119312526492054",
+      "effective": "2026-12-07",
+      "shares": 2943,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526492054/ownership.xml"
+    },
+    {
+      "accepted": "2026-12-15T21:09:24.000Z",
+      "accession": "000119312526497483",
+      "effective": "2026-12-11",
+      "shares": 950,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526497483/ownership.xml"
+    },
+    {
+      "accepted": "2026-12-17T22:05:18.000Z",
+      "accession": "000119312526501532",
+      "effective": "2026-12-15",
+      "shares": 950,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526501532/ownership.xml"
+    },
+    {
+      "accepted": "2026-12-17T22:05:18.000Z",
+      "accession": "000119312526501532",
+      "effective": "2026-12-16",
+      "shares": 1900,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526501532/ownership.xml"
+    },
+    {
+      "accepted": "2026-12-22T21:05:03.000Z",
+      "accession": "000119312526506818",
+      "effective": "2026-12-21",
+      "shares": 686,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526506818/ownership.xml"
+    },
+    {
+      "accepted": "2026-12-22T21:05:04.000Z",
+      "accession": "000119312526506825",
+      "effective": "2026-12-21",
+      "shares": 686,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526506825/ownership.xml"
+    },
+    {
+      "accepted": "2026-12-22T21:05:09.000Z",
+      "accession": "000119312526506821",
+      "effective": "2026-12-21",
+      "shares": 686,
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526506821/ownership.xml"
+    }
+  ],
+  "filings": {
+    "000105044626000044": {
+      "accepted": "2026-08-03T20:49:56.000Z",
+      "filed": "2026-08-03",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000044/mstr-20260630.htm"
+    },
+    "000105044626000060": {
+      "accepted": "2026-11-02T22:23:10.000Z",
+      "filed": "2026-11-02",
+      "form": "10-Q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm"
+    },
+    "000119312526249768": {
+      "accepted": "2026-06-01T12:00:16.000Z",
+      "filed": "2026-06-01",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526249768/mstr-20260530.htm"
+    },
+    "000119312526260709": {
+      "accepted": "2026-06-08T12:00:16.000Z",
+      "filed": "2026-06-08",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526260709/mstr-20260504.htm"
+    },
+    "000119312526270311": {
+      "accepted": "2026-06-15T12:00:17.000Z",
+      "filed": "2026-06-15",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526270311/mstr-20260504.htm"
+    },
+    "000119312526276717": {
+      "accepted": "2026-06-22T12:00:16.000Z",
+      "filed": "2026-06-22",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526276717/mstr-20260504.htm"
+    },
+    "000119312526286871": {
+      "accepted": "2026-06-29T12:00:15.000Z",
+      "filed": "2026-06-29",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526286871/mstr-20260629.htm"
+    },
+    "000119312526295586": {
+      "accepted": "2026-07-06T12:00:15.000Z",
+      "filed": "2026-07-06",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526295586/mstr-20260706.htm"
+    },
+    "000119312526301483": {
+      "accepted": "2026-07-13T12:00:14.000Z",
+      "filed": "2026-07-13",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526301483/mstr-20260713.htm"
+    },
+    "000119312526308369": {
+      "accepted": "2026-07-20T12:00:16.000Z",
+      "filed": "2026-07-20",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526308369/mstr-20260720.htm"
+    },
+    "000119312526316917": {
+      "accepted": "2026-07-27T12:00:17.000Z",
+      "filed": "2026-07-27",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526316917/mstr-20260727.htm"
+    },
+    "000119312526329565": {
+      "accepted": "2026-08-03T12:00:16.000Z",
+      "filed": "2026-08-03",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526329565/mstr-20260803.htm"
+    },
+    "000119312526341297": {
+      "accepted": "2026-08-10T12:00:15.000Z",
+      "filed": "2026-08-10",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526341297/mstr-20260810.htm"
+    },
+    "000119312526353240": {
+      "accepted": "2026-08-17T12:00:16.000Z",
+      "filed": "2026-08-17",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526353240/mstr-20260817.htm"
+    },
+    "000119312526361845": {
+      "accepted": "2026-08-24T12:00:15.000Z",
+      "filed": "2026-08-24",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526361845/mstr-20260824.htm"
+    },
+    "000119312526375463": {
+      "accepted": "2026-08-31T12:00:15.000Z",
+      "filed": "2026-08-31",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526375463/mstr-20260831.htm"
+    },
+    "000119312526384402": {
+      "accepted": "2026-09-08T12:00:15.000Z",
+      "filed": "2026-09-08",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526384402/mstr-20260831.htm"
+    },
+    "000119312526389858": {
+      "accepted": "2026-09-14T12:00:16.000Z",
+      "filed": "2026-09-14",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526389858/mstr-20260914.htm"
+    },
+    "000119312526396093": {
+      "accepted": "2026-09-21T12:00:13.000Z",
+      "filed": "2026-09-21",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526396093/mstr-20260914.htm"
+    },
+    "000119312526403417": {
+      "accepted": "2026-09-28T12:00:16.000Z",
+      "filed": "2026-09-28",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526403417/mstr-20260914.htm"
+    },
+    "000119312526409863": {
+      "accepted": "2026-10-01T12:01:12.000Z",
+      "filed": "2026-10-01",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526409863/mstr-20260930.htm"
+    },
+    "000119312526413164": {
+      "accepted": "2026-10-05T12:00:15.000Z",
+      "filed": "2026-10-05",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526413164/mstr-20261005.htm"
+    },
+    "000119312526419726": {
+      "accepted": "2026-10-13T12:00:15.000Z",
+      "filed": "2026-10-13",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526419726/mstr-20261012.htm"
+    },
+    "000119312526423400": {
+      "accepted": "2026-10-16T11:59:13.000Z",
+      "filed": "2026-10-16",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526423400/mstr-20261015.htm"
+    },
+    "000119312526424688": {
+      "accepted": "2026-10-19T12:00:13.000Z",
+      "filed": "2026-10-19",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526424688/mstr-20261019.htm"
+    },
+    "000119312526431146": {
+      "accepted": "2026-10-26T12:49:15.000Z",
+      "filed": "2026-10-26",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526431146/mstr-20261026.htm"
+    },
+    "000119312526442707": {
+      "accepted": "2026-11-02T13:00:14.000Z",
+      "filed": "2026-11-02",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526442707/mstr-20261102.htm"
+    },
+    "000119312526452693": {
+      "accepted": "2026-11-09T13:00:15.000Z",
+      "filed": "2026-11-09",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526452693/mstr-20261109.htm"
+    },
+    "000119312526462151": {
+      "accepted": "2026-11-16T13:00:18.000Z",
+      "filed": "2026-11-16",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526462151/mstr-20261116.htm"
+    },
+    "000119312526470961": {
+      "accepted": "2026-11-23T13:00:14.000Z",
+      "filed": "2026-11-23",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526470961/mstr-20261123.htm"
+    },
+    "000119312526480940": {
+      "accepted": "2026-11-30T13:00:14.000Z",
+      "filed": "2026-11-30",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm"
+    },
+    "000119312526488929": {
+      "accepted": "2026-12-07T13:00:16.000Z",
+      "filed": "2026-12-07",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm"
+    },
+    "000119312526495265": {
+      "accepted": "2026-12-14T13:00:18.000Z",
+      "filed": "2026-12-14",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526495265/mstr-20261214.htm"
+    },
+    "000119312526498519": {
+      "accepted": "2026-12-16T13:00:15.000Z",
+      "filed": "2026-12-16",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526498519/mstr-20261215.htm"
+    },
+    "000119312526504333": {
+      "accepted": "2026-12-21T13:00:15.000Z",
+      "filed": "2026-12-21",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm"
+    },
+    "000119312526509243": {
+      "accepted": "2026-12-28T13:00:17.000Z",
+      "filed": "2026-12-28",
+      "form": "8-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm"
+    }
+  },
+  "weekly_sha256": {
+    "2026-05-31": "5deff0a88bc2b554b4651b686e822fd567ccad737f1c57f19cbb3d13fecb87f0",
+    "2026-06-07": "3df7801838873ba3336e22ac89e83907d584c6a5de2c738c934c76d57332aaed",
+    "2026-06-14": "fb37629e6888547eb657c63a53ded9d0de62005d03e362ad89ce98568f1ad592",
+    "2026-06-21": "bd9270f2d9386a39c9cdb4917527238452f54f0c00055593ab4052388f4a33e0",
+    "2026-06-28": "8dc9a660767f6366e3522782c8f6b5089b1902dc898203d3b43cb0895a8b6822",
+    "2026-06-30": "5e3842001c82d750d744603c441a787339da9c402c4462016c666829273db4b9",
+    "2026-07-05": "0a3b7da5bf99818ded05b9ff458293d784b2408fe23c5692cc10c10aab229f42",
+    "2026-07-12": "2bda7b559fe2b8a3455b954c16fb6dd343bffc41cd98714a1fb7d19bf4c8d57f",
+    "2026-07-19": "cfdb9980542c01a570273bec12e5c53c2313a1500ccdd5aec9b3fc40230f0dcd",
+    "2026-07-26": "4f6140d8ffe1a155e66f1debc41680a2653ec4e5de955baadcb47dc58676a738",
+    "2026-08-02": "dfd0f2d88c5ea8c71ae07f6469019c6111fae8901e62c0a24995e293d3f04eb5",
+    "2026-08-09": "c5d7ba38ca11285285cf30602765e5982e694fe8d21c65032aaa86714d418623",
+    "2026-08-16": "d3caa711fc463848a61dc002683b6fe276d6159703c63cf0014690121a5ad950",
+    "2026-08-23": "be641bee3d6773669fd827ee8b404366eca5d52afaa04f0e7987bc3df28e5dff",
+    "2026-08-30": "e7f21d0a2fd808759bf0d3ff1748f9279e61995c427b359723a7f2c9d47b3697",
+    "2026-09-07": "668c3efdf2d665af797510fef7c2f7f11abff6b63f69f6dbd275433aaafe63c3",
+    "2026-09-13": "fa50e9d27d43565c3483c78c2002e157fab31a91908cdc4d06abb3a743bc1450",
+    "2026-09-20": "fefaa8e0e317b7f90be0a76937205413444300880ff0abc7c28692f1b65e64c2",
+    "2026-09-27": "678c974884734a1f86920a30551608e5a2998a9a596eaa503382d455eb4e9092",
+    "2026-09-30": "0ae9b111360ecef7644278d1b81bb436d834f051b8169fd6293419dea97aca28",
+    "2026-10-04": "92cf11a092241c92c5f5d73435fbead1b9741608ada70d5881224d61973cfdc6",
+    "2026-10-11": "928b2d4d1860f83d095cd24d1d4e6612f242d3488771ec3a4aa977405c2a7352",
+    "2026-10-18": "0fa57f7b77099cbea135cbf2dc02b92df85d4b8ae1312217fabac49acd9e11b8",
+    "2026-10-25": "1863a8718b4a51ea0c348a7d83d238e4ff7d115159693ff05dd8e3148d71d733",
+    "2026-11-01": "7d714648675ead34cc78629c802a5e25b3858d19444da0bb122d81d414751729",
+    "2026-11-08": "762dcc94ca6e57500c01a0e96a6375b1fae96097079b6be88b9c2c913b9f310e",
+    "2026-11-15": "9fa2e2c0ee2b229c199f664239539321de894e8018a3b38a8418985b5c033a91",
+    "2026-11-22": "36ab9a879dddf6240e73be1d90fe19d2e4ac81959d176d5ea794e92f312cb857",
+    "2026-11-29": "862ef164b52a25fdfdab35a95607a7d2104f5f77a8f4d4bbb9a0175cb8014490",
+    "2026-12-06": "00a168e617f33b3143f24f9959e8153f4b8b1bed0101a65736853138c0639602",
+    "2026-12-13": "ea86da16aa83690d8b8a9df8b94f5c610d65224be26fbae638b868c2a772033c",
+    "2026-12-20": "eda8bc62729a43558fb0ff7b72c418557780fd4109aa1425c9a4402b6d4174c8",
+    "2026-12-27": "4229c911e28ad8ad546be8ac3c8fdb1ca95ef7ca810e529e6d6e2729f38ff9c2"
+  }
+}

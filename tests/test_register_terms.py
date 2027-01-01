@@ -5,8 +5,6 @@ import pytest
 
 from dat import strategy_register as reg
 
-# The filing cache is not in Git. check.py replays the same filings live before any release.
-pytestmark = pytest.mark.skipif(not (reg.ROOT / 'data/raw/000119312526249768').is_dir(), reason='needs the local filing cache')
 
 
 def test_every_reviewed_balance_and_exact_issued_bridge():
