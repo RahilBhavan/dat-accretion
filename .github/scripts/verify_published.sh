@@ -7,7 +7,7 @@
 set -uo pipefail
 site=$1 sha=$2
 retries=${RETRIES:-24} wait=${WAIT:-30}
-dir=$(mktemp -d)
+dir=$(mktemp -d) || exit 1
 trap 'rm -f "$dir/want" "$dir/got"; rmdir "$dir"' EXIT
 names=$(git ls-tree -r --name-only "$sha" data/ | grep '\.csv$' | sed 's|^data/||')
 [ -n "$names" ] || { echo "no data/*.csv at $sha"; exit 1; }
