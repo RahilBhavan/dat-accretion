@@ -42,7 +42,10 @@ def rpc(calls, send=post, pause=time.sleep):
         part = calls[i:i + BATCH]
         for attempt in range(6):
             try:
-                found = {x['id']: x['result'] for x in send(part)}
+                answers = send(part)
+                found = {x['id']: x['result'] for x in answers}
+                if len(answers) != len(part) or len(found) != len(part):
+                    raise ValueError('repeated or missing answers')
                 out += [found[k] for k in range(len(part))]
                 break
             except (OSError, ValueError, KeyError, TypeError) as error:
@@ -55,28 +58,32 @@ def rpc(calls, send=post, pause=time.sleep):
 
 def stamp(number, rpc):
     [block] = rpc([('eth_getBlockByNumber', [hex(number), False])])
+    if int(block['number'], 16) != number:
+        raise ValueError(f'Asked for block {number}, got {block["number"]}')
     return int(block['timestamp'], 16)
 
 
 def block_before(target, known, rpc):
-    """(number, time) of the last block at or before target. Slots are 12 seconds and some are empty."""
-    number, at = known
-    for _ in range(40):
-        step = (target - at) // 12 if target >= at else -((at - target + 11) // 12)
-        if step == 0:
-            break
-        number += step
-        at = stamp(number, rpc)
-    for _ in range(40):
+    """(number, time) of the last block at or before target, given any later block.
+
+    Blocks are at least 12 seconds apart. That bounds the answer from both sides, however many slots were missed."""
+    high, above = known
+    if above <= target:
+        return known
+    low = high - -(-(above - target) // 12)
+    below = stamp(low, rpc)
+    halve = False
+    while True:
+        guess = low + (target - below) // 12  # no later block can qualify
+        if guess == low or high - low == 1:
+            return low, below
+        guess = (low + high) // 2 if halve else min(guess, high - 1)
+        halve = not halve  # missed slots can stall the estimate, so every second step halves the range
+        at = stamp(guess, rpc)
         if at <= target:
-            after = stamp(number + 1, rpc)
-            if after > target:
-                return number, at
-            number, at = number + 1, after
+            low, below = guess, at
         else:
-            number -= 1
-            at = stamp(number, rpc)
-    raise ValueError(f'No block found for {target}')
+            high = guess
 
 
 def average(answer, token0, token1):
@@ -105,13 +112,14 @@ def marks(times, rpc=rpc):
     if not times:
         return {}
     confirm(rpc)
-    [latest] = rpc([('eth_getBlockByNumber', ['latest', False])])
-    known = int(latest['number'], 16), int(latest['timestamp'], 16)
+    # Finalized blocks cannot be reorganised, so a saved price never needs to change. Finality takes about 15 minutes.
+    [final] = rpc([('eth_getBlockByNumber', ['finalized', False])])
+    known = int(final['number'], 16), int(final['timestamp'], 16)
     if max(times) > known[1]:
-        raise ValueError('The chain has not reached the requested time')
+        raise ValueError('The requested time is not finalized on chain yet')
     data = '0x883bdbfd' + ''.join(f'{x:064x}' for x in (32, 2, WINDOW, 0))  # observe([WINDOW, 0])
     out = {}
-    for at in sorted(times, reverse=True):  # newest first, so each search starts near the last one
+    for at in sorted(times, reverse=True):  # newest first, so the last block found is always the later bound
         known = block_before(at, known, rpc)
         out[at] = dollars(rpc([('eth_call', [{'to': pool, 'data': data}, hex(known[0])]) for pool, _, _ in POOLS.values()]))
     return out

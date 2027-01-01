@@ -26,23 +26,41 @@ def test_pools_give_dollars_with_either_token_order():
         assert usd == pytest.approx(wanted[coin], rel=2e-4)
 
 
-def chain(stamps):
+def chain(stamps, asked=None):
     """Synthetic chain: block n has time stamps[n]."""
     def rpc(calls):
+        if asked is not None:
+            asked.extend(calls)
         return [{'number': p[0], 'timestamp': hex(stamps[int(p[0], 16)])} for _, p in calls]
     return rpc
 
 
-def test_block_search_skips_empty_slots_in_both_directions():
+def test_block_search_is_exact_and_short_with_missed_slots():
     stamps, t = [], 1_000_000
     for n in range(4_000):
-        t += 12 if n % 97 else 48  # some slots are empty
+        t += 12 * (1 if n % 97 else 4) + (12 * 60 if n == 2_000 else 0)  # single gaps and one 12-minute outage
         stamps.append(t)
-    rpc = chain(stamps)
-    for known in (900, 1_500, 2_600):  # well inside the chain: a guess can overshoot
-        for target in (stamps[1_000], stamps[1_200] + 5, stamps[1_200] - 1, stamps[2_500]):
-            n, at = onchain.block_before(target, (known, stamps[known]), rpc)
+    targets = [stamps[1_000], stamps[1_200] + 5, stamps[1_200] - 1, stamps[2_000] - 1, stamps[1_999] + 300, stamps[3_500] + 11]
+    for known in (3_600, 3_999):
+        for target in targets:
+            asked = []
+            n, at = onchain.block_before(target, (known, stamps[known]), chain(stamps, asked))
             assert at == stamps[n] <= target < stamps[n + 1]
+            assert len(asked) <= 25
+
+
+def test_known_block_at_the_target_needs_no_search():
+    assert onchain.block_before(500, (7, 500), None) == (7, 500)
+
+
+def test_stale_block_answer_is_refused():
+    with pytest.raises(ValueError, match='Asked for block 101'):
+        onchain.stamp(101, lambda calls: [{'number': hex(100), 'timestamp': hex(1200)}])
+
+
+def test_repeated_answer_ids_are_retried_then_refused():
+    with pytest.raises(OSError, match='repeated'):
+        onchain.rpc([('eth_call', [])], lambda part: [{'id': 0, 'result': '0x1'}] * 2, pause=lambda s: None)
 
 
 def test_failed_node_raises_after_retries():
@@ -66,5 +84,16 @@ def test_future_time_is_refused():
         if calls[0][0] == 'eth_call':
             return ['0x' + t[2:].rjust(64, '0') for _, a, b in onchain.POOLS.values() for t in (a, b)]
         return [{'number': '0x10', 'timestamp': '0x64'}]
-    with pytest.raises(ValueError, match='not reached'):
+    with pytest.raises(ValueError, match='not finalized'):
         onchain.marks([101], rpc)
+
+
+def test_sol_issuer_balances_use_pool_prices():
+    import json
+    from pathlib import Path
+    text = Path('site/weekly-seven.json').read_text()
+    assert 'coinbase' not in text.lower()
+    firms = json.loads(text)['firms']
+    prices = {(b['end'], b['price']) for k in ('FWDI', 'HSDT', 'DFDV', 'UPXI') for b in firms[k]['balances']
+              if b['end'] in ('2026-06-30', '2026-09-30')}
+    assert prices == {('2026-06-30', 73.38), ('2026-09-30', 118.09)}

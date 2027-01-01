@@ -98,9 +98,9 @@ def build(get=fetch, now=None, prior=None, marks=onchain.marks):
                 ends=[iso(end) for end, _ in clock.values()], stocks=stocks, coins=coins)
 
 
-def refresh(path):
+def refresh(path, recheck=False):
     prior = json.loads(path.read_text()) if path.exists() else None
-    panel = build(prior=prior)
+    panel = build(prior=None if recheck else prior)
     last = panel['days'][-1]
     if prior:
         if prior['days'][-1] > last:
@@ -117,4 +117,6 @@ def refresh(path):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('path', nargs='?', type=Path, default=ROOT / 'site/trader-prices.json')
-    refresh(parser.parse_args().path)
+    parser.add_argument('--recheck', action='store_true', help='Ask the chain for every coin price again, ignoring saved ones')
+    args = parser.parse_args()
+    refresh(args.path, args.recheck)

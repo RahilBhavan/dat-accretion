@@ -427,7 +427,7 @@
           "claims": 0,
           "other": 0,
           "support": "https://www.sec.gov/Archives/edgar/data/38264/000168316826007543/forward_ex9901.htm",
-          "price": 73.55
+          "price": 73.38
         },
         {
           "end": "2026-09-30",
@@ -440,7 +440,7 @@
           "claims": 0,
           "other": 0,
           "support": "https://www.sec.gov/Archives/edgar/data/38264/000168316826007543/forward_ex9901.htm",
-          "price": 118.06
+          "price": 118.09
         }
       ],
       "updates": [
@@ -483,7 +483,7 @@
           "debt": 0,
           "claims": 8100000,
           "other": 0,
-          "price": 73.55
+          "price": 73.38
         },
         {
           "end": "2026-09-30",
@@ -495,7 +495,7 @@
           "debt": 15000000,
           "claims": 9000000,
           "other": 0,
-          "price": 118.06
+          "price": 118.09
         }
       ],
       "updates": [
@@ -521,7 +521,7 @@
           "debt": 215821000,
           "claims": 0,
           "other": 101618000,
-          "price": 73.55
+          "price": 73.38
         },
         {
           "end": "2026-09-30",
@@ -533,7 +533,7 @@
           "debt": 351985000,
           "claims": 15812500,
           "other": 225933000,
-          "price": 118.06
+          "price": 118.09
         }
       ],
       "updates": [
@@ -667,7 +667,7 @@
           "debt": 227405907,
           "claims": 0,
           "other": 0,
-          "price": 73.55
+          "price": 73.38
         },
         {
           "end": "2026-09-30",
@@ -679,7 +679,7 @@
           "debt": 223711186,
           "claims": 0,
           "other": 0,
-          "price": 118.06
+          "price": 118.09
         }
       ],
       "updates": [
@@ -930,5 +930,6 @@
         59.23
       ]
     ]
-  }
+  },
+  "ethSource": "https://etherscan.io/address/0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640"
 }
