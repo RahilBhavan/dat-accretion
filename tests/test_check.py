@@ -71,3 +71,26 @@ def test_bitmine_weekly_eth_matches_the_filed_period_end_counts():
     assert all(r['ok'] for r in check.bmnr_filed_eth('data'))
     off, = check.bmnr_filed_eth('data', [('2026-08-31', 5_890_000, '2026-08-30', '10-K')])  # 0.19% apart
     assert not off['ok'] and not check.skipped(off)
+
+
+def test_release_record_is_bound_to_inputs(tmp_path):
+    import pytest
+
+    table = tmp_path / 'weekly.csv'
+    table.write_text('synthetic')
+    record = check.run(tmp_path, [ok])
+    check.verify_inputs(record, tmp_path)
+    with pytest.raises(ValueError, match='Missing weekly accounting'):
+        check.verify_release(record, tmp_path)
+    with pytest.raises(ValueError):
+        check.verify_release(dict(record, inputs_sha256=None), tmp_path)
+    table.write_text('revised')
+    with pytest.raises(ValueError):
+        check.verify_release(record, tmp_path)
+
+    def change(_):
+        table.write_text('changed while checking')
+        return ok(tmp_path)
+
+    assert check.run(tmp_path, [change])['status'] == 'fail'
+    assert check.run(tmp_path, [lambda _: [check.result('example', 'NOT COMPARED', True)]])['status'] == 'fail'

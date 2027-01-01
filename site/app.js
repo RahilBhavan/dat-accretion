@@ -415,7 +415,8 @@ function drawTotal() {
   const x = DATA.totals[STATE.firm], f = FIRM[STATE.firm];
   $('total-title').textContent = f.name + ' since ' + longDate(x.since) + ', in dollars to common';
   const nw = v => '<span class="nw">' + usd(v, true) + '</span>';
-  const why = x.checked_from ? nw(x.residual - x.residual_checked) + ' of it falls before ' + longDate(x.checked_from) + ', when the 8-Ks did not itemize cash flows. ' + nw(x.residual_checked) + ' falls in the weeks since, each checked against the filings.'
+  const since = x.residual_since ?? x.residual_checked;
+  const why = x.checked_from ? nw(x.residual - since) + ' of it falls before ' + longDate(x.checked_from) + ', when the 8-Ks did not itemize cash flows. ' + nw(since) + ' falls in the weeks since. Only periods with disclosed rounding limits are tested.'
     : STATE.firm === 'BMNR' ? 'BitMine\'s releases do not itemize cash flows, so no week is checked.' : 'It is mostly shares added on filed dates that no filing ties to an action.';
   $('total-note').innerHTML = 'Change in net coins per share × shares × coin price, added up by cause. The unexplained part is ' + nw(x.residual) + '. ' + why;
   const rows = [['Filed trades', x.actions, 'common'], ...(x.est_issuance ? [['Estimated issuance', x.est_issuance, 'est']] : []), [STATE.firm === 'SBET' ? 'Staking' : 'Dividends, interest', x.carry, 'carry'], ['Unexplained', x.residual, 'residual'],

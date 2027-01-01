@@ -3,13 +3,16 @@
 Source: glossary in the 2026-08-24 FWP,
 https://www.sec.gov/Archives/edgar/data/1050446/000119312526363557/d431748dfwp.htm
 In-the-money (s > conversion price) converts and prefs leave D/F and add their shares to S.
-Other debt (the secured term loan) is not deducted.
+The modeled debt subtotal excludes other secured facilities.
 
 Step 2 (`python -m dat.balances`): per stated 8-K week, C and R as stated, D and S from Q3 10-Q anchors and F from Q2 10-Q
 anchors, rolled by actions.csv -> data/balances.csv and data/weekly.csv; prints the R check (method.md).
 """
 import csv, os, sys
 from decimal import Decimal
+from dat.strategy_register import (AWARDS, CLASS_A as CLASS_A, CLASS_A_WEEK as CLASS_A_WEEK, CLASS_B, CONVERTS, EURUSD as EURUSD,
+    PREF_ANCHOR as PREF_ANCHOR, PREF_ANCHOR_DATE as PREF_ANCHOR_DATE, Q3_10Q as Q3_10Q, Q3_PERIOD as Q3_PERIOD, Q3_STRC, STRK_CONV,
+    SIGN, rolled, pref_notional, class_a)
 
 
 def net(coins, usd_assets, converts, prefs, basic_shares, awards, p, s):
@@ -34,54 +37,10 @@ def net(coins, usd_assets, converts, prefs, basic_shares, awards, p, s):
 
 
 # ---- Step 2: weekly state for Strategy (MSTR) -> data/balances.csv, data/weekly.csv ----
-Q3_10Q = 'https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm'  # filed 2026-11-02; reanchored from Q2 on 2026-11-15
-Q3_PERIOD = '2026-09-30'  # period of the Q3 10-Q the Strategy anchors (class A cover, awards, converts, preferred check) come from
-# converts (face, conv price), outstanding principal at 9/30 (Q3 10-Q, unchanged from Q2)
-CONVERTS = [
-    (1_010.0e6, 183.19),  # 2028
-    (1_500.0e6, 672.40),  # 2029
-    (800.0e6, 149.77),  # 2030A
-    (2_000.0e6, 433.43),  # 2030B
-    (603.659e6, 232.72),  # 2031
-    (800.0e6, 204.33),  # 2032
-]
-EURUSD = 1.147  # STRE: API-implied rate; Friday 12:30 NY fixing unpublished
-PREF_ANCHOR_DATE = '2026-06-30'  # Q2 10-Q notional per preferred, USD. The Q3 10-Q (9/30) gives the same STRF, STRK, STRD and
-# STRE; STRC differs only by repurchases executed but unsettled at 9/30 (see Q3_STRC), so these anchors are kept (decisions.md).
-PREF_ANCHOR = {'STRF': 1_283_969_000, 'STRC': 104_894_705 * 100, 'STRK': 1_402_074_000,
-               'STRD': 1_402_422_000, 'STRE': 775_000_000 * EURUSD}
-STRK_CONV = 1000.0  # STRK: $100 liquidation preference converts to 0.1 MSTR share
-# Class A as of 2026-10-25 (Q3 10-Q cover); the week ending 10/25's ATM sales are taken as included.
-CLASS_A, CLASS_A_WEEK = 402_714_357, '2026-10-25'
-CLASS_B = 19_640_250  # Q3 10-Q cover (10/25) and balance sheet, constant
-AWARDS = 3_872_240  # options 3,123,865 + RSU 633,296 + PSU 115,079, 10-Q 9/30, constant
 CHECK_FROM = '2026-08-02'
-# Q3 10-Q, 9/30: STRC shares issued 90,964,532 (settled basis) and $36.8M payable for STRC repurchased but not yet settled.
-Q3_STRC = (90_964_532 * 100, 36_800_000)
 STRC_CHECK = ('2026-09-20', 9_316_191_300)  # 93,161,913 sh x $100 (Step 0)
 BAL_FIELDS = ['firm', 'date', 'coins', 'usd_reserve', 'debt', 'pref_notional', 'shares_diluted', 'source']
 WEEK_FIELDS = ['firm', 'week_end', 'price_date', 'p', 's', 'q', 'm', 'n']
-SIGN = {'issue_common': 1, 'issue_pref': 1, 'sell_coin': 1, 'buy_coin': -1, 'retire_pref': -1,
-        'buyback_common': -1, 'carry': 1}
-
-
-def rolled(anchor, anchor_week, deltas, week):
-    """Level at week from anchor at anchor_week; deltas [(week_end, change)]. Changes dated after the
-    anchor and on or before week are added; changes after week up to the anchor are backed out."""
-    return (anchor + sum(v for w, v in deltas if anchor_week < w <= week)
-            - sum(v for w, v in deltas if week < w <= anchor_week))
-
-
-def pref_notional(actions, week):
-    """{ticker: notional USD at week}, anchored at the 6/30 10-Q, rolled by issue_pref/retire_pref units."""
-    return {t: rolled(a, PREF_ANCHOR_DATE, [(r['week_end'], SIGN[r['action']] * float(r['units'])) for r in actions
-                                           if r['ticker'] == t and r['action'] in ('issue_pref', 'retire_pref')], week)
-            for t, a in PREF_ANCHOR.items()}
-
-
-def class_a(actions, week):
-    return rolled(CLASS_A, CLASS_A_WEEK, [(r['week_end'], SIGN[r['action']] * float(r['units'])) for r in actions
-                                          if r['action'] in ('issue_common', 'buyback_common')], week)
 
 
 def dec(x):

@@ -11,24 +11,20 @@
      about weeks after the latest of them.
 4.   Residual test for every in-scope week (dat.engine.residual_test; MSTR from 2026-08-02). SharpLink residuals
      are reported per filed date, not tested (method.md).
-5.   Every unique actions.csv filing_url fetches from EDGAR (dat.edgar client: UA, 0.2s throttle; not cached).
-Network failures are failures. Writes <data_dir>/check.json {status, run_at, checks: [{name, compared, ok}]}.
+5.   Reparse the cited SEC documents and compare the weekly ledger and staking estimates.
+Network failures are failures. Writes <data_dir>/check.json {status, run_at, inputs_sha256, checks: [{name, compared, ok}]}.
 """
 import contextlib, datetime as dt, io, json, os, signal, sys
+from pathlib import Path
 from decimal import Decimal
 from dat.balances import load, read, read_behind, BMNR_FILED_ETH
+from dat.weekly_release import input_hashes, skipped, verify_inputs, verify_release
 
 TOL = 0.005
 
 
 def result(name, compared, ok):
     return {'name': name, 'compared': compared, 'ok': bool(ok)}
-
-
-def skipped(r):
-    """Nothing was tested (Strategy is held, the outside source is retired, or the figure is report only): does not
-    fail the check, and is not counted as a pass."""
-    return r['compared'].startswith('NOT COMPARED')
 
 
 def holdings_8k(f):
@@ -160,27 +156,34 @@ def residuals(data_dir):
 
 
 def filing_urls(data_dir):
-    """#5 GET each unique filing_url (EDGAR may reject HEAD); urllib raises on a non-2xx status. Body discarded."""
-    from dat.edgar import client
-    urls = sorted({r['filing_url'] for r in read(os.path.join(data_dir, 'actions.csv')) if r['filing_url']})
-    bad = []
-    for i, u in enumerate(urls, 1):
-        try:
-            client.get(u)
-        except Exception as e:
-            bad.append(u)
-            print(f'  FAIL {u}: {e}', flush=True)
-        if i % 10 == 0 or i == len(urls):
-            print(f'  fetched {i}/{len(urls)}, {len(bad)} failed', flush=True)
-    return [result('actions.csv filing_url fetch', f'{len(urls) - len(bad)} of {len(urls)} unique URLs returned 200'
-                                                   + (f'; failed: {", ".join(bad)}' if bad else ''), urls and not bad)]
+    """#5 Reparse fresh EDGAR responses. A successful HTTP status alone proves no amount."""
+    from dat.edgar import client, filings
+    from dat.weekly_sources import citations, verify, verify_dates
+    root = Path(data_dir)
+    actions, stated, prices, staking = (read(root / f'{name}.csv') for name in
+                                        ('actions', 'stated', 'prices', 'staking'))
+    verify_dates(citations(actions, stated), filings)
+    hashes, estimates = verify(actions, stated, prices, client.get)
+    matched = sorted(estimates.items()) == sorted((r['week_end'], r['eth_est']) for r in staking)
+    row = result('SEC ledger replay', f'{len(hashes)} documents, {len(actions)} actions, {len(stated)} balances. SEC filing dates match. '
+                 f'Staking estimates {"match" if matched else "differ"}.', matched)
+    row['documents_sha256'] = hashes
+    return [row]
 
 
-CHECKS = [kpi, bmnr_eth, bmnr_filed_eth, sbet_eth, residuals, sbet_residuals, filing_urls]
+def weekly_accounting(data_dir):
+    from dat.weekly_audit import audit
+    report = audit(data_dir)
+    return [result('Weekly accounting', f'{len(report.weekly)} balances and {len(report.attribution)} effects '
+                   'reconciled to the decimal calculation.', True)]
+
+
+CHECKS = [weekly_accounting, kpi, bmnr_eth, bmnr_filed_eth, sbet_eth, residuals, sbet_residuals, filing_urls]
 
 
 def run(data_dir='data', checks=CHECKS):
     """Run every check; an exception (network included) is a failed check, never a skip."""
+    inputs = input_hashes(data_dir)
     out = []
     for fn in checks:
         try:
@@ -191,8 +194,11 @@ def run(data_dir='data', checks=CHECKS):
             word = 'SKIP' if skipped(r) else 'PASS' if r['ok'] else 'FAIL'
             print(f"{word} {r['name']}: {r['compared']}")
         out += rs
-    ok = bool(out) and all(r['ok'] for r in out)
+    if inputs != input_hashes(data_dir):
+        out.append(result('input consistency', 'CSV inputs changed during the check', False))
+    ok = any(not skipped(r) for r in out) and all(r['ok'] for r in out)
     return {'status': 'pass' if ok else 'fail',
+            'inputs_sha256': inputs,
             'run_at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'checks': out}
 
 
@@ -204,8 +210,9 @@ def main(data_dir='data', checks=CHECKS):
         before = digest(data_dir)
         d = run(data_dir, checks)
         if digest(data_dir) != before:
-            d["status"] = "fail"
-        d["inputs_sha256"] = before
+            d['status'] = 'fail'
+        if checks is CHECKS:
+            d['calculation_sha256'] = before
     finally:  # an unexpected exception or SIGTERM still leaves a fail record
         with open(os.path.join(data_dir, 'check.json'), 'w') as f:
             json.dump(d, f, indent=1)

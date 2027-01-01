@@ -1,6 +1,7 @@
 """STRC share volume and filed flows. Volume covers the same sessions as MSTR."""
 import csv
 import datetime as dt
+import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -66,7 +67,17 @@ NOTICES = [
     ('2026-07-01', '2026-08-15', .12, '000119312526286871/mstr-20260629.htm'),
     ('2026-08-16', '2026-11-30', .12, '000119312526329565/mstr-20260803.htm'),
     ('2026-12-01', '2026-12-31', .12, '000119312526462151/mstr-20261116.htm'),
+    ('2027-01-01', '2027-01-31', .12, '000119312526498519/mstr-20261215.htm'),
 ]
+
+
+def due(today=None):
+    """A message once the latest stated STRC rate is within three days of lapsing, else None."""
+    until = dt.date.fromisoformat(NOTICES[-1][1])
+    if (until - (today or dt.date.today())).days > 3:
+        return None
+    return (f'The stated STRC rate covers record dates to {until}. Add the next notice from Strategy\'s 8-K to NOTICES '
+            'in dat/strc.py.')
 
 
 def monitor(directory, weeks):
@@ -103,4 +114,7 @@ def monitor(directory, weeks):
 
 
 if __name__ == '__main__':
-    refresh()
+    if '--due' in sys.argv:  # prints the reminder, if any, for the refresh workflow
+        print(due() or '')
+    else:
+        refresh()

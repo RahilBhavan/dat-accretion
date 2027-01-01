@@ -59,3 +59,15 @@ def test_december_note_near_par_followup():
     assert all((dt.date.fromisoformat(after['week_end']) - dt.date.fromisoformat(w['week_end'])).days == 7
                for w, after in pairs)
     assert all(w['market']['rate'] == (.115 if w['week_end'] < '2026-07-01' else .12) for w in rows)
+
+
+def test_latest_strc_notice_sets_the_rate_and_warns_before_it_lapses():
+    import datetime as dt
+    from dat import playbook, strc
+    starts = [dt.date.fromisoformat(n[0]) for n in strc.NOTICES]
+    ends = [dt.date.fromisoformat(n[1]) for n in strc.NOTICES]
+    assert all(s - e == dt.timedelta(days=1) for e, s in zip(ends, starts[1:]))  # no gap, no overlap
+    assert playbook.RATES['MSTR']['STRC'] == strc.NOTICES[-1][2]
+    assert playbook.RATE_UNTIL['MSTR'] == strc.NOTICES[-1][1]
+    assert strc.due(ends[-1] - dt.timedelta(days=4)) is None
+    assert str(ends[-1]) in strc.due(ends[-1])

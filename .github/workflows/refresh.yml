@@ -278,6 +278,13 @@ jobs:
           .github/scripts/alert_issue.sh "Firm held back" "$url $(grep '^held back' "$RUNNER_TEMP/refresh.log")" \
             ${{ steps.diff.outputs.held != 'changed' && 'if-missing' || '' }}
       # The hold's alert closes only when no firm is held (exit 0).
+      - name: remind when Strategy's stated STRC rate is about to lapse
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          message=$(python -m dat.strc --due)
+          [ -z "$message" ] || .github/scripts/alert_issue.sh "STRC rate notice needed" "$message" if-missing
       - name: resolve (close the open alert once a refresh succeeds again)
         if: success()
         env:
@@ -286,3 +293,4 @@ jobs:
           url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           .github/scripts/resolve_issue.sh "Weekly refresh failed" "$url"
           [ "${{ steps.refresh.outputs.code }}" != 0 ] || .github/scripts/resolve_issue.sh "Firm held back" "$url"
+          [ -n "$(python -m dat.strc --due)" ] || .github/scripts/resolve_issue.sh "STRC rate notice needed" "$url"

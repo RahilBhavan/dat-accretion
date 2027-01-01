@@ -7,13 +7,12 @@ Observed value to common is recomputed through the engine's states, so the bars 
 import operator
 import datetime as dt, itertools, json, math, os, sys
 from dat.balances import (read, read_behind, bmnr_s_bias, bmnr_flows, BMNR_10Q, BMNR_COUNT_URL, BMNR_A0, BMNR_A1, BMNR_LATER,
-                          bmnr_rsu, BMNR_DILUTIVE, SBET_BASIC)
+                          bmnr_rsu, BMNR_DILUTIVE, SBET_BASIC, staking_sensitivity, reserve_checks)
 from dat.engine import states, state_net, CHECK_FROM
 from dat.parse_bmnr import excluded_holdings
-from dat.filings import page_name
-from dat import daily, playbook
+from dat.filings import action_note, page_name
+from dat import daily, playbook, weekly_notes
 from dat.observation import issue, validate_metrics
-from dat.balances import staking_sensitivity, reserve_checks
 
 CATEGORIES = ['issue_common', 'buyback_common', 'issue_pref', 'retire_pref', 'coins', 'carry', 'residual']
 GROUP = {'est_issuance': 'issue_common', 'buy_coin': 'coins', 'sell_coin': 'coins'}  # attribution action -> bar
@@ -56,7 +55,7 @@ NOTES = [  # (group, text): estimate = an estimated figure; coverage = what is i
     'is unchecked and any unexplained change lands in the residual. Before 2026-08-23 R is the USD Reserve alone '
     '(USD Cash was established that week, funded by that week\'s MSTR sale proceeds). The 2026-06-30 quarter-end row carries R from the prior 8-K; the 2026-09-30 quarter-end row rolls R from the 9/27 8-K by filed cash flows.'),
     ('coverage', 'Residuals are report-only for Strategy weeks before 2026-08-02 and for every BitMine week. The residual test '
-    '(under 5% of the week\'s change, or within R rounding) applies to Strategy from 2026-08-02.'),
+    '(under 5% of the week\'s change, or within R rounding) applies from 2026-08-02 only to Strategy periods with a reserve check. September 30 is report only.'),
     ('convention', 'STRE is in EUR; it converts at 1.147 USD per EUR, the rate implied by Strategy\'s API. The Friday 12:30 PM New '
     'York fixing Strategy uses is not published.'),
     ('convention', 'Break-even prices use a $100 stated amount for STRC and a $100 liquidation preference for BMNP. After BitMine\'s '
@@ -77,8 +76,8 @@ def sbet_notes(stated):
         f'date, {dates[0]}, is its anchor.'),
         ('convention', 'SharpLink has no preferred, so it has no q and no rotation line. Its marks sit at q = 1 on the map, where the '
         'line m = q is m = 1: the break-even for issuing or buying back common.'),
-        ('estimate', 'SharpLink reports total ETH holdings as native ETH plus LsETH and weETH at the stated as-if-redeemed ETH '
-        'equivalence. The stated ETH change not explained by stated purchases is booked as carry, labeled inferred '
+        ('estimate', 'SharpLink counts native ETH plus LsETH, weETH and, from Q3, wstETH at their reported ETH '
+        'equivalents. These amounts assume redemption and do not measure immediate liquidity. The stated ETH change not explained by stated purchases is booked as carry, labeled inferred '
         'staking and LST accrual. BitMine has no such row, because its "acquired" figure already includes staking.'),
         ('coverage', 'SharpLink R is balance-sheet cash, stated only at quarter ends '
         f'({listed(r["week_end"] for r in stated if r["usd_reserve"])} in this period). Other dates roll '
@@ -177,10 +176,13 @@ def week_items(acts, attr, n, value_scale=None):
             raise ValueError(f"{r['firm']} {r['week_end']}: {r['action']} usd {a['usd']} differs from attribution {r['usd']}")
         # Same value to common as the bars, normalized before rounding to basis points.
         rate = fnum(r.get('dn_per_dollar'))
-        out.append({'per100': rate * value_scale * 100 if rate is not None and value_scale is not None else None,
+        note = action_note(a)
+        basis = ('inferred' if a['ticker'] == 'STAKE' else 'estimated' if 'estimated' in note
+                 else 'derived' if a['ticker'] == 'DIV' or '×' in note else 'filing-based')
+        out.append({'filed': a.get('filed'), 'basis': basis, 'per100': rate * value_scale * 100 if rate is not None and value_scale is not None else None,
                     'action': r['action'], 'ticker': r['ticker'], 'usd': float(a['usd']), 'units': float(a['units']),
                     'price': fnum(a['avg_price']), 'm': fnum(r['m']), 'q': fnum(r['q']),
-                    'bp': round(float(r['dn_exact']) / n * 1e4, 4), 'url': a['filing_url'], 'note': a['note'] or None})
+                    'bp': round(float(r['dn_exact']) / n * 1e4, 4), 'url': a['filing_url'], 'note': note or None})
     if any(left.values()):
         raise ValueError(f'actions.csv rows without attribution: {[k for k, v in left.items() if v]}')
     return out
@@ -296,15 +298,15 @@ def eth_per_share(data_dir='data'):
     check = {'from': BMNR_A0[0], 'to': BMNR_A1[0], 'estimate': round(unscaled), 'filed': BMNR_A1[1],
              'error': round(err), 'error_pct': round(100 * err / BMNR_A1[1], 3)}
     # Out of sample again: from each filed count, the unscaled estimate to the next filed count (BMNR_LATER).
-    later, prev_w, prev_n = [], a1_week, BMNR_A1[1]
+    later, prev_w, prev_n, prev_date = [], a1_week, BMNR_A1[1], BMNR_A1[0]
     for d, n, wk, what in counted:
         seg = [w for w in weeks if prev_w < w <= wk]
         est = math.fsum(max(float(flows[w][2]), 0) / close_on_or_before(prices, 'BMNR', w)[1] for w in seg)
         bt = math.fsum(float(a['units']) for a in actions if a['action'] == 'buyback_common' and a['week_end'] in seg)
         u = prev_n + est - bt
-        later.append({'from': prev_w, 'to': d, 'estimate': round(u), 'filed': n, 'error': round(u - n),
+        later.append({'from': prev_date, 'to': d, 'estimate': round(u), 'filed': n, 'error': round(u - n),
                       'error_pct': round(100 * (u - n) / n, 3), 'what': what})
-        prev_w, prev_n = wk, n
+        prev_w, prev_n, prev_date = wk, n, d
     check['later'] = later
     return {'weeks': rows, 'filed': filed, 'edgar_url': BMNR_EDGAR, 'check': check,
             'note': eth_note(check, s_bias_text(bias, bias_week)), 'bias_pct': round(100 * bias, 2), 'bias_week': bias_week}
@@ -350,12 +352,14 @@ def filing_pages(urls, site_dir='site'):
 
 def build(data_dir='data', online=False, site_dir='site', live_prices=False):
     path = lambda f: os.path.join(data_dir, f)
+    from dat import weekly_audit
+    audit = weekly_audit.audit(data_dir)
     all_w, all_a, all_act, all_bal, all_st = (read(path(f)) for f in
                                               ('weekly.csv', 'attribution.csv', 'actions.csv', 'balances.csv', 'stated.csv'))
     from dat.observation import validate_snapshot
     shared = validate_snapshot(all_w, all_st, read(path('prices.csv')))
     sensitivity = staking_sensitivity(data_dir)
-    weeks, headline = [], []
+    weeks, headline, reconciliations = [], [], []
     quotes = daily.closes(path('prices.csv'), live_prices)
     repriced, daily_status = {}, {}
     held = behind(data_dir)
@@ -367,6 +371,12 @@ def build(data_dir='data', online=False, site_dir='site', live_prices=False):
         bal = sorted(pick(all_bal), key=lambda b: b['date'])
         st_rows = sorted(pick(all_st), key=lambda r: r['week_end'])
         sts = states(firm, bal, weekly, st_rows, pick(all_act))
+        if firm == 'MSTR':
+            dated = weekly_notes.strategy(sts, pick(all_act))
+        elif firm == 'BMNR':
+            dated = weekly_notes.bitmine(pick(all_act))
+        else:
+            dated = weekly_notes.sharplink(sts, pick(all_act))
         tested = {x[0] for x in reserve_checks(st_rows, pick(all_act), CHECK_FROM[firm])
                   if x[4] is not None} if firm in CHECK_FROM else set()
         primary = {r['week_end']: r['filing_url'] for r in st_rows}
@@ -394,8 +404,11 @@ def build(data_dir='data', online=False, site_dir='site', live_prices=False):
                            actions_value=cents(math.fsum(v for c, v in val.items() if c != 'residual')),
                            observed=cents((cur['n'] - prev['n']) * S * p),
                            items=week_items([a for a in pick(all_act) if a['week_end'] == w], attr, cur['n'], S * p))
-            if attr:
                 row['filed_effect'] = cents(row['actions_value'] - row['value']['carry'] - row['est_issuance'])
+            row['evidence'] = audit.evidence[firm, w]
+            if w in dated:
+                row['evidence']['reconciliation'] = dated[w]
+                reconciliations.append({k: dated[w][k] for k in ('group', 'text', 'url')})
             row.update(control='5% or rounding' if w in tested and w >= CHECK_FROM[firm] else 'report only',
                        preferred_source='issue' if issue(r) else 'close' if r['q'] else None,
                        filed=next(x['filed'] for x in st_rows if x['week_end']==w))
@@ -424,6 +437,7 @@ def build(data_dir='data', online=False, site_dir='site', live_prices=False):
     notes = [{'group': g, 'text': n.replace('{s_bias}', s_bias_text(bias, bias_week)), 'url': None}
              for g, n in NOTES]
     notes.insert(1, bmnr_r_note(bmnr_url, online))
+    notes.extend(reconciliations)
     sbet = sorted((r for r in all_st if r['firm'] == 'SBET'), key=lambda r: r['week_end'])
     notes += [{'group': g, 'text': n, 'url': None} for g, n in sbet_notes(sbet)]
     totals = {}
@@ -435,10 +449,17 @@ def build(data_dir='data', online=False, site_dir='site', live_prices=False):
             ('residual', lambda w: w['value']['residual']), ('observed', lambda w: w['observed']),
             ('price', lambda w: w['price']), ('itm_flip', lambda w: w['itm_flip']))}
         x['actions'] = math.fsum(w['actions_value'] for w in att) - x['carry'] - x['est_issuance']
-        # Residual split at the first R-checked week (method.md): before it, unexplained R changes land in the residual.
+        # A holdings-only date after the cutoff may still lack an independent reserve check.
         start = CHECK_FROM.get(firm)
-        x['residual_checked'] = math.fsum(w['value']['residual'] for w in att if start and w['week_end'] >= start)
+        x['residual_since'] = math.fsum(w['value']['residual'] for w in att if start and w['week_end'] >= start)
+        x['residual_checked'] = math.fsum(w['value']['residual'] for w in att if w['control'] == '5% or rounding')
         totals[firm] = {**{k: cents(v) for k, v in x.items()}, 'since': ws[0]['week_end'], 'checked_from': start}
+    notes.append(dict(group='coverage', url=None, text='Historical figures use later filings to reconstruct earlier '
+                      'balances and share counts. They can differ from what was known on each date.'))
+    for firm, info in audit.coverage.items():
+        if info['status'] == 'stale':
+            notes.append(dict(group='coverage', url=None, text=f"{firm} holdings are {info['age_days']} days old "
+                              f"at build time. The last period ended {info['period']}."))
     check = load_check(path('check.json'))
     if check.get('status') == 'pass':
         from dat.receipt import verify
@@ -446,7 +467,8 @@ def build(data_dir='data', online=False, site_dir='site', live_prices=False):
             verify(check, data_dir)
         except (ValueError, KeyError, TypeError) as exc:
             check = {'status': 'unverified', 'reason': str(exc)}
-    return {'schema_version': 2, 'daily_status': daily_status, 'generated_at': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'title': title(headline),
+    return {'coverage': audit.coverage, 'history_basis': 'Retrospective reconstruction using later filings',
+            'schema_version': 2, 'daily_status': daily_status, 'generated_at': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'title': title(headline),
             'counts': counts_sentence(counts(all_w)), 'example': example(all_act, all_a, all_bal),
             'shared_dates': [{'holdings': w, 'prices': d} for w, d in shared],
             'categories': CATEGORIES, 'headline': headline, 'weeks': weeks, 'totals': totals, 'notes': notes, 'check': check,

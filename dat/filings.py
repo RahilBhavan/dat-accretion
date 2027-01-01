@@ -354,6 +354,8 @@ def render_body(blocks, base, marks, exhibit):
             out.append(marks.flush())
 
     def close_list():
+        nonlocal pending_bullet
+        pending_bullet = False
         if lst:
             emit('<ul>' + ''.join('<li>' + x + '</li>' for x in lst) + '</ul>')
             lst.clear()
@@ -495,7 +497,20 @@ ACTION = {'issue_common': 'Issue common', 'buyback_common': 'Buy back common', '
           'retire_pref': 'Retire preferred', 'buy_coin': 'Buy coin', 'sell_coin': 'Sell coin', 'carry': 'Carry'}
 
 
+def action_note(a):
+    # parse_sbet multiplies units by the stated average. Keep the filed approximation distinct.
+    if a.get('firm') == 'SBET' and a['action'] == 'buy_coin' and not a['note']:
+        note = 'USD derived from ETH units × stated average price'
+        if '/000149315226031202/' in a.get('filing_url', ''):
+            note += '. The filing reports approximately $16.1 million.'
+        return note
+    return a['note']
+
+
 def feeds(acts, stated):
+    derived = any(a['note'] != action_note(a) for a in acts)
+    if derived:
+        acts = [dict(a, note=action_note(a)) for a in acts]
     rows = []
     for s in stated:
         r = 'held ' + fmt_num(s['coins']) + (' BTC' if s['firm'] == 'MSTR' else ' ETH')
@@ -519,7 +534,7 @@ def feeds(acts, stated):
             '<p class="muted">From <a href="../data/actions.csv">actions.csv</a> and <a href="../data/stated.csv">stated.csv</a>. '
             'Units are shares, preferred notional dollars or coins; usd is the dollar amount. Figures marked '
             '<mark>like this</mark> in the filing below appear in these rows. A blank note means the figure is filed; '
-            'otherwise the note says what was estimated.</p>'
+            'otherwise the note ' + ('explains the calculation' if derived else 'says what was estimated') + '.</p>'
             '<div class="tbl"><table class="data"><tr><th>week</th><th>action</th><th>ticker</th><th class="n">units</th>'
             '<th class="n">usd</th><th class="n">avg price</th>' + ('<th>note</th>' if any(a['note'] for a in acts) else '') + '</tr>' + ''.join(rows) + '</table></div></section>')
 
