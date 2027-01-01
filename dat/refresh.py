@@ -44,10 +44,17 @@ def newer(filings, period, reviewed=REVIEWED_AMENDMENTS):
 
 
 def reanchor_filings():
-    """[(firm, filing)] for each 10-Q/10-K (and /A) filed for a period after that firm's anchor."""
+    """Keep the later annual check for every issuer still eligible to advance."""
     from dat import edgar
-    return [(firm, f) for firm, cik, period in ANCHORS for form in ('10-Q', '10-K')
-            for f in newer(edgar.filings(cik, form, since=period), period)]
+    holds = []
+    for firm, cik, period in ANCHORS:
+        for form in ('10-Q', '10-K'):
+            found = newer(edgar.filings(cik, form, since=period), period)
+            if found:
+                holds.extend((firm, f) for f in found)
+                # The first quarterly hold already prevents this firm's refresh.
+                break
+    return holds
 
 
 def step(name, data_dir):
