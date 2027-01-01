@@ -163,9 +163,11 @@ def test_pages_runs_only_when_a_deploy_is_possible_and_the_page_could_change():
 # supersede_prs.sh: one open refresh PR at a time
 
 def test_supersede_closes_only_the_bots_older_refresh_prs(tmp_path):
-    pr = lambda n, branch, login='app/github-actions', base='main', fork=False: {
-        'number': n, 'headRefName': branch, 'baseRefName': base, 'isCrossRepository': fork, 'author': {'login': login}}
-    p, calls = run(tmp_path, 'supersede_prs.sh', ['refresh/2026-12-24-9'], [['pr list', [
+    def pr(n, branch, login='github-actions[bot]', base='main', fork=False):
+        return {'number': n, 'head': {'ref': branch, 'repo': {'id': 2 if fork else 1}},
+                'base': {'ref': base, 'repo': {'id': 1}}, 'user': {'login': login}}
+    p, calls = run(tmp_path, 'supersede_prs.sh', ['refresh/2026-12-24-9'], [['api --paginate', [
+        *[pr(i, 'unrelated') for i in range(100, 200)],
         pr(1, 'refresh/2026-12-23-8'), pr(2, 'refresh/2026-12-24-9'), pr(3, 'feat/x'), pr(4, 'refresh/2026-11-16-reanchor'),
         pr(5, 'refresh/2026-12-22'), pr(6, 'refresh/backfill', 'app/other', 'data'), pr(7, 'refresh/2026-12-21', 'someone'),
         pr(8, 'refresh/2026-12-21', base='data'), pr(9, 'refresh/2026-12-21', fork=True)]]])

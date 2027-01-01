@@ -66,7 +66,7 @@ def day(s):
     return dt.datetime.strptime(s, '%d-%b-%Y').date().isoformat()
 
 
-def read_zip(path):
+def read_zip(path, periods=QUARTERS):
     """[{cik, manager, period, filed, accession, restatement, lines: {(firm, instrument): [units, value]}}]"""
     zf = zipfile.ZipFile(path)
     want = re.compile(b'|'.join(p.encode() for p in PREFIX), re.I).search
@@ -90,7 +90,7 @@ def read_zip(path):
     out = []
     for r in tsv(zf, 'SUBMISSION.tsv'):
         period = day(r['PERIODOFREPORT'])
-        if period not in QUARTERS or not r['SUBMISSIONTYPE'].startswith('13F-HR'):
+        if period not in periods or not r['SUBMISSIONTYPE'].startswith('13F-HR'):
             continue
         a = r['ACCESSION_NUMBER']
         c = cover[a]
@@ -108,10 +108,12 @@ def positions(filings):
         if f['adds'] and key in book:
             for k, (u, v) in f['lines'].items():
                 cell = book[key]['lines'].setdefault(k, [0, 0])
+                book[key]['sources'].setdefault(k, []).append(f['accession'])
                 cell[0] += u
                 cell[1] += v
         else:
             book[key] = {'manager': f['manager'], 'accession': f['accession'],
+                         'sources': {k: [f['accession']] for k in f['lines']},
                          'lines': {k: list(v) for k, v in f['lines'].items()}}
     return book
 
@@ -134,13 +136,19 @@ def download():
     return out
 
 
+def citations(cik, accessions):
+    urls = [f"https://www.sec.gov/Archives/edgar/data/{cik}/{a.replace('-', '')}/{a}-index.htm"
+            for a in accessions]
+    return {'filing_url': urls[0], 'additional_filings': ' '.join(urls[1:])}
+
+
 def main():
     with ProcessPoolExecutor(max_workers=min(6, os.cpu_count() or 1)) as pool:
         filings = [f for part in pool.map(read_zip, download()) for f in part]
     book = positions(filings)
     rows = [{'firm': firm, 'instrument': ins, 'period': period, 'manager': b['manager'], 'cik': cik, 'units': u, 'value': v,
              'group': group_of(b['manager']) or '',
-             'filing_url': f"https://www.sec.gov/Archives/edgar/data/{cik}/{b['accession'].replace('-', '')}/{b['accession']}-index.htm"}
+             **citations(cik, b['sources'][firm, ins])}
             for (cik, period), b in book.items() for (firm, ins), (u, v) in b['lines'].items() if u]
     by = collections.defaultdict(list)
     for r in rows:
@@ -154,7 +162,7 @@ def main():
             'managers': len(rs), 'units': sum(r['units'] for r in rs), 'median_price': f'{price:.4f}'})
         keep += [r for i, r in enumerate(rs) if i < KEEP or r['group']]
     write('f13_holders.csv', [{k: v for k, v in r.items() if k != 'value'} for r in keep],
-          ['firm', 'instrument', 'period', 'manager', 'cik', 'units', 'group', 'filing_url'])
+          ['firm', 'instrument', 'period', 'manager', 'cik', 'units', 'group', 'filing_url', 'additional_filings'])
     write('f13_totals.csv', totals, ['firm', 'instrument', 'period', 'managers', 'units', 'median_price'])
     return 0
 

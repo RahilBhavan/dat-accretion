@@ -204,7 +204,6 @@ def gap_svg(d, firm, asof):
     for i, r in enumerate(rows):
         s.append(vbar(L + i * bw + 1, bw - 2, Y(0), Y(r['gap']), c if r is last else CONTEXT))  # accent: latest week only
         s.append(f'<text x="{cx(i):.1f}" y="{B + 28}" font-size="16" text-anchor="middle" fill="{MUTED}">{r["week_end"][5:]}</text>')
-    i = len(rows) - 1
     vy = Y(last['gap']) + (22 if last['gap'] < 0 else -8)
     s.append(f'<text x="{R:.1f}" y="{vy:.1f}" font-size="16" font-weight="700" text-anchor="end">'
              f'{MINUS if last["gap"] < 0 else "+"}{dollars(last["gap"])}</text>')
@@ -241,6 +240,7 @@ def ease(t):
 def replay(d, asof):
     pts = {f: {w['week_end']: (w['q'], w['m']) for w in d['weeks']
                if w['firm'] == f and w['m'] is not None and w['q'] is not None and w.get('preferred_source') != 'issue'} for f in ('MSTR', 'BMNR')}
+    issues = {(w['firm'], w['week_end']) for w in d['weeks'] if w.get('preferred_source') == 'issue'}
     dates = sorted(set(pts['MSTR']) | set(pts['BMNR']))
     qs = [q for f in pts for q, _ in pts[f].values()]
     ms = [m for f in pts for _, m in pts[f].values()]
@@ -318,7 +318,8 @@ def replay(d, asof):
                 s.append(f'<text x="{PX}" y="{y + 34}" font-size="22" fill="{SECOND}">{pref} {dollars(close)} · break-even {dollars(be)}</text>')
                 s.append(f'<text x="{PX}" y="{y + 70}" font-size="30" font-weight="700" fill="{COLOR[f]}">{dollars(g)} {side(g)}</text>')
             else:
-                s.append(f'<text x="{PX}" y="{y + 34}" font-size="22" fill="{MUTED}">{pref} not yet issued</text>')
+                status = 'issued, awaiting trading' if (f, dates[i]) in issues else 'no weekly close yet'
+                s.append(f'<text x="{PX}" y="{y + 34}" font-size="22" fill="{MUTED}">{pref} · {status}</text>')
             y += 120
         if cap:
             s.append(f'<text x="{PX}" y="{y + 17}" font-size="20" font-weight="600">Closest week for both firms</text>')

@@ -44,3 +44,10 @@ def test_usd_format():
     assert social.usd(-344011738) == '−$344M'
     assert social.usd(999_700_000) == '$1.00B' and social.usd(0, True) == '$0'
     assert social.tick_usd(-4e9, 4e9) == '\u2212$4B' and social.tick_usd(0, 4e9) == '$0' and social.tick_usd(-5, 1) == '\u2212$5'
+
+
+def test_issue_does_not_count_as_a_traded_close():
+    d = build('data')
+    frames, dates, _ = social.replay(d, '2026-12-27')
+    issue = dates.index('2026-06-14')
+    assert any('BMNP · issued, awaiting trading' in svg for svg in frames if dates[issue] in svg)
