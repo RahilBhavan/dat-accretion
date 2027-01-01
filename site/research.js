@@ -379,7 +379,9 @@
       note(
         link('weekly-seven.json', 'Download source inputs') +
           ' · ' +
-          link(coin === 'BTC' ? 'data/prices.csv' : seven.solSource, coin + ' daily prices') +
+          (coin === 'BTC'
+            ? link('data/prices.csv', 'BTC daily prices')
+            : link(seven.solSource, 'SOL/ETH price pool') + ' · ' + link(seven.ethSource, 'ETH/USDC price pool')) +
           (terms ? ' · ' + link(terms[0], 'SATS terms') + ' · ' + link(terms[1], 'SATA terms') : '') +
           ' · ' +
           link(href('report', ticker), 'Issuer report'),

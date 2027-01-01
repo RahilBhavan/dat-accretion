@@ -26,37 +26,46 @@ def test_clock_and_coverage():
         assert all(x > 0 and math.isfinite(x) for pair in marks for x in pair)
 
 
-def test_rebuild_uses_hour_ending_at_close_and_rejects_missing_prices():
-    # Restrict the downloaded records to the fields read by the adapter.
-    ends = [int(dt.datetime.fromisoformat(t).timestamp()) for t in PANEL['ends']]
-    now = int(dt.datetime.fromisoformat(PANEL['fetched']).timestamp())
-    candles = {}
-    for coin, marks in PANEL['coins'].items():
-        candles[coin] = []
-        for t, (spot, later) in zip(ends, marks, strict=True):
-            midnight = t - t % 86400 + 86400
-            for stamp, close in ((t, spot), (midnight, later)):
-                # Synthetic flat OHLC wrapper for the real close, with one unit of test volume.
-                candles[coin].append([stamp - 3600, close, close, close, close, 1])
+def saved_feed():
+    ends = [trader.unix(t) for t in PANEL['ends']]
 
     def get(url):
-        if 'coinbase' in url:
-            return candles[url.split('/')[-2].split('-')[0]]
         ticker = url.split('/')[-1].split('?')[0]
         meta = {'symbol': ticker, 'currency': 'USD', 'tradingPeriods': [[{'end': t}] for t in ends]}
         quote = {'close': PANEL['stocks'][ticker]}
         return {'chart': {'result': [{'meta': meta, 'timestamp': ends, 'indicators': {'quote': [quote]}}]}}
+    times = {}
+    for i, t in enumerate(ends):
+        for k, at in enumerate((t, t - t % 86400 + 86400)):
+            times[at] = {coin: series[i][k] for coin, series in PANEL['coins'].items()}
+    return get, trader.unix(PANEL['fetched']), times
 
-    assert trader.build(get, now) == PANEL
-    candles['BTC'].pop(-2)
+
+def test_rebuild_matches_the_saved_panel_and_rejects_a_missing_price():
+    get, now, times = saved_feed()
+    assert trader.build(get, now, marks=lambda wanted: {t: times[t] for t in wanted}) == PANEL
     with pytest.raises(KeyError):
-        trader.build(get, now)
+        trader.build(get, now, marks=lambda wanted: {t: times[t] for t in wanted[:-1]})
+
+
+def test_saved_coin_prices_are_reused_only_for_the_same_source_and_close():
+    get, now, times = saved_feed()
+    asked = []
+
+    def marks(wanted):
+        asked.append(len(wanted))
+        return {t: times[t] for t in wanted}
+    assert trader.build(get, now, prior=PANEL, marks=marks) == PANEL
+    trader.build(get, now, prior=dict(PANEL, coinSource='another source'), marks=marks)
+    moved = dict(PANEL, ends=[*PANEL['ends'][:-1], PANEL['ends'][-1].replace('T21', 'T18')])  # an early close
+    trader.build(get, now, prior=moved, marks=marks)
+    assert asked == [0, 360, 2]
 
 
 def test_failed_refresh_preserves_prior_file(tmp_path, monkeypatch):
     path = tmp_path / 'panel.json'
     path.write_text(json.dumps(PANEL))
-    monkeypatch.setattr(trader, 'build', lambda: {'days': PANEL['days'][:-1]})
+    monkeypatch.setattr(trader, 'build', lambda prior: {'days': PANEL['days'][:-1]})
     with pytest.raises(ValueError, match='newer'):
         trader.refresh(path)
     assert json.loads(path.read_text()) == PANEL
@@ -66,6 +75,6 @@ def test_unchanged_market_does_not_trigger_a_release(tmp_path, monkeypatch):
     path = tmp_path / 'panel.json'
     original = json.dumps(PANEL)
     path.write_text(original)
-    monkeypatch.setattr(trader, 'build', lambda: dict(PANEL, fetched='later'))
+    monkeypatch.setattr(trader, 'build', lambda prior: dict(PANEL, fetched='later'))
     trader.refresh(path)
     assert path.read_text() == original
