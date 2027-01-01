@@ -7,6 +7,17 @@ site, a one-page memo, and the CSVs plus engine behind them.
 The original spec (it included outreach, so it stayed out of this public repo) is no longer on disk (checked
 2026-10-14). Steps 0 to 6 are built; the source of truth is now `.claude/rules/*` and `docs/decisions.md`.
 
+## Where things are (2027-01-01)
+
+| Part | Source | Published at |
+|---|---|---|
+| Filing ledger, engine, memo, weekly pages | this repository | https://rahilbhavan.github.io/dat-accretion/ (rebuilt by `pages.yml`) |
+| DAT Research: screener, company desk, and a copy of the weekly pages | a private repository, which takes its data from `main` here | https://dat.rahilbhavan.com/ |
+| Research note | the personal website repository | https://treasury.rahilbhavan.com/ |
+
+Fix a weekly figure or parser here first. DAT Research then picks it up, and its own design is kept.
+`terminal/student.py` and `terminal/share/` are the public student lab. The rest of the research terminal is private.
+
 ## Stack
 
 Python 3.12, stdlib only (pytest for tests). One `python -m dat.<module>` per step. Static site in `site/`.

@@ -1,6 +1,6 @@
 'use strict';
 
-// Coinbase hourly candles end at the equity close. This is a retrospective comparison.
+// Coin prices are on-chain averages ending at the equity close. This is a retrospective comparison.
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports;
   const model = node ? require('./playbook-model.js') : root.PlaybookModel;
@@ -112,7 +112,7 @@
     };
     const lines = rows.map(row => {
       const record = {...row, sessions, stockSource: 'Yahoo Finance USD close',
-        coinSource: 'Coinbase USD at US stock close'};
+        coinSource: 'Uniswap 10-minute average at US stock close'};
       return fields.map(key => cell(record[key])).join(',');
     });
     return [fields.join(','), ...lines, ''].join('\r\n');
@@ -190,7 +190,7 @@
         <p>Each prior window ends by the opening date and uses its own earlier beta. Prior windows can overlap.
         The count compares absolute gaps. “Least frequent” sorts the fraction as large, smallest first.
         A missing date in the fit or the comparison window relative to peers blocks the result.</p>
-        <p>Yahoo Finance stock closes exclude dividends. Coinbase hourly candles end at the scheduled US stock close, including early closes.
+        <p>Yahoo Finance stock closes exclude dividends. Coin prices are ten-minute averages from Uniswap pools, ending at the scheduled US stock close, including early closes.
         The midnight comparison shifts both coin marks to the following 00:00 UTC and holds beta fixed.
         <a href="trader-prices.json" download>Prices, UTC timestamps and source URLs</a>.</p>
       </details>

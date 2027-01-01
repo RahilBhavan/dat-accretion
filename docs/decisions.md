@@ -298,3 +298,12 @@ common deal prices to that basis and keep filed prices alongside. Verify against
 Daily paths use log prices to keep large moves legible. The history includes predecessor trading and begins
 at the first available close within the window. Two investor sales use the transaction dates verified in
 13D amendments 000110465926041001 and 000149315226046897. Build offline with `python -m dat.capital`.
+
+## Coin prices beside stock closes, 2027-01-01
+
+| # | decision | why | alternative |
+|---|---|---|---|
+| P1 | The stock comparison page prices BTC, ETH and SOL from Uniswap v3 pools on Ethereum, as a ten-minute average ending at the US close and at 00:00 UTC (`dat/onchain.py`). | Coinbase's terms bar publishing its prices or figures derived from them. Pool prices are calculated here from public chain data, and anyone with an archive node can repeat them. Over 180 sessions the median gap to the replaced prices at the US close was 0.12% for BTC, 0.06% for ETH and 0.19% for SOL; the largest was 0.81%. | A vendor feed: each free one reviewed bars commercial use, redistribution or both. |
+| P2 | BTC is priced through WBTC/WETH and WETH/USDC. | On 20 sampled days the median gap to CoinGecko's close was 0.055%, against 0.149% for the WBTC/USDC pool, whose fee is six times higher. | The single WBTC/USDC pool. |
+| P3 | The page says that BTC is WBTC, SOL is Wormhole SOL and the dollar is USDC. | If one loses its peg, the price is wrong. | Presenting them as exchange prices. |
+| P4 | The weekly engine still uses CoinGecko's daily closes (R9). | Changing them would move every published weekly figure. That needs its own decision. | Switching both at once. |

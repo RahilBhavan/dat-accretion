@@ -1,4 +1,4 @@
-"""Match US stock closes to Coinbase candles ending at the exchange close and UTC midnight.
+"""Match US stock closes to coin prices at the exchange close and at UTC midnight (dat/onchain.py).
 
 Run separately from the filing refresh. Never publish a partial or older panel on failure.
 """
@@ -11,10 +11,11 @@ import time
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+from dat import onchain
+
 ROOT = Path(__file__).resolve().parents[1]
 NY = ZoneInfo('America/New_York')
 YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1y&interval={}'
-COIN = 'https://api.exchange.coinbase.com/products/{}-USD/candles?granularity=3600'
 COINS = {'MSTR': 'BTC', 'BMNR': 'ETH', 'SBET': 'ETH', 'ASST': 'BTC', 'XXI': 'BTC',
          'NAKA': 'BTC', 'FWDI': 'SOL', 'HSDT': 'SOL', 'DFDV': 'SOL', 'UPXI': 'SOL'}
 
@@ -32,6 +33,10 @@ def fetch(url):
 
 def iso(t):
     return dt.datetime.fromtimestamp(t, dt.UTC).isoformat().replace('+00:00', 'Z')
+
+
+def unix(text):
+    return int(dt.datetime.fromisoformat(text).timestamp())
 
 
 def sessions(payload, now):
@@ -59,7 +64,16 @@ def equities(payload, symbol):
             if p is not None and math.isfinite(p) and p > 0}
 
 
-def build(get=fetch, now=None):
+def known(prior, clock):
+    """Coin marks already saved for the same close, from the same source. Past blocks never change."""
+    if not prior or prior.get('coinSource') != onchain.SOURCE:
+        return {}
+    saved = {d: (unix(end), i) for i, (d, end) in enumerate(zip(prior['days'], prior['ends']))}
+    return {t: {coin: series[saved[d][1]][k] for coin, series in prior['coins'].items()}
+            for d, pair in clock.items() if d in saved and saved[d][0] == pair[0] for k, t in enumerate(pair)}
+
+
+def build(get=fetch, now=None, prior=None, marks=onchain.marks):
     now = int(time.time()) if now is None else now
     sources = []
 
@@ -74,30 +88,24 @@ def build(get=fetch, now=None):
         if missing := clock.keys() - bars.keys():
             raise ValueError(f'{symbol} missing closes {sorted(missing)}')
         stocks[symbol] = [bars[day] for day in clock]
-    coins = {}
-    start = min(x[0] for x in clock.values()) - 3600
-    stop = max(x[1] for x in clock.values())
-    for coin in sorted(set(COINS.values())):
-        closes = {}
-        for a in range(start, stop, 288 * 3600):
-            b = min(stop, a + 288 * 3600)
-            url = COIN.format(coin) + f'&start={iso(a)}&end={iso(b)}'
-            for t, low, high, opening, close, volume in read(url):
-                if a <= t < b and math.isfinite(close) and 0 < low <= close <= high and volume > 0:
-                    closes[t + 3600] = close  # Coinbase timestamps mark the start of a bucket.
-        coins[coin] = [[closes[end], closes[midnight]] for end, midnight in clock.values()]
-    return dict(fetched=iso(now), sources=sources, days=list(clock),
+    found = known(prior, clock)
+    found |= marks([t for pair in clock.values() for t in pair if t not in found])
+    coins = {coin: [[found[end][coin], found[midnight][coin]] for end, midnight in clock.values()]
+             for coin in sorted(set(COINS.values()))}
+    if not all(math.isfinite(x) and x > 0 for series in coins.values() for pair in series for x in pair):
+        raise ValueError('Unusable coin price')
+    return dict(fetched=iso(now), sources=sources + onchain.LINKS, coinSource=onchain.SOURCE, days=list(clock),
                 ends=[iso(end) for end, _ in clock.values()], stocks=stocks, coins=coins)
 
 
 def refresh(path):
-    panel = build()
+    prior = json.loads(path.read_text()) if path.exists() else None
+    panel = build(prior=prior)
     last = panel['days'][-1]
-    if path.exists():
-        prior = json.loads(path.read_text())
+    if prior:
         if prior['days'][-1] > last:
             raise ValueError('Refusing to overwrite newer marks')
-        if all(prior.get(k) == panel[k] for k in ('days', 'ends', 'stocks', 'coins')):
+        if all(prior.get(k) == panel[k] for k in ('days', 'ends', 'stocks', 'coins', 'coinSource')):
             print(f'Unchanged marks through {last}')
             return
     tmp = path.with_suffix('.json.tmp')

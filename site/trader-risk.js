@@ -154,7 +154,7 @@
       <details class="risk-method"><summary>Assumptions and sources</summary>
         <p>The starting example assumes 100 long shares, a $500 loss budget and zero costs. Each interval applies observed percentage moves to the latest stock notional independently. No compounding. One basis point is 0.01% of absolute coin notional, charged once for the round trip. Stock costs, borrowing, funding, taxes, dividends and margin calls are excluded.</p>
         <p>The position uses the latest 63 matched returns for beta. The replay refits the slope with an intercept for each interval using 63 returns ending one observation before its opening date. A negative beta puts both legs on the same side. Fixed ratios stay constant.</p>
-        <p>Yahoo Finance stock closes and Coinbase hourly candles at the same US session end. Each move runs between adjacent matched dates and can span weekends. Closing marks do not guarantee an executable fill.</p>
+        <p>Yahoo Finance stock closes, and ten-minute average coin prices from Uniswap pools at the same US session end. Each move runs between adjacent matched dates and can span weekends. Closing marks do not guarantee an executable fill.</p>
       </details>`;
     const form = root.querySelector('.risk-form'), out = root.querySelector('.risk-result');
     const field = (key) => form.querySelector('[name="' + key + '"]');

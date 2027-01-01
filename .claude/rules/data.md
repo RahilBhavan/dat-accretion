@@ -14,6 +14,7 @@
 | SharpLink Q2 10-Q | shares, cash, warrants, awards, net proceeds, treasury cost | anchor; reanchor on Q3 10-Q |
 | `https://query1.finance.yahoo.com/v8/finance/chart/<TICKER>` | MSTR STRC STRK STRF STRD BMNR BMNP SBET closes | |
 | CoinGecko | BTC, ETH daily closes | |
+| Uniswap v3 pools on Ethereum (`dat/onchain.py`) | BTC, ETH, SOL beside each US stock close (`dat/trader.py`) | 10-minute average; WBTC, Wormhole SOL and USDC stand in for BTC, SOL and USD; replaced Coinbase 2027-01-01, whose terms bar publishing its prices |
 | strategicethreserve.xyz | independent ETH holdings check | winding down since 2026-10-25; no replacement found (B17) |
 | BitMine 10-Q and 10-K, ETH units | period-end check of the weekly releases, 0.1% (B17) | 5/31 and 8/31; add each new one |
 | 13D, 13G, resale prospectuses (ten firms) | `data/capital/`: investors and holders | `dat/backers.py`; resale rows must sum to the registered total |
