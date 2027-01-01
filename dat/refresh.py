@@ -44,10 +44,19 @@ def newer(filings, period, reviewed=REVIEWED_AMENDMENTS):
 
 
 def reanchor_filings():
-    """[(firm, filing)] for each 10-Q/10-K (and /A) filed for a period after that firm's anchor."""
+    """Check later periods and current amendments, with one observation cutoff per issuer.
+
+    Both forms use the fresh submissions response read here after parsing. Filings
+    appearing after that response wait for the next run, including late 10-K/As.
+    """
     from dat import edgar
-    return [(firm, f) for firm, cik, period in ANCHORS for form in ('10-Q', '10-K')
-            for f in newer(edgar.filings(cik, form, since=period), period)]
+    out = []
+    for firm, cik, period in ANCHORS:
+        recent = edgar.recent_filings(cik)
+        for form in ('10-Q', '10-K'):  # first hold wins in main()
+            filings = edgar.filter_filings(cik, recent, form, since=period)
+            out.extend((firm, f) for f in newer(filings, period))
+    return out
 
 
 def step(name, data_dir):

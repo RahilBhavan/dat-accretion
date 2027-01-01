@@ -50,7 +50,16 @@ client = SECClient(UA)
 
 def filings(cik, form='8-K', since='2026-06-01'):
     """Filings of `form` (and `form`/A) filed on or after `since`, oldest first."""
-    recent = json.loads(client.get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json'))['filings']['recent']
+    return filter_filings(cik, recent_filings(cik), form, since)
+
+
+def recent_filings(cik):
+    """Read a fresh submissions index for this issuer."""
+    return json.loads(client.get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json'))['filings']['recent']
+
+
+def filter_filings(cik, recent, form, since):
+    """Build new filing rows from the supplied index, including amendments."""
     out = []
     for i, f in enumerate(recent['form']):
         if f in (form, form + '/A') and recent['filingDate'][i] >= since:
