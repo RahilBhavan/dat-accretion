@@ -9,7 +9,7 @@ async function check() {
     const page = await browser.newPage({ offline: true })
     page.on('pageerror', e => errors.push(e.message))
     page.on('request', r => { if (/^https?:/.test(r.url())) errors.push(r.url()) })
-    for (const width of [1440, 390, 320]) {
+    for (const width of [1440, 1000, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 850 })
       for (const [path, weekly] of [[process.argv[2], false], [process.argv[3], true]]) {
         await page.goto(pathToFileURL(path).href)
@@ -23,7 +23,17 @@ async function check() {
           await page.click('#reset')
         }
         assert.equal(await page.innerText('#mode'), 'Synthetic example')
-        await page.click('[data-key="SYN02"]')
+        assert.equal(await page.getAttribute('[aria-pressed="true"][data-key]', 'data-key'), 'SYN02')
+        assert.match(await page.innerText('.lesson'), /Units per share -19.25%/)
+        await page.selectOption('#date', '2025-01-01')
+        assert.equal(await page.locator('.lesson').count(), 0)
+        await page.selectOption('#date', '2025-12-01')
+        await page.click('#compare')
+        assert.ok(await page.isVisible('dialog'))
+        await page.keyboard.press('Escape')
+        await page.focus('#try-issue')
+        await page.keyboard.press('Enter')
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'issue')
         await page.fill('#issue', '0.10')
         assert.match(await page.innerText('#effect'), /Dilutive/)
         await page.fill('#issue', '1000')
@@ -36,7 +46,7 @@ async function check() {
       }
     }
     assert.deepEqual(errors, [])
-    console.log('Both student editions passed offline at 1440, 390 and 320 px. No HTTP requests.')
+    console.log('Both student editions passed offline at 1440, 1000, 768, 390 and 320 px. No HTTP requests.')
   } finally {
     await browser.close()
   }

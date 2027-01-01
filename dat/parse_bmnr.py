@@ -7,7 +7,7 @@ holdings change, so the estimate (staked ETH x 7-day annualized yield x 7/365) i
 diagnostic only. Checks: stated dETH vs acquired vs staking estimate; rolled ETH vs
 strategicethreserve.xyz at the site's snapshot week.
 """
-import csv, json, os, re, sys, urllib.request, datetime as dt
+import csv, json, os, re, sys, urllib.error, urllib.request, datetime as dt
 from decimal import Decimal
 from dat.parse_mstr import blocks, iso, money, ulp, fmt, Skip, ACTION_FIELDS, STATED_FIELDS, DATE, MONEY
 
@@ -327,8 +327,17 @@ def ser(ticker, html=None):
     """(currentReserve ETH, snapshotDate) for `ticker` from strategicethreserve.xyz's server-rendered data."""
     if html is None:
         req = urllib.request.Request(SER_URL, headers={'User-Agent': 'dat-accretion rbhavanzim@gmail.com'})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            html = r.read().decode('utf-8', errors='replace')
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                html = r.read().decode('utf-8', errors='replace')
+        except urllib.error.HTTPError as exc:
+            # This source announced retirement in October 2026. On 2027-01-01
+            # its host replaced that notice with an explicit deployment pause.
+            if (exc.url == SER_URL and exc.code == 503 and
+                    exc.headers.get('X-Vercel-Error') == 'DEPLOYMENT_PAUSED'):
+                exc.close()
+                raise SourceRetired(f'{SER_URL} previously announced closure and is now paused (HTTP 503)') from exc
+            raise
     t = html.replace('\\"', '"')
     m = re.search(rf'"ticker":"{ticker}","currentReserve":(\d+(?:\.\d+)?)[^{{}}]*?"snapshotDate":"\$D(\d{{4}}-\d\d-\d\d)', t)
     if not m and 'winding down' in t:
