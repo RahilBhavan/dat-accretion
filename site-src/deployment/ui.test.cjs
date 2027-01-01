@@ -66,9 +66,14 @@ const assert = require('node:assert/strict'),
       await p.click('[data-start="94"]')
       await p.selectOption('#metric', 'price')
       assert.equal(await p.locator('#legend span').count(), 1)
+      const line = await p.locator('#chart polyline').elementHandle()
+      const endX = await p.getAttribute('#chart circle', 'cx')
       await p.focus('#month')
       await p.keyboard.press('ArrowLeft')
       assert.match(await p.innerText('#cursor'), /23.*Oct 2023/)
+      assert(await line.evaluate((el) => el.isConnected))
+      assert(Number(await p.getAttribute('#chart circle', 'cx')) < Number(endX))
+      assert.equal(await p.getAttribute('#month', 'aria-valuetext'), await p.innerText('#cursor'))
       await p.locator('#chart').click({ position: { x: 10, y: 80 } })
       assert.equal(await p.inputValue('#month'), '0')
       assert.equal(await p.innerText('#headline'), headline)
@@ -90,6 +95,28 @@ const assert = require('node:assert/strict'),
       await p.fill('#issue', '98')
       assert.match(await p.innerText('#headline'), /skipped/)
       assert.match(await p.innerText('#explain'), /below/)
+      assert.match(await p.innerText('#cohorts tbody tr:first-child'), /85\s+0$/)
+      await p.click('button[type=reset]')
+      await p.waitForFunction(() => document.querySelector('#headline').innerText.includes('7.71'))
+      assert.match(await p.innerText('#context'), /25 of 85/)
+      // Synthetic financing under severe cash stress. Scrub across a stopped plan in both directions.
+      const markers = await p.evaluate(() => {
+        const set = (id, value) => {
+          const el = document.getElementById(id)
+          el.value = value
+          el.dispatchEvent(new Event('input', { bubbles: true }))
+        }
+        set('senior', 0)
+        set('assets', 1)
+        set('cash', 100)
+        set('coupon', 50)
+        set('issue', 10)
+        return [24, 0, 24].map((month) => {
+          set('month', month)
+          return document.querySelectorAll('#chart circle').length
+        })
+      })
+      assert.deepEqual(markers, [0, 2, 0])
       await p.click('button[type=reset]')
       await p.waitForFunction(() => document.querySelector('#headline').innerText.includes('7.71'))
       await p.setViewportSize({ width: 320, height: 900 })

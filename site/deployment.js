@@ -72,12 +72,12 @@
       })
       .join('')
   }
-  const date = (i) =>
-    new Date(Date.UTC(2014, i, 1)).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      timeZone: 'UTC',
-    })
+  const monthLabel = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  })
+  const date = (i) => monthLabel.format(Date.UTC(2014, i, 1))
   for (let i = btcReturns.length - 24; i >= 12; i--)
     $('start').insertAdjacentHTML('beforeend', option(i, date(i), i === 94))
   const requested = new URLSearchParams(location.search).get('start')
@@ -107,8 +107,11 @@
     'BTC and buybacks',
   ]
   $('pick').innerHTML = strategies.map((l, i) => (l ? option(i, l, i === 3) : '')).join('')
-  const num = (v, d = 2) =>
-    v == null ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
+  const formats = [0, 1, 2].map(
+    (d) => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }),
+  )
+  const num = (v, d = 2) => (v == null ? '—' : formats[d].format(v))
+  const tick = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 5 })
   const money = (v, d = 2) => (v == null ? '—' : (v < 0 ? '−$' : '$') + num(Math.abs(v), d))
   const delta = (v) => (v == null ? '—' : (v > 0 ? '+' : '') + money(v))
   const table = (id, heads, rows, active = -1) => {
@@ -229,12 +232,18 @@
       context.append(a)
     }
   }
+  // The historical sweep depends on the assumptions and fixed returns, not the viewed plan or month.
+  let lastSweep
+  function historyStats(c) {
+    if (!lastSweep || Object.keys(c).some((k) => c[k] !== lastSweep.config[k]))
+      lastSweep = { config: c, rows: T.rolling(c, btcReturns) }
+    return lastSweep.rows
+  }
   let state
   function chart() {
     if (!state) return
     const { row, now } = state
-    const k = $('metric').value,
-      m = +$('month').value
+    const k = $('metric').value
     const fmt = (v) =>
       k === 'nav'
         ? money(v)
@@ -256,10 +265,8 @@
     const width = $('chart').clientWidth,
       height = width < 400 ? 188 : 235
     const left = width < 400 ? 56 : 82
-    state.axis = { left, width }
     const x = (i) => left + ((width - left - 7) * i) / 24
     const y = (v) => 14 + ((height - 42) * (max - v)) / (max - min)
-    const tick = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 5 })
     let svg = ''
     for (let i = 0; i <= count; i++) {
       const v = min + interval * i
@@ -282,7 +289,7 @@
       svg +=
         '<text text-anchor="middle" x="' + x(i * 6) + '" y="' + (height - 6) + '">' + i * 6 + '</text>'
     }
-    svg += '<path stroke="var(--field-muted)" opacity=".6" d="M' + x(m) + ' 10V' + (height - 25) + '"/>'
+    svg += '<path id="month-guide" stroke="var(--field-muted)" opacity=".6"/>'
     series.forEach((r, i) => {
       const stroke = i ? 'var(--metal)' : 'var(--signal)'
       svg +=
@@ -293,8 +300,7 @@
         ' points="' +
         r.ledger.map((p) => x(p.m) + ',' + y(p[k])).join(' ') +
         '"/>'
-      if (r.ledger[m])
-        svg += '<circle r="4" fill="' + stroke + '" cx="' + x(m) + '" cy="' + y(r.ledger[m][k]) + '"/>'
+      svg += '<circle r="4" fill="' + stroke + '"/>'
     })
     $('chart').innerHTML =
       '<svg role="img" aria-label="Synthetic financing, ' +
@@ -314,21 +320,34 @@
       '">' +
       svg +
       '</svg>'
-    const cursor = m + ' / 24' + (state.sim ? '' : ' · ' + date(state.start + m))
-    $('cursor').value = cursor
     $('window').textContent = k === 'price' ? 'Both plans use this BTC path' : 'Month by month'
-    $('month').setAttribute('aria-valuetext', cursor)
     $('legend').setAttribute('aria-live', 'polite')
-    $('legend').innerHTML = series
-      .map(
-        (r) =>
-          '<span>' +
-          (k === 'price' ? 'Rebased BTC price' : labels[r.id]) +
-          ' · ' +
-          (r.ledger[m] ? fmt(r.ledger[m][k]) : 'Stopped') +
-          '</span>',
-      )
-      .join('')
+    const guide = $('month-guide')
+    const markers = $('chart').querySelectorAll('circle')
+    const lines = $('chart').querySelectorAll('polyline')
+    // Keep the scales and lines until the metric, scenario or chart size changes.
+    function inspectMonth() {
+      const m = +$('month').value
+      guide.setAttribute('d', 'M' + x(m) + ' 10V' + (height - 25))
+      const cursor = m + ' / 24' + (state.sim ? '' : ' · ' + date(state.start + m))
+      $('cursor').value = cursor
+      $('month').setAttribute('aria-valuetext', cursor)
+      $('legend').innerHTML = series
+        .map((r, i) => {
+          const point = r.ledger[m]
+          const marker = markers[i]
+          if (point) {
+            if (!marker.isConnected) lines[i].after(marker)
+            marker.setAttribute('cx', x(m))
+            marker.setAttribute('cy', y(point[k]))
+          } else marker.remove()
+          const name = k === 'price' ? 'Rebased BTC price' : labels[r.id]
+          return '<span>' + name + ' · ' + (point ? fmt(point[k]) : 'Stopped') + '</span>'
+        })
+        .join('')
+    }
+    state.axis = { left, width, inspectMonth }
+    inspectMonth()
   }
   function render() {
     const sim = $('path').value === 'synthetic'
@@ -394,7 +413,7 @@
       now = rows[1]
     const period = sim ? 'Synthetic BTC · seed ' + c.seed : date(start) + ' – ' + date(start + 24)
     state = { c, rows, row, now, period, high: path.high, sim, start }
-    const rolling = sim ? null : T.rolling(c, btcReturns)
+    const rolling = sim ? null : historyStats(c)
     explainResult(row, now, c, rolling?.[id])
     chart()
     $('basis').textContent =
@@ -618,7 +637,7 @@
     const { left, width } = state.axis
     const fraction = (e.clientX - $('chart').getBoundingClientRect().left - left) / (width - left - 7)
     $('month').value = Math.round(24 * fraction)
-    chart()
+    state.axis.inspectMonth()
   }
   $('chart').onpointerdown = (e) => {
     $('chart').setPointerCapture(e.pointerId)
@@ -627,7 +646,11 @@
   $('chart').onpointermove = (e) => {
     if ($('chart').hasPointerCapture(e.pointerId)) inspect(e)
   }
-  $('settings').oninput = (e) => (['month', 'metric'].includes(e.target.id) ? chart() : render())
+  $('settings').oninput = (e) => {
+    if (e.target.id === 'month') state?.axis.inspectMonth()
+    else if (e.target.id === 'metric') chart()
+    else render()
+  }
   $('settings').onreset = () => {
     $('expanded').checked = false
     for (const panel of document.querySelectorAll('#settings details, details.sheet')) panel.open = false
