@@ -1,20 +1,20 @@
 {
  "status": "pass",
- "run_at": "2027-01-01T01:57:34Z",
+ "run_at": "2027-01-01T21:07:49Z",
  "checks": [
   {
    "name": "netSatsPerShare vs API",
-   "compared": "rebuilt 128,584.9662 vs API 128,828.1884: -0.189% (tolerance 0.5%); state from 8-K for week 2026-12-27 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm; the API may reflect a newer 8-K), BTC $49,156.00 (API latestPrice), MSTR $64.10 (Yahoo)",
+   "compared": "rebuilt 128,101.2688 vs API 128,346.4250: -0.191% (tolerance 0.5%); state from 8-K for week 2026-12-27 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm; the API may reflect a newer 8-K), BTC $48,746.00 (API latestPrice), MSTR $64.10 (Yahoo)",
    "ok": true
   },
   {
    "name": "amplification vs API",
-   "compared": "rebuilt 1.4472 vs API 1.4442: +0.210% (tolerance 0.5%); state from 8-K for week 2026-12-27 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm; the API may reflect a newer 8-K), BTC $49,156.00 (API latestPrice), MSTR $64.10 (Yahoo)",
+   "compared": "rebuilt 1.4527 vs API 1.4496: +0.214% (tolerance 0.5%); state from 8-K for week 2026-12-27 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm; the API may reflect a newer 8-K), BTC $48,746.00 (API latestPrice), MSTR $64.10 (Yahoo)",
    "ok": true
   },
   {
    "name": "BitMine ETH vs strategicethreserve.xyz",
-   "compared": "NOT COMPARED: strategicethreserve.xyz RETIRED, no independent ETH check: https://www.strategicethreserve.xyz/ says it is winding down and lists no BMNR holdings or snapshotDate; rolled ETH after the last site snapshot is not independently checked (stated holdings in the 8-Ks remain the source)",
+   "compared": "NOT COMPARED: strategicethreserve.xyz RETIRED, no independent ETH check: https://www.strategicethreserve.xyz/ previously announced closure and is now paused (HTTP 503); rolled ETH after the last site snapshot is not independently checked (stated holdings in the 8-Ks remain the source)",
    "ok": true
   },
   {
@@ -29,7 +29,7 @@
   },
   {
    "name": "SharpLink ETH vs strategicethreserve.xyz",
-   "compared": "NOT COMPARED: strategicethreserve.xyz RETIRED, no independent ETH check: https://www.strategicethreserve.xyz/ says it is winding down and lists no SBET holdings or snapshotDate; stated SharpLink ETH is not independently checked (stated holdings in the 8-Ks remain the source)",
+   "compared": "NOT COMPARED: strategicethreserve.xyz RETIRED, no independent ETH check: https://www.strategicethreserve.xyz/ previously announced closure and is now paused (HTTP 503); stated SharpLink ETH is not independently checked (stated holdings in the 8-Ks remain the source)",
    "ok": true
   },
   {
@@ -173,5 +173,5 @@
    "ok": true
   }
  ],
- "inputs_sha256": "b269a5d948a54e8c476748cb8e7b79787caae1b515bb584837fce2fcc2842649"
+ "inputs_sha256": "12bd7d9faa8e14a899a79e8a501f426f05af8a68e3c5573fd330fc324c8233cd"
 }
