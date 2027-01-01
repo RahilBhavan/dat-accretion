@@ -8,7 +8,8 @@ set -uo pipefail
 site=$1 sha=$2
 retries=${RETRIES:-24} wait=${WAIT:-30}
 dir=$(mktemp -d)
-names=$(git ls-tree --name-only "$sha" data/ | grep '\.csv$' | sed 's|^data/||')
+trap 'rm -f "$dir/want" "$dir/got"; rmdir "$dir"' EXIT
+names=$(git ls-tree -r --name-only "$sha" data/ | grep '\.csv$' | sed 's|^data/||')
 [ -n "$names" ] || { echo "no data/*.csv at $sha"; exit 1; }
 for attempt in $(seq "$retries"); do
   bad=

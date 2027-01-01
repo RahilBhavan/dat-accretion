@@ -5,11 +5,14 @@
 # repository, base main) with a comment; their branches stay, in case a person pushed to one.
 set -euo pipefail
 new=$1
-gh pr list --state open --limit 100 --json number,headRefName,baseRefName,isCrossRepository,author \
-  --jq '.[] | select(.headRefName | test("^refresh/[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]+)?$"))
-    | select(.author.login == "app/github-actions" and .baseRefName == "main" and (.isCrossRepository | not)) | "\(.number) \(.headRefName)"' |
+# Complete pagination before changing the set of open PRs.
+candidates=$(gh api --paginate 'repos/{owner}/{repo}/pulls?state=open&base=main&per_page=100' \
+  --jq '.[] | select(.head.ref | test("^refresh/[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]+)?$"))
+    | select(.user.login == "github-actions[bot]" and .base.ref == "main"
+      and .base.repo.id != null and .head.repo.id == .base.repo.id) | "\(.number) \(.head.ref)"')
 while read -r n branch; do
+  [ -n "$n" ] || continue
   [ "$branch" = "$new" ] && continue
   gh pr close "$n" --comment "Superseded by the refresh on $new, which rebuilds from the same filings and later ones." </dev/null
   echo "superseded: closed PR #$n ($branch)"
-done
+done <<< "$candidates"

@@ -40,7 +40,7 @@ RESALE = [
          covers='PIPE shares and pre-funded warrants, plus lead investor and advisor warrants'),
     dict(firm='HSDT', deal='HSDT-2025-09-PIPE', filed='2025-10-20', unit='shares', offered=2,
          url=f'{A}/1610853/000110465925100503/tm2528985-1_s3asr.htm', total=37_825_277 + 36_115_912 + 73_941_189 + 7_394_119,
-         supplement=f'{A}/1610853/000110465925112792/tm2531232d3_424b7.htm',
+         supplement_filed='2025-11-14', supplement=f'{A}/1610853/000110465925112792/tm2531232d3_424b7.htm',
          diff=4, why='rounding: the rows add to 4 more than the cover total once the November 14, 2025 supplement is applied',
          covers='PIPE shares, pre-funded warrants and one $10.134 warrant per share, plus advisor warrants'),
     dict(firm='DFDV', deal='DFDV-2025-04-NOTES-PIPE', filed='2025-05-21', unit='shares', offered=2,
