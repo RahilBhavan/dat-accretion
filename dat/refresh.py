@@ -44,19 +44,17 @@ def newer(filings, period, reviewed=REVIEWED_AMENDMENTS):
 
 
 def reanchor_filings():
-    """Check later periods and current amendments, with one observation cutoff per issuer.
-
-    Both forms use the fresh submissions response read here after parsing. Filings
-    appearing after that response wait for the next run, including late 10-K/As.
-    """
+    """Keep the later annual check for every issuer still eligible to advance."""
     from dat import edgar
-    out = []
+    holds = []
     for firm, cik, period in ANCHORS:
-        recent = edgar.recent_filings(cik)
-        for form in ('10-Q', '10-K'):  # first hold wins in main()
-            filings = edgar.filter_filings(cik, recent, form, since=period)
-            out.extend((firm, f) for f in newer(filings, period))
-    return out
+        for form in ('10-Q', '10-K'):
+            found = newer(edgar.filings(cik, form, since=period), period)
+            if found:
+                holds.extend((firm, f) for f in found)
+                # The first quarterly hold already prevents this firm's refresh.
+                break
+    return holds
 
 
 def step(name, data_dir):
