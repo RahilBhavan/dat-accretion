@@ -304,8 +304,8 @@ function resize() {
   if ($('plot')) $('plot').innerHTML = chart(currentRows)
 }
 window.addEventListener('resize', resize)
-function showSeries(issuers, synthetic) {
-  const label = synthetic ? 'Synthetic example' : 'Imported CSV'
+function showSeries(issuers, synthetic/*@LABEL_ARG@*/) {
+  const label = /*@LABEL@*/synthetic ? 'Synthetic example' : 'Imported CSV'
   $('mode').textContent = label
   $('title').textContent = 'Treasury analysis'
   $('subtitle').textContent = 'Compare balance growth, dilution and the value left for common shareholders.'
@@ -313,7 +313,7 @@ function showSeries(issuers, synthetic) {
     '<div class="layout"><aside><div><h3>Issuers · ' +
     issuers.size +
     '</h3><input type="search" id="find" aria-label="Find an issuer" placeholder="Filter issuers"></div><nav class="companies" aria-label="Issuers" id="issuers"></nav></aside><div class="stack" id="analysis"></div></div>'
-  let key = issuers.keys().next().value
+  let key = /*@DEFAULT@*/issuers.keys().next().value
   function list() {
     const q = $('find').value.toLowerCase()
     $('issuers').innerHTML =
@@ -462,7 +462,7 @@ function showSeries(issuers, synthetic) {
     stress()
     resize()
     paginate(cols, data)
-    financing(r, label)
+    financing(r, label)/*@LESSON@*/
     $('compare').onclick = () => comparison(issuers, r, label)
   }
   list()

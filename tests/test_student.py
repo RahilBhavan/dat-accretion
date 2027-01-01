@@ -60,3 +60,12 @@ def test_offline_student_page(monkeypatch):
     assert b"script-src 'sha256-" + base64.b64encode(hashlib.sha256(script).digest()) + b"'" in html
     assert b"MSTR" in html and b"MSTR" not in share.render()
     assert b"@WEEKLY@" not in html
+
+
+def test_student_changes_preserve_pinned_downloads():
+    # Release bytes from the parent commit, before adding the student lesson.
+    for legacy, digest in (
+        (True, "fe69cda4d5884f689f1f27321cbff8801a4b1c2e3b53d1133c6096b57061d3e2"),
+        (False, "9e7ad55a66a2e5095ac0c80a7a136b3e655bfc6ef23229dfcec3eb803dce72d0"),
+    ):
+        assert hashlib.sha256(share.render(legacy_v1=legacy)).hexdigest() == digest

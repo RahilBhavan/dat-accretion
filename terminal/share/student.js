@@ -4,8 +4,7 @@ function loadWeekly() {
   revision++
   $('alert').hidden = true
   $('reset').hidden = false
-  showSeries(weekly, false)
-  $('mode').textContent = 'Weekly data · includes estimates'
+  showSeries(weekly, false, 'Weekly data · includes estimates')
 }
 $('weekly').onclick = loadWeekly
 loadWeekly()

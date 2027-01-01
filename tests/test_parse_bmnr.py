@@ -328,3 +328,27 @@ def test_dec28_separates_totals_and_leaves_unexplained_eth_unbooked():
 def test_dec28_rejects_conflicting_or_unrecognized_values(old, new):
     with pytest.raises(ValueError):
         parse(DEC_TEXT.replace(old, new), DEC28, URL)
+
+
+@pytest.mark.parametrize('ticker', ['BMNR', 'SBET'])
+@pytest.mark.parametrize('code,marker,redirect,retired', [
+    (503, 'DEPLOYMENT_PAUSED', False, True),
+    (503, '', False, False),
+    (503, 'FUNCTION_THROTTLED', False, False),
+    (502, 'DEPLOYMENT_PAUSED', False, False),
+    (503, 'DEPLOYMENT_PAUSED', True, False),
+])
+def test_retired_provider_pause(monkeypatch, ticker, code, marker, redirect, retired):
+    from email.message import Message
+    from urllib.error import HTTPError
+    from dat.parse_bmnr import SER_URL
+
+    def paused(req, timeout):
+        headers = Message()
+        if marker:
+            headers['x-vercel-error'] = marker
+        raise HTTPError('https://example.org/' if redirect else SER_URL, code, 'Unavailable', headers, None)
+
+    monkeypatch.setattr('urllib.request.urlopen', paused)
+    with pytest.raises(SourceRetired if retired else HTTPError):
+        ser(ticker)

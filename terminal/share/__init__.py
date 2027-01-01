@@ -70,15 +70,33 @@ def render(*, legacy_v1=False, student=False, weekly=None):
         path.read_text(encoding="utf-8")
         for path in (ROOT / "LICENSE", FONTS / "OFL-ibm-plex-sans.txt", FONTS / "OFL-ibm-plex-mono.txt")
     )
+    if student:
+        css += "\n" + (BASE / "student.css").read_text(encoding="utf-8")
+        archivo = encode((FONTS / "archivo.woff2").read_bytes())
+        fonts += f"@font-face{{font-family:Archivo;font-weight:100 900;src:url(data:font/woff2;base64,{archivo}) format('woff2')}}"
+        licenses += "\n\n" + (FONTS / "OFL-archivo.txt").read_text(encoding="utf-8")
     script = (BASE / "viewer.js").read_text(encoding="utf-8")
+    # Empty hooks preserve the exact bytes and script hash of the archived offline viewer.
+    hooks = {
+        "LABEL_ARG": ", labelOverride",
+        "LABEL": "labelOverride ? labelOverride : ",
+        "DEFAULT": "synthetic ? 'SYN02' : ",
+        "LESSON": "\n    explainGrowth(first, r, label)",
+    }
+    for name, replacement in hooks.items():
+        marker = f"/*@{name}@*/"
+        if script.count(marker) != 1:
+            raise ValueError(f"Missing or repeated student hook: {name}")
+        script = script.replace(marker, replacement if student else "")
     for key, value in (("SAMPLE", synthetic()), ("LICENSES", licenses), ("FIELDS", FIELDS)):
         script = script.replace("'@" + key + "@'", json.dumps(value).replace("<", "\\u003c"))
     if (student and legacy_v1) or (weekly is not None and not student):
         raise ValueError("Student data requires the student edition")
     if student:
+        script += "\n" + (BASE / "lesson.js").read_text(encoding="utf-8")
         script = script.replace("= 'Treasury analysis'", "= 'Student treasury lab'")
         script = script.replace("Compare balance growth, dilution and the value left for common shareholders.",
-                                "Can holdings grow while tokens per share fall? Compare the two lines, then change the issue price to test dilution.")
+                                "Can holdings rise while tokens per share fall? Compare the two lines to see how dilution works.")
     if weekly is not None:
         extra = (BASE / "student.js").read_text(encoding="utf-8")
         script += "\n" + extra.replace("'@WEEKLY@'", json.dumps(weekly).replace("<", "\\u003c"))
@@ -91,6 +109,8 @@ def render(*, legacy_v1=False, student=False, weekly=None):
         if weekly is not None:
             template = template.replace('<button id="help">', '<button id="weekly">Weekly data</button><button id="help">')
         template = template.replace("@NOTICE@", (
+            '<p><a href="https://rahilbhavan.github.io/dat-accretion/" rel="noreferrer">Explore weekly SEC filings</a>'
+            ' · <a href="https://github.com/RahilBhavan/dat-accretion/tree/main/docs/course" rel="noreferrer">Course notes</a></p>'
             '<p role="note">DAT Research is a student educational project. '
             'Scenarios are hypothetical and do not provide investment advice.</p>'
         ))
