@@ -28,7 +28,6 @@ Step 6 of the build plan set one acceptance check for the whole project: `python
 |---|---|---|---|
 | 1-2 | `kpi` | rebuilt netSatsPerShare and amplification vs `api.strategy.com`, at the API's BTC price (`latestPrice`) and the latest saved MSTR price, which only decides which converts are in the money | 0.5% (`TOL = 0.005`) |
 | 3 | `bmnr_filed_eth` | BitMine's weekly ETH vs the count in its 10-Q and 10-K | 0.1% |
-| 3b | `sbet_eth` | SharpLink stated ETH vs the same site | 0.1%; fails over 42 days, measured from SharpLink's last filed date (decision L10); SKIP while the site is retired |
 | 4 | `residuals` | each MSTR week from 2026-08-02: residual vs 5% of the observed change, or vs the week's R rounding | whichever passes, named in the output |
 | 4b | `sbet_residuals` | SharpLink residual per filed date | report only: SKIP, left out of the pass count (O16) |
 | 5 | `filing_urls` | every unique `filing_url` in `actions.csv` fetches from EDGAR | all must return 200 |
@@ -58,7 +57,7 @@ flowchart LR
 The loop in `check.py` turns any exception into a failed result:
 
 ```python
-CHECKS = [kpi, bmnr_eth, sbet_eth, residuals, sbet_residuals, filing_urls]
+CHECKS = [weekly_accounting, kpi, bmnr_filed_eth, residuals, sbet_residuals, filing_urls]
 
 
 def run(data_dir='data', checks=CHECKS):

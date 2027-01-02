@@ -77,7 +77,7 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_no_checks_is_not_a_pass` | an empty run reported as a pass |
 | `test_residuals_offline_all_pass` | a committed in-scope Strategy week failing the residual test |
 | `test_crash_still_writes_fail_record` | a crash leaving no `check.json` |
-| `test_a_retired_source_and_report_only_residuals_are_not_counted_as_passes` | checks that compared nothing being counted as passes (decision O16) |
+| `test_an_untested_row_and_report_only_residuals_are_not_counted_as_passes` | checks that compared nothing being counted as passes (decision O16) |
 | `test_bitmine_weekly_eth_matches_the_filed_period_end_counts` | BitMine's weekly ETH drifting over 0.1% from the units its 10-Q and 10-K state (decision B17) |
 
 ## test_edgar.py
@@ -130,14 +130,12 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_date_before_prior_week_raises` | a release dated before the prior one |
 | `test_dividends_prose_and_table` | missing a BMNP dividend in prose or in a payment table |
 | `test_build_rows` | wrong usd, notes or dividend carry on BitMine rows (decision B6) |
-| `test_ser_reads_escaped_page_data` | failing to read the site's embedded data |
-| `test_site_check_at_snapshot_week_and_age` | the site check off tolerance or a stale snapshot not being labeled (decisions B9, B12) |
+| `test_report_rolls_acquired_eth_beside_the_stated_total` | the weekly ETH report hiding a gap between acquired and stated holdings |
 | `test_no_staking_carry_rows` | staking booked as carry for BitMine (decision B2) |
 | `test_holdings_change_without_acquired_raises` | a holdings change with no purchase sentence passing (decision B8) |
 | `test_bmnp_price_context_is_known` | the 10/12 sentence "BMNP was issued at $80 and last closed at $99.53" stopping the parser or being read as a sale (decision B12) |
 | `test_offering_closing_takes_the_last_past_year` | a December closing in a January release being dated to the wrong year (decision B15) |
 | `test_restated_closing_books_once_and_an_unbooked_one_raises` | an offering booked twice, or restated without ever being booked |
-| `test_ser_names_a_retired_site_and_still_fails_on_other_changes` | a page change being read as the site's retirement (decision B13) |
 | `test_cumulative_buyback_sentences_keep_the_weeks_figures` | year-to-date buybacks being booked as the week's (decision B14) |
 | `test_cumulative_buyback_figures_that_disagree_raise` | a restated week or year-to-date total that disagrees passing |
 | `test_unrecognised_buyback_total_still_raises` | a new kind of buyback total passing silently |
@@ -189,12 +187,10 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 | `test_summary_without_detail_raises` | a summary booked with no detailed sentence |
 | `test_equity_statement` | misreading the 10-Q equity statement, or an unknown row passing (decision L8) |
 | `test_build_rows_per_filed_date` | rows on dates SharpLink did not file, or wrong carry (949, 156, 2,057 ETH) (decisions L1, L4) |
-| `test_site_check_staleness_is_against_own_last_filing` | the site check failing while SharpLink is silent (decision L10) |
 | `test_later_10q_keeps_q2_net_proceeds_and_treasury_cost` | a Q3 10-Q overwriting Q2 figures (decision L9) |
 | `test_non_capital_8k_is_skipped` | a 5.02 or 5.07 8-K stopping the refresh |
 | `test_same_sentence_under_801_raises` | the same numbers under item 8.01 being skipped |
 | `test_action_after_last_holdings_date_is_pending_not_a_row` | an action with no filed date to hold it getting a row, or not being listed (decision L11) |
-| `test_check_labels_a_retired_site_and_passes` | the retired site failing SharpLink's check (decision B13) |
 | `test_1123_cumulative_weighted_average_repurchase` | misreading the 11/23 8-K's repurchase |
 | `test_1123_dollar_size_without_share_detail_raises` | a repurchase stated only in dollars passing |
 
