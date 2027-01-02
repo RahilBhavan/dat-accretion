@@ -64,12 +64,31 @@ for (const n of [1,5,21]) {
 }
 assert.ok(verified > 100 && missing > 0);
 
-// The running fit equals a fresh fit at every position, for every stock.
-for (const {pairs} of issuers) T.fits(pairs).forEach((quick, i) => {
-  const slow = T.fit(pairs, i);
-  assert.equal(quick === null, slow === null);
-  if (slow) { close(quick.beta, slow.beta); close(quick.r2, slow.r2); assert.deepEqual([quick.start, quick.end], [slow.start, slow.end]); }
-});
+// The running fit equals a fresh fit at every position: on every stock, and on synthetic series built to break it.
+function agree(pairs, name) {
+  T.fits(pairs).forEach((quick, i) => {
+    const slow = T.fit(pairs, i);
+    assert.equal(quick === null, slow === null, name + ' at ' + i);
+    if (!slow) return;
+    assert.ok(Math.abs(quick.beta - slow.beta) <= 1e-9 * Math.max(1, Math.abs(slow.beta)), name + ' beta at ' + i + ': ' + quick.beta + ' versus ' + slow.beta);
+    assert.ok(Math.abs(quick.r2 - slow.r2) <= 1e-9, name + ' r2 at ' + i);
+    assert.deepEqual([quick.start, quick.end], [slow.start, slow.end]);
+  });
+}
+for (const {ticker, pairs} of issuers) agree(pairs, ticker);
+const day = i => new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10);
+const series = (n, coin, stock) => Array.from({length: n}, (_, i) => [day(i), coin(i), stock(i), coin(i), '', i]);
+agree(series(67, i => i ? 100 : 99, i => 50 + Math.cos(i)), 'one move, then a flat coin');
+agree(series(300, i => i === 70 ? 1e6 : 100, i => 50 + Math.cos(i)), 'a spike enters and leaves');
+agree(series(300, i => 100 + 1e-7 * Math.sin(i) + (i < 90 ? 20 * Math.sin(i * i) : 0), i => 50 + Math.cos(i)), 'noise to near silence');
+agree(series(300, () => 100, i => 50 + Math.cos(i)), 'flat coin');
+let seed = 7;
+const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+for (let k = 0; k < 40; k++) {
+  const scale = 10 ** (-6 * random()), walk = () => { let v = 100; return Array.from({length: 320}, () => v *= 1 + (random() - .5) * (random() < .03 ? 1 : scale)); };
+  const a = walk(), b = walk();
+  agree(series(320, i => a[i], i => b[i]), 'random walk ' + k);
+}
 const {pairs} = issuers[0];
 const changed = structuredClone(pairs);
 changed.at(-2)[1] *= 2;
