@@ -53,7 +53,8 @@ def build():
 def collect(day, binary):
     """pipefail matters: a dropped download must fail the day, not shorten it."""
     command = 'set -o pipefail; curl -sSf --retry 3 --max-time 7200 "$1" | zcat | "${@:2}"'
-    done = subprocess.run(['bash', '-c', command, 'iex', URL.format(day), binary, *SYMBOLS], capture_output=True, text=True)
+    cutoff = str(int(close_time(day).timestamp()) * 10**9)
+    done = subprocess.run(['bash', '-c', command, 'iex', URL.format(day), binary, cutoff, *SYMBOLS], capture_output=True, text=True)
     if done.returncode:
         raise RuntimeError(f'{day}: {done.stderr.strip()[-300:]}')
     return rows(day, done.stdout)
@@ -65,9 +66,12 @@ def rows(day, output):
     if datetime.fromtimestamp(summary['last_ns'] / 1e9, UTC) < close.astimezone(UTC):
         raise RuntimeError(f'{day}: the file ends before the close')
     for r in items:
-        gap = (close.timestamp() - r['last_ns'] / 1e9) / 60 if 'last' in r else None
+        late = r['last_ns'] - int(close.timestamp()) * 10**9 if 'last' in r else None
+        if late is not None and late > 0:
+            raise RuntimeError(f"{day}: {r['symbol']} trade is after the close")
+        gap = None if late is None else -late / 60e9
         yield {'date': day.isoformat(), 'symbol': r['symbol'], 'last': r.get('last', ''),
-               'minutes_before_close': '' if gap is None else f'{gap:.3f}', 'last_size': r.get('last_size', ''),
+               'minutes_before_close': '' if gap is None else f'{gap:.6f}', 'last_size': r.get('last_size', ''),
                'odd_last': r.get('odd_last', ''), 'iex_volume': r['volume'], 'iex_trades': r['trades'], 'source': URL.format(day)}
 
 

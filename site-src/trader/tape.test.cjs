@@ -64,6 +64,12 @@ for (const n of [1,5,21]) {
 }
 assert.ok(verified > 100 && missing > 0);
 
+// The running fit equals a fresh fit at every position, for every stock.
+for (const {pairs} of issuers) T.fits(pairs).forEach((quick, i) => {
+  const slow = T.fit(pairs, i);
+  assert.equal(quick === null, slow === null);
+  if (slow) { close(quick.beta, slow.beta); close(quick.r2, slow.r2); assert.deepEqual([quick.start, quick.end], [slow.start, slow.end]); }
+});
 const {pairs} = issuers[0];
 const changed = structuredClone(pairs);
 changed.at(-2)[1] *= 2;

@@ -52,6 +52,37 @@
     return {...result, r2: Math.min(1, result.r2)};
   }
 
+  // The same least-squares fit at every closing position, for one pass over the changes. Each new change enters the window
+  // and the oldest leaves it, so a fit costs the same whatever the window length. Means are updated, not raw sums, so the
+  // result does not lose digits. Once per window length the fit restarts from the data, which stops rounding from building up.
+  function fits(pairs, count = lookback) {
+    const out = new Array(pairs.length).fill(null), x = [0], y = [0];
+    for (let i = 1; i < pairs.length; i++) {
+      x[i] = pairs[i][1] / pairs[i - 1][1] - 1;
+      y[i] = pairs[i][2] / pairs[i - 1][2] - 1;
+    }
+    let mx = 0, my = 0, xx = 0, yy = 0, xy = 0;
+    for (let i = count; i < pairs.length; i++) {
+      if (i % count === 0) {
+        mx = my = xx = yy = xy = 0;
+        for (let k = i - count + 1, n = 1; k <= i; k++, n++) {
+          const dx = x[k] - mx, dy = y[k] - my;
+          mx += dx / n; my += dy / n;
+          xx += dx * (x[k] - mx); yy += dy * (y[k] - my); xy += dx * (y[k] - my);
+        }
+      } else {
+        const ox = x[i - count], oy = y[i - count], px = mx, py = my;
+        mx += (x[i] - ox) / count; my += (y[i] - oy) / count;
+        xx += (x[i] - ox) * (x[i] - mx + ox - px);
+        yy += (y[i] - oy) * (y[i] - my + oy - py);
+        xy += (x[i] - mx) * (y[i] - py) - (ox - mx) * (oy - py);
+      }
+      if (!(xx > 0) || !(yy > 0) || session(pairs, i) - session(pairs, i - count) > longest) continue;
+      out[i] = {beta: xy / xx, r2: Math.min(1, xy * xy / (xx * yy)), start: pairs[i - count][0], end: pairs[i][0]};
+    }
+    return out;
+  }
+
   // Position of the close exactly `sessions` before the one at `end`, or -1 when that day has no price.
   function opening(pairs, end, sessions) {
     const target = session(pairs, end) - sessions;
@@ -59,10 +90,10 @@
     return -1;
   }
 
-  function measure(pairs, end, sessions) {
+  function measure(pairs, end, sessions, table) {
     const start = opening(pairs, end, sessions);
     if (start <= lookback) return null;
-    const reg = fit(pairs, start - 1, lookback);
+    const reg = table[start - 1];
     if (!reg) return null;
     const stockReturn = pairs[end][2] / pairs[start][2] - 1;
     const coinReturn = pairs[end][1] / pairs[start][1] - 1;
@@ -90,11 +121,12 @@
       if (start < 0) return {...base, reason: 'No free price ' + sessions + (sessions === 1 ? ' session' : ' sessions') + ' earlier'};
       const move = {start: pairs[start][0], stockStart: pairs[start][2], stockEnd: pairs[end][2],
         stockReturn: pairs[end][2] / pairs[start][2] - 1, coinReturn: pairs[end][1] / pairs[start][1] - 1};
-      const current = measure(pairs, end, sessions);
+      const table = fits(pairs);
+      const current = measure(pairs, end, sessions, table);
       if (!current) return {...base, ...move, reason: 'Too few closes for a beta'};
       let prior = 0, asLarge = 0;
       for (let i = lookback + 2; session(pairs, i) <= session(pairs, start); i++) {
-        const past = measure(pairs, i, sessions);
+        const past = measure(pairs, i, sessions, table);
         if (!past) continue;
         prior++;
         if (Math.abs(past.residual) >= Math.abs(current.residual)) asLarge++;
@@ -231,7 +263,7 @@
     section.dispatchEvent(new CustomEvent('trader-window', {bubbles: true, detail: {start, end}}));
   }
 
-  const api = {universe, valid, fit, opening, scan, sharedDates, csv, render};
+  const api = {universe, valid, fit, fits, opening, scan, sharedDates, csv, render};
   if (node) module.exports = api;
   else root.TraderTape = api;
 })(globalThis);

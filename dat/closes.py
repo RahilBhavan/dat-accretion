@@ -145,8 +145,7 @@ def book(data_dir='data', start='2025-04-01', iex=None):
         if not read(path):  # an empty source would silently delete every price that only it has
             raise ValueError(f'{path} is missing or empty')
     for r in read(iex):
-        # A trade a few seconds past the bell is part of the close. Anything later is not.
-        if r['last'] and -0.1 <= float(r['minutes_before_close']) <= IEX_AGE and r['date'] >= start:
+        if r['last'] and 0 <= float(r['minutes_before_close']) <= IEX_AGE and r['date'] >= start:
             out[r['date'], r['symbol']] = adjusted(r['symbol'], r['date'], float(r['last'])), 'IEX'
     for r in read(sec):
         key = r['date'], r['ticker']

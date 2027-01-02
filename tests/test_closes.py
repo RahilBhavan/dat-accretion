@@ -108,12 +108,48 @@ def test_trades_outside_the_last_two_minutes_are_dropped(tmp_path):
     close = iex.close_time(day).timestamp()
     summary = '{"packets":1,"messages":1,"first_ns":1,"last_ns":%d}\n' % int((close + 1) * 1e9)
     def row(seconds):
-        line = '{"symbol":"MSTR","volume":5,"trades":1,"last":61.39,"last_ns":%d,"last_size":100}\n' % int((close - seconds) * 1e9)
+        line = '{"symbol":"MSTR","volume":5,"trades":1,"last":61.39,"last_ns":%d,"last_size":100}\n' % (int(close) * 10**9 - round(seconds * 1e9))
         return next(iex.rows(day, line + summary))
     write(tmp_path / 'sec_closes.csv', closes.FIELDS, [dict(date='2026-12-01', ticker='MSTR', close='61.41', settled='2026-12-02', url=URL)])
-    for seconds, kept in ((119, True), (-2, True), (122, False), (-86_400, False)):
+    for seconds, kept in ((0, True), (120, True), (120.01, False)):
         write(tmp_path / 'iex_closes.csv', iex.FIELDS, [row(seconds)])
         assert (('2026-12-24', 'MSTR') in closes.book(str(tmp_path))) == kept, seconds
+    for seconds in (-.001, -86_400):
+        with pytest.raises(RuntimeError, match='after the close'):
+            row(seconds)
+    write(tmp_path / 'iex_closes.csv', iex.FIELDS, [dict.fromkeys(iex.FIELDS, '') | dict(date='2026-12-24', symbol='MSTR', last=1, minutes_before_close=-.001)])
+    assert ('2026-12-24', 'MSTR') not in closes.book(str(tmp_path))
+
+
+def pcap(*trades):
+    """A synthetic pcapng stream holding one TOPS 1.6 packet per (ns, flags, symbol, size, price, id)."""
+    import struct
+    out = b''
+    for seq, (ns, flags, symbol, size, price, ident) in enumerate(trades, 1):
+        message = struct.pack('<cBq8sIqq', b'T', flags, ns, symbol.ljust(8).encode(), size, round(price * 1e4), ident)
+        body = struct.pack('<H', len(message)) + message
+        tp = struct.pack('<BBHIIHHqqq', 1, 0, 0x8003, 1, 1, len(body), 1, 0, seq, ns)
+        ip = bytes([0x45]) + bytes(8) + bytes([17]) + bytes(10) + bytes(8)  # IPv4 header, then the UDP header
+        packet = bytes(12) + b'\x08\x00' + ip + tp + body
+        pad = packet + bytes(-len(packet) % 4)
+        size_ = 32 + len(pad)
+        out += struct.pack('<II', 6, size_) + struct.pack('<IIIII', 0, 0, 0, len(packet), len(packet)) + pad + struct.pack('<I', size_)
+    return out
+
+
+def test_the_collector_picks_the_last_round_lot_at_or_before_the_bell(tmp_path):
+    import json
+    import shutil
+    import subprocess
+    if not shutil.which('gcc'):
+        pytest.skip('needs gcc')
+    bell, ext, odd = 1_000_000_000_000, 0x40, 0x20
+    stream = pcap((bell - 9, 0, 'MSTR', 100, 61.10, 1), (bell, 0, 'MSTR', 100, 61.39, 2), (bell, odd, 'MSTR', 5, 61.38, 3),
+                  (bell + 1, 0, 'MSTR', 100, 99.0, 4), (bell + 2, ext, 'MSTR', 100, 98.0, 5), (bell + 3, 0, 'STRC', 100, 97.0, 6))
+    out = subprocess.run([iex.build(), str(bell), 'MSTR', 'STRC'], input=stream, capture_output=True, check=True).stdout
+    mstr, strc, _ = map(json.loads, out.splitlines())
+    assert (mstr['last'], mstr['last_ns'], mstr['odd_last']) == (61.39, bell, 61.38)
+    assert 'last' not in strc  # its only trade came after the bell
 
 
 def test_iex_rows_need_a_complete_day():
@@ -122,6 +158,6 @@ def test_iex_rows_need_a_complete_day():
     line = '{"symbol":"MSTR","volume":5,"trades":1,"last":61.39,"last_ns":%d,"last_size":100}\n' % int((close - 60) * 1e9)
     summary = '{"packets":1,"messages":1,"first_ns":1,"last_ns":%d}\n'
     row, = iex.rows(day, line + summary % int((close + 1) * 1e9))
-    assert (row['last'], row['minutes_before_close']) == (61.39, '1.000')
+    assert (row['last'], row['minutes_before_close']) == (61.39, '1.000000')
     with pytest.raises(RuntimeError, match='before the close'):
         list(iex.rows(day, line + summary % int((close - 30) * 1e9)))

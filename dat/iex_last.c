@@ -1,5 +1,5 @@
-/* Last regular-hours IEX trade and IEX volume per symbol, from a TOPS 1.6 pcapng stream on stdin.
- * Usage: curl FILE.pcap.gz | zcat | iex_last MSTR STRC ...      Output: one JSON line per symbol, then a summary line.
+/* Last regular-hours IEX trade at or before a cutoff, and IEX volume, per symbol, from a TOPS 1.6 pcapng stream on stdin.
+ * Usage: curl FILE.pcap.gz | zcat | iex_last CUTOFF_NS MSTR STRC ...      Output: one JSON line per symbol, then a summary line.
  * Exits 1 on a truncated stream, a sequence gap or an unknown layout, so a partial day is never recorded as a close.
  * Formats: pcapng; IEX-TP 1.0 (40-byte header, little endian); TOPS 1.6 trade report 'T' and trade break 'B'. */
 #include <inttypes.h>
@@ -43,8 +43,11 @@ static void message(const uint8_t *m, unsigned len) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2 || argc - 1 > MAXSYM) fail("give 1 to 64 symbols");
-    for (int i = 1; i < argc; i++) {
+    if (argc < 3 || argc - 2 > MAXSYM) fail("give a cutoff in nanoseconds and 1 to 64 symbols");
+    char *rest;
+    const int64_t cutoff = strtoll(argv[1], &rest, 10);
+    if (*rest || cutoff <= 0) fail("bad cutoff");
+    for (int i = 2; i < argc; i++) {
         if (strlen(argv[i]) > 8) fail("symbol too long");
         snprintf(sym[nsym++].key, 9, "%-8s", argv[i]);
     }
@@ -102,6 +105,7 @@ int main(int argc, char **argv) {
             if (t->broken || t->flags & 0x40) continue; /* 0x40: extended hours */
             volume += t->size;
             trades++;
+            if (t->ns > cutoff) continue; /* a print after the bell is not the last trade of the session */
             if (t->flags & 0x20) odd = t; else best = t; /* 0x20: odd lot, not last-sale eligible */
         }
         for (char *c = sym[i].key + 7; c >= sym[i].key && *c == ' '; c--) *c = 0;
