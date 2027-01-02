@@ -10,8 +10,8 @@ def test_steps_order():
     # prices before parse_bmnr and parse_sbet (they need ETH and SBET closes); all parsers before balances; memo
     # reads the engine's output
     assert refresh.INPUTS + refresh.MODEL + refresh.OUTPUTS == [
-        'dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet', 'dat.balances', 'dat.engine', 'dat.memo',
-        'dat.supply_share', 'dat.filings', 'dat.build_site', 'dat.fundamentals']
+        'dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet', 'dat.balances', 'dat.engine',
+        'dat.capital_prices', 'dat.market_inputs', 'dat.memo', 'dat.supply_share', 'dat.filings', 'dat.build_site', 'dat.fundamentals']
     assert set(refresh.PARSERS) <= set(refresh.INPUTS)
 
 
@@ -71,7 +71,7 @@ def data(tmp_path):
     traded = max(p['date'] for p in prices if p['ticker'] == 'MSTR' and p['date'] <= LAST)  # LAST's closes, up 0.01%
     prices += [dict(p, date=FRIDAY, close=float(p['close']) * 1.0001)
                for p in {p['ticker']: p for p in prices if p['date'] <= traded}.values()]
-    write(d / 'prices.csv', ['date', 'ticker', 'close'], sorted(prices, key=lambda p: (p['date'], p['ticker'])))
+    write(d / 'prices.csv', ['date', 'ticker', 'close', 'source'], sorted(prices, key=lambda p: (p['date'], p['ticker'])))
     return d
 
 
@@ -249,11 +249,11 @@ def test_a_bitmine_release_without_staking_figures_holds_bitmine(monkeypatch, da
 
 
 def test_a_missing_latest_close_stops_the_run(monkeypatch, data):
-    def drop_bmnp(d):
-        write(d / 'prices.csv', ['date', 'ticker', 'close'],
-              [p for p in read(d / 'prices.csv') if (p['date'], p['ticker']) != (FRIDAY, 'BMNP')])
+    def drop_bmnr(d):
+        write(d / 'prices.csv', ['date', 'ticker', 'close', 'source'],
+              [p for p in read(d / 'prices.csv') if p['ticker'] != 'BMNR' or p['date'] < LAST])
     with pytest.raises(LookupError, match='no close'):
-        run(monkeypatch, data, {'dat.prices': drop_bmnp, 'dat.parse_bmnr': lambda d: add_week(d, 'BMNR')})
+        run(monkeypatch, data, {'dat.prices': drop_bmnr, 'dat.parse_bmnr': lambda d: add_week(d, 'BMNR')})
 
 
 def test_a_held_firm_keeps_the_closes_its_rows_were_built_from(monkeypatch, data):
@@ -263,7 +263,7 @@ def test_a_held_firm_keeps_the_closes_its_rows_were_built_from(monkeypatch, data
     eth = close('ETH')
 
     def revise(d):
-        write(d / 'prices.csv', ['date', 'ticker', 'close'],
+        write(d / 'prices.csv', ['date', 'ticker', 'close', 'source'],
               [dict(p, close='1000') if p['date'] == day and p['ticker'] in ('ETH', 'BTC') else p
                for p in read(d / 'prices.csv') if (p['date'], p['ticker']) != (day, 'BMNR')])  # one revised, one gone
     assert run(monkeypatch, data, {'dat.prices': revise, 'dat.parse_bmnr': unreadable})[0] == 2

@@ -6,7 +6,7 @@
       "options": [
         "The KPI API",
         "The 10-Q's quarter-end levels, rolled week by week with the sales and repurchases each 8-K reports",
-        "Yahoo Finance market caps",
+        "Market caps from a finance site",
         "Each 8-K's balance sheet"
       ],
       "correct": 1,

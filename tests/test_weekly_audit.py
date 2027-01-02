@@ -59,12 +59,12 @@ def test_conflicts(tables, table):
         playbook.build(tables)
 
 
-def test_stale_even_if_rebuilt(tables):
-    # Erase every issuer close after Monday in the first week. The old seven-day
-    # lookup could otherwise rebuild internally consistent stale levels.
+def test_stale_even_if_rebuilt(tables, monkeypatch):
+    # A rebuild from older prices is internally consistent. The audit must still see that the limit was widened.
     edit(tables, 'prices', lambda rows: rows.__setitem__(slice(None), [
-        r for r in rows if not '2026-06-02' <= r['date'] <= '2026-06-07']))
-    assert balances.main(tables) == 0
+        r for r in rows if not '2026-09-17' <= r['date'] <= '2026-09-20' or r['ticker'] in ('BTC', 'ETH')]))
+    monkeypatch.setattr(weekly_audit, 'MAX_CLOSE_AGE', 4)
+    balances.main(tables)
     with pytest.raises(ValueError, match='stale close'):
         weekly_audit.audit(tables)
 
@@ -173,3 +173,9 @@ def test_equal_dividends_in_one_week_are_not_duplicates(tables):
     edit(tables, 'actions', lambda rows: rows.append(dict(next(r for r in rows if r['action'] == 'issue_common'))))
     with pytest.raises(ValueError, match='Duplicate'):
         weekly_audit.audit(tables)
+
+
+def test_published_tables_carry_every_price_date_and_source():
+    from pathlib import Path
+    assert Path('data/weekly.csv').read_text().splitlines()[0].split(',') == balances.WEEK_FIELDS
+    assert Path('data/prices.csv').read_text().splitlines()[0] == 'date,ticker,close,source'

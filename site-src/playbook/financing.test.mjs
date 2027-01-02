@@ -33,7 +33,7 @@ assert.equal(Math.round(paid.cross),50576);
 assert.equal(Math.round(paid.delta*1e8),249);
 const breakdown=attribution(weeks.slice(1));
 assert.deepEqual([breakdown.afterCarry-breakdown.carry,breakdown.carry,breakdown.price,breakdown.residual,b.n-a.n]
-  .map(x=>Math.round(x*1e8)),[885,-334,-12696,13,-12132]);
+  .map(x=>Math.round(x*1e8)),[783,-332,-12569,13,-12104]);
 const [actual,hold,btc,retire,cash,sell]=replay(weeks,f);
 near(actual.n,b.n);
 assert.equal(hold.cash,a.R-69800000);

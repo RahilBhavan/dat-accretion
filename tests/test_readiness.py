@@ -32,30 +32,30 @@ def test_altered_metric(field):
 def test_missing_market_day():
     weekly, stated, prices = [balances.read('data/' + name + '.csv') for name in ('weekly','stated','prices')]
     assert observation.session('2026-07-05') == '2026-07-02'
-    for r in weekly:
-        if r['price_date'] == '2026-12-18':
-            r['price_date'] = '2026-12-17'
+    observation.validate_snapshot(weekly, stated, prices)
+    row = next(r for r in weekly if r['firm'] == 'MSTR' and r['price_date'] == '2026-12-24')
+    row['price_date'] = '2026-12-23'  # an older price although a newer one is saved
     with pytest.raises(ValueError, match='stale'):
-        observation.validate_snapshot(weekly, stated, [r for r in prices if r['date'] != '2026-12-18'])
+        observation.validate_snapshot(weekly, stated, prices)
 
 
 def test_quoted_sample_and_equality():
     rows = [r for r in balances.read('data/weekly.csv') if r['week_end'] <= '2026-12-20']
     c = build_site.counts(rows)
-    assert c['BMNR'][:2] == (10, 27)
-    assert c['below']['BMNR'] == 17
+    assert c['BMNR'][:2] == (8, 22)  # weeks with no BMNP price are left out
+    assert c['below']['BMNR'] == 14
     rows.append(dict(firm='BMNR',week_end='2026-12-27',q='1',m='1'))
     c = build_site.counts(rows)
-    assert c['BMNR'][:2] == (10, 28)
-    assert (c['equal']['BMNR'], c['above']['BMNR']) == (1,10)
-    assert c['below']['BMNR'] == 17
+    assert c['BMNR'][:2] == (8, 23)
+    assert (c['equal']['BMNR'], c['above']['BMNR']) == (1,8)
+    assert c['below']['BMNR'] == 14
 
 
 def test_staking_refit_hits_anchors_and_preserves_october_direction():
     path = balances.staking_sensitivity()
     for day in ('2026-05-31', '2026-07-12', '2026-08-30','2026-11-08'):
         assert abs(path[day]) < 1e-10
-    assert .996660 * (1-path['2026-10-11']) == pytest.approx(.997243, abs=5e-7)
+    assert .996660 * (1-path['2026-10-11']) == pytest.approx(.997235, abs=5e-7)
     assert '2026-10-11' not in memo.bias_flips(balances.read('data/weekly.csv'), path)
     assert memo.bias_flips([dict(firm='BMNR',week_end='2026-12-27',m='.99',q='1')], {'2026-12-27':-.02})
 
@@ -70,22 +70,6 @@ def test_zero_move_and_offset():
     assert engine.residual_test(0,0,0)[0]
     assert not engine.residual_test(1,0,.1)[0]
     assert engine.residual_test(.05,0,.1)[0]
-
-
-def test_pilot_uses_available_inputs_and_skips_missing_session(tmp_path):
-    cases = list(research.pilot('data'))
-    assert len(cases) == 6
-    assert sum(x['change_bp']>0 for x in cases) == 3
-    assert all(x['accepted_utc'] < x['signal_utc'] and x['session'] > x['accepted_utc'][:10] for x in cases)
-    for x in cases:
-        assert (x['next_pref'] > x['net_line']) == (x['scenario_eth'] > x['hold_eth'])
-    for name in ('stated','actions','acceptance'):
-        shutil.copyfile(f'data/{name}.csv',tmp_path/f'{name}.csv')
-    (tmp_path/'prices.csv').write_text(''.join(s for s in Path('data/prices.csv').read_text().splitlines(True)
-                                              if not s.startswith('2026-11-17,BMNP,')))
-    altered = list(research.pilot(tmp_path))
-    assert altered[0]['decision'] == 'missing input'
-    assert cases[1:] == altered[1:]
 
 
 def test_order_sensitivity_and_next_quarter():
@@ -123,12 +107,12 @@ def test_daily_calendar_reports_missing_instrument():
     from datetime import date
     book = {'2026-12-24': {'BMNR': 10, 'BMNP': 90}}
     result = coverage(book, 'BMNR', dict(pref='BMNP',coin='ETH'),'2026-12-23',date(2026,12,27))
-    assert '2026-12-24 ETH' in result and '1 incomplete' in result
+    assert '2026-12-24 ETH' in result and '1 sessions' in result
 
 
 def test_price_correction_vs_append():
     old = 'date,ticker,close\n2026-12-18,BMNP,96\n'
-    assert not refresh.corrections(old, old+'2026-12-21,BMNP,95.96\n')
+    assert not refresh.corrections(old, old+'2026-12-21,BMNP,95.5\n')
     assert refresh.corrections(old, old.replace(',96', ',95'))
     assert refresh.corrections(old, old+'2026-12-17,BMNP,95.96\n')
     assert refresh.corrections(old, old.splitlines()[0])

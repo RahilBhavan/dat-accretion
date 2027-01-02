@@ -70,4 +70,8 @@ def test_week_sources_and_same_day_preferred_prices(book):
             assert w['price_date'] <= w['week_end']
         last = firm['weeks'][-1]
         for t in last['prefs']:
-            assert firm['quotes'][t] == quotes.get((t, last['price_date']))
+            if firm['quotes'][t]:
+                day = firm['quote_dates'][t]
+                assert firm['quotes'][t] == quotes[t, day] and day == max(d for k, d in quotes if k == t and d <= last['week_end'])
+            else:
+                assert t == 'STRE'  # the euro series has no dollar price

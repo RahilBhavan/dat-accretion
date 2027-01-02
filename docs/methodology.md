@@ -133,12 +133,13 @@ The filings do not establish their relative order. Total backing and closing sha
 | BitMine 10-Q (5/31) and Certificate of Designations | shares, balance sheet anchor, BMNP terms |
 | SharpLink 8-Ks and ex99-1 releases, EDGAR CIK 1981535 | ETH held on stated dates, registered direct offering, buybacks, ETH purchases |
 | SharpLink Q2 and Q3 10-Qs | shares, cash, warrants and awards, net proceeds, treasury cost |
-| Yahoo Finance daily closes | MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP, SBET |
-| CoinGecko | BTC and ETH daily closes |
+| [SEC fails-to-deliver files](https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data) | closing prices of MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP, SBET |
+| IEX | the last trade on that exchange, for recent days until the SEC price is posted. Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the IEX Historical Data Terms of Use. (https://www.iex.io/legal/hist-data-terms) |
+| Uniswap pools on Ethereum | BTC and ETH, ten-minute averages ending at 00:00 UTC |
 | strategicethreserve.xyz | was the independent check of BitMine and SharpLink ETH holdings; winding down |
 | BitMine 10-Q (5/31) and 10-K (8/31), ETH units | period-end check of the weekly releases' ETH |
 
-Each week uses closes from the last US trading day on or before the week's end. Every row of `data/actions.csv`
+Each week uses the common stock's latest free price within seven days of its end, and the coin price for that date. The preferred keeps its own date. With no preferred price within seven days, the week shows a break-even and no close. In a test against the official closes of June to November 2026, this moved STRC's weekly price by 0.28% on average and BMNP's by 0.61%. No week changed side. Every row of `data/actions.csv`
 links to its SEC filing. EDGAR requests identify the project in the User-Agent and stay under 10 per second.
 
 ## Done check

@@ -162,7 +162,7 @@ print({k: r[k] for k in ('week_end', 'coins', 'cash', 'cash_prec', 'acquired', '
 {'week_end': '2026-08-23', 'coins': Decimal('5847611'), 'cash': Decimal('308000000'), 'cash_prec': Decimal('1000000'), 'acquired': Decimal('32447'), 'staked': Decimal('5067309'), 'buyback': None, 'pref': []}
 ```
 
-The release gives ETH bought in coins only. The `buy_coin` row's usd, 81,603,152.99, is 32,447 × $2,514.97, the CoinGecko ETH close for the week's price date, 2026-08-21, and its `note` says "usd estimated: units × ETH close". The release's own $2,440 is a 2:00pm ET price and is not used.
+The release gives ETH bought in coins only. The `buy_coin` row's usd, 81,603,152.99, is 32,447 × $2,514.97, the ETH price used when this was written for the week's price date, 2026-08-21, and its `note` says "usd estimated: units × ETH close". The release's own $2,440 is a 2:00pm ET price and is not used.
 
 ## Use It
 

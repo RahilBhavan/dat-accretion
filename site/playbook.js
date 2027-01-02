@@ -62,9 +62,9 @@ const SOURCE = { common: 'Selling common', pref: 'Selling preferred', coins: 'Se
 const USE = { common: 'Buying back common', pref: 'Retiring preferred', coins: 'Buying coins', hold: 'Holding the cash' };
 function simulate() {
   const form = $('sim'), f = options(form, 'firm', [['source', (v, x) => v === 'pref' && !x.pref], ['what', (v, x) => (v === 'pref' && !x.pref) || v === val(form, 'source') || (v === 'hold' && val(form, 'source') === 'cash')]]);
-  const w = last(f), bad = invalid(form);
-  $('sim-note').innerHTML = 'Starts from ' + f.name + ' on ' + longDate(w.week_end) + ': common at ' + price(w.s) + (f.pref ? ', ' + f.pref + ' at ' + price(100 * w.q) : '') + ', ' + f.coin + ' at ' + price(w.p) + '. ' + estimated(f) + esc(f.rate_note) + rateEnded(f) + ' ' + link(f.rate_url, 'Filing') + '.';
-  $('sim-note').append(' Quotes ' + w.price_date + ', filed ' + w.filed + '.');
+  const w = M.start(f), bad = invalid(form);
+  $('sim-note').innerHTML = 'Starts from ' + f.name + ' on ' + longDate(w.week_end) + ': common at ' + price(w.s) + (f.pref ? ', ' + f.pref + ' at ' + (w.q ? price(100 * w.q) : 'no free price') : '') + ', ' + f.coin + ' at ' + price(w.p) + '. ' + estimated(f) + esc(f.rate_note) + rateEnded(f) + ' ' + link(f.rate_url, 'Filing') + '.';
+  $('sim-note').append(' Prices ' + w.price_date + (f.pref && w.q_date && w.q_date !== w.price_date ? ', ' + f.pref + ' ' + w.q_date : '') + ', filed ' + w.filed + '.');
   $('sim-table').innerHTML = '';
   if (bad) { $('sim-result').innerHTML = problem(bad); return; }
   const source = val(form, 'source'), what = val(form, 'what'), x = dec(form, 'usd') * 1e6;

@@ -27,8 +27,8 @@ jobs:
         with: { python-version: '3.12' }
       - name: latest passing done check from the data branch
         run: |
-          git fetch origin data
-          git show FETCH_HEAD:data/check.json > /tmp/check.json
+          git fetch origin data:refs/remotes/origin/data
+          git show origin/data:data/check.json > /tmp/check.json
           python -c 'import json; assert json.load(open("/tmp/check.json"))["status"] == "pass"'
           mv /tmp/check.json data/check.json
       - name: Check changed release inputs against live sources
@@ -39,7 +39,11 @@ jobs:
             python check.py
           fi
       - run: python -m dat.receipt
-      - run: DAT_DAILY_CLOSES=1 python -m dat.build_site
+      # Later closes only reprice the daily panel. They never change a checked table, so the receipt above still holds.
+      - name: build the page data with the newest IEX last trades
+        run: |
+          git show origin/data:data/iex_closes.csv > /tmp/iex.csv || cp data/iex_closes.csv /tmp/iex.csv
+          DAT_IEX=/tmp/iex.csv DAT_DAILY_CLOSES=1 python -m dat.build_site
       - run: python -m dat.capital
       - run: python -m dat.history_site
       - name: stage site (site/ at the root with its fonts, the CSVs under data/)

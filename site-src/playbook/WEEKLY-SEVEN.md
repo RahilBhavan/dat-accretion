@@ -16,7 +16,7 @@ The frozen December 29, 2026 snapshot lives in site/weekly-seven.json. Each bala
 
 ## Timing and calculation
 
-BTC uses data/prices.csv. SOL uses the ten-minute average ending at 00:00 UTC from the pools in `dat/onchain.py`, rounded to cents. Weekly marks use Sundays and the partial cutoff. The default uses the last full balance available by the UTC close. Retrospective mode selects by balance date, which can use information published later. When multiple balances become available in the same week the latest wins. All individual balances remain selectable.
+BTC and SOL use the ten-minute average ending at 00:00 UTC from the pools in `dat/onchain.py`, rounded to cents. Weekly marks use Sundays and the partial cutoff. The default uses the last full balance available by the UTC close. Retrospective mode selects by balance date, which can use information published later. When multiple balances become available in the same week the latest wins. All individual balances remain selectable.
 
 Start with coin units plus cash and other included assets less debt and senior claims translated into coins. Divide by basic shares. Reprice opening net dollar claims at the closing price, then change each holding and claim at opening shares. Apply the new denominator last. The component sum equals the closing estimate less opening estimate. The balance effect includes all non-price changes. Paid carry can affect cash and is never deducted a second time. The method cannot identify management performance, accrued carry or unreported transaction timing. A gap in reported balances has no observable transaction effect.
 

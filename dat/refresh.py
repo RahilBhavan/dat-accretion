@@ -15,7 +15,7 @@ from dat.parse_mstr import ACTION_FIELDS, STATED_FIELDS
 PARSERS = {'dat.parse_mstr': 'MSTR', 'dat.parse_bmnr': 'BMNR', 'dat.parse_sbet': 'SBET'}
 INPUTS = ['dat.parse_mstr', 'dat.prices', 'dat.parse_bmnr', 'dat.parse_sbet']  # a new firm's parser goes here
 MODEL = ['dat.balances', 'dat.engine']  # their failure may trace to one firm's new rows
-OUTPUTS = ['dat.memo', 'dat.supply_share', 'dat.filings', 'dat.build_site', 'dat.fundamentals']
+OUTPUTS = ['dat.capital_prices', 'dat.market_inputs', 'dat.memo', 'dat.supply_share', 'dat.filings', 'dat.build_site', 'dat.fundamentals']
 FILES = {'actions.csv': ACTION_FIELDS, 'stated.csv': STATED_FIELDS}
 ROW_CLOSES = {'BMNR': ('BMNR', 'ETH'), 'SBET': ('SBET',)}  # closes a parser writes into its rows (undisclosed prices)
 # (firm, CIK, period of the 10-Q the anchors come from: Strategy Q3 10-Q (9/30; class A cover, awards, preferred check); BitMine FY-end 10-K (8/31; its balance sheet and 11/04 cover give the S counts);
@@ -101,11 +101,10 @@ class Rows:
         if firm in ROW_CLOSES:  # the held rows were computed from these closes; a source can revise its history
             path = os.path.join(self.dir, 'prices.csv')
             last = max(r['week_end'] for r in self.firm(self.before, 'stated.csv', firm))
-            old = {(r['date'], r['ticker']): r['close'] for r in csv.DictReader(io.StringIO(self.before['prices.csv']))
+            old = {(r['date'], r['ticker']): r for r in csv.DictReader(io.StringIO(self.before['prices.csv']))
                    if r['ticker'] in ROW_CLOSES[firm] and r['date'] <= last}
-            new = {(r['date'], r['ticker']): r['close'] for r in read(path)}
-            write(path, ['date', 'ticker', 'close'],
-                  [{'date': d, 'ticker': t, 'close': c} for (d, t), c in sorted({**new, **old}.items())])
+            new = {(r['date'], r['ticker']): r for r in read(path)}
+            write(path, ['date', 'ticker', 'close', 'source'], [r for _, r in sorted({**new, **old}.items())])
 
     def changed(self):
         now = self.now()

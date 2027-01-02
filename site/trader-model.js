@@ -37,15 +37,17 @@
     return {value, multiple: value > 0 ? stock / value : null, end: b.week_end ?? b.end,
       filed: b.filed, url: b.url, scope: peer?.scope, core: !!firm}
   }
-  // Apply exactly the same date intervals to every frozen position. A missing
-  // intermediate session must not turn one issuer's move into a longer return.
+  // Apply exactly the same date intervals to every frozen position. Only dates on which every saved stock has a price
+  // count, so a gap lengthens the interval for all of them together. Intervals over a week are dropped.
   function portfolio(items, saved) {
     if (!items.length || items.some(x => !valid(saved[x.ticker]))) return []
-    const calendar = [...new Set(items.flatMap(x => x.pairs.map(row => row[0])))].sort()
+    const days = items.map(x => new Set(x.pairs.map(row => row[0])))
+    const calendar = [...days[0]].filter(day => days.every(set => set.has(day))).sort()
     const legs = items.map(({ticker,pairs})=>({ticker, p:saved[ticker], byDay:new Map(pairs.map(row=>[row[0],row]))}))
     const rows = []
     for (let i=1; i<calendar.length; ++i) {
       const start = calendar[i-1], end = calendar[i]
+      if (Date.parse(end) - Date.parse(start) > 7 * 86400000) continue
       const parts = []
       for (const {ticker,p,byDay} of legs) {
         const a = byDay.get(start), b = byDay.get(end)

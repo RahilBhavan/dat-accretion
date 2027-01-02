@@ -5,7 +5,6 @@ The KPI API keeps no history, so each run's row and raw payload are the only rec
 import csv, json, math, os, sys, urllib.request, datetime as dt
 
 KPI_URL = 'https://api.strategy.com/btc/bitcoinKpis'
-CHART_URL = 'https://query1.finance.yahoo.com/v8/finance/chart/MSTR'
 UA = 'dat-accretion rbhavanzim@gmail.com'
 FIELDS = ['fetched_at', 'netSatsPerShare', 'netBtcReserve', 'amplification', 'mNav', 'btc_price', 'mstr_price']
 
@@ -22,14 +21,14 @@ def positive(name, v):
     return v
 
 
-def row(kpi, chart, fetched_at):
+def row(kpi, fetched_at):
     """One kpi_snapshots.csv row; raises ValueError on any missing or non-positive field."""
     r = kpi['results']
     out = {'fetched_at': fetched_at}
     for k in ('netSatsPerShare', 'netBtcReserve', 'amplification', 'mNav'):
         out[k] = positive(k, r.get(k))
     out['btc_price'] = positive('btc_price', r.get('latestPrice'))
-    out['mstr_price'] = positive('mstr_price', chart['chart']['result'][0]['meta'].get('regularMarketPrice'))
+    out['mstr_price'] = ''  # the API states no stock price. Rows before 2027-01-02 hold a quote this project may not publish
     return out
 
 
@@ -50,8 +49,8 @@ def save(data_dir, r, kpi):
 
 if __name__ == '__main__':
     data_dir = sys.argv[1] if len(sys.argv) > 1 else 'data'
-    kpi, chart = get_json(KPI_URL), get_json(CHART_URL)
+    kpi = get_json(KPI_URL)
     now = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    r = row(kpi, chart, now)
+    r = row(kpi, now)
     path, raw = save(data_dir, r, kpi)
     print(f"saved {r['fetched_at']} netSatsPerShare={r['netSatsPerShare']} mNav={r['mNav']} to {path} and {raw}")

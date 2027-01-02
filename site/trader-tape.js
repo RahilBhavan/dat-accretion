@@ -1,11 +1,14 @@
 'use strict';
 
 // Coin prices are on-chain averages ending at the equity close. This is a retrospective comparison.
+// Stock prices have gaps: a session with no free price is left out, never filled. A pair's sixth value is its session
+// number, so a one-session move always means one session.
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports;
   const model = node ? require('./playbook-model.js') : root.PlaybookModel;
   const lookback = 63;
   const periods = [1, 5, 21];
+  const longest = 200;  // sessions a 63-change fit may span
 
   function universe(data) {
     const prices = data['trader-prices.json'];
@@ -13,8 +16,8 @@
     return Object.entries(prices.stocks).map(([ticker, closes]) => {
       const coin = firms[ticker].coin;
       const pairs = prices.days.map((day, i) => [
-        day, prices.coins[coin][i][0], closes[i], prices.coins[coin][i][1], prices.ends[i],
-      ]);
+        day, prices.coins[coin][i][0], closes[i], prices.coins[coin][i][1], prices.ends[i], i,
+      ]).filter(row => row[2] != null);
       return {ticker, coin, pairs};
     });
   }
@@ -33,9 +36,13 @@
   }
 
   // endIndex is inclusive. Leave the opening session out of historical fits.
+  const session = (pairs, i) => pairs[i][5] ?? i;
+  // The latest `count` changes between available closes. Both returns in a change cover the same dates, which can be
+  // more than one session apart.
   function fit(pairs, endIndex, count = lookback) {
     if (!Number.isInteger(count) || count < 2 || !Number.isInteger(endIndex) ||
-        !valid(pairs, endIndex - count, endIndex)) return null;
+        !valid(pairs, endIndex - count, endIndex) ||
+        session(pairs, endIndex) - session(pairs, endIndex - count) > longest) return null;
     return slope(pairs, endIndex, count);
   }
 
@@ -45,10 +52,17 @@
     return {...result, r2: Math.min(1, result.r2)};
   }
 
+  // Position of the close exactly `sessions` before the one at `end`, or -1 when that day has no price.
+  function opening(pairs, end, sessions) {
+    const target = session(pairs, end) - sessions;
+    for (let i = end - 1; i >= 0 && session(pairs, i) >= target; i--) if (session(pairs, i) === target) return i;
+    return -1;
+  }
+
   function measure(pairs, end, sessions) {
-    const start = end - sessions;
+    const start = opening(pairs, end, sessions);
     if (start <= lookback) return null;
-    const reg = slope(pairs, start - 1, lookback);
+    const reg = fit(pairs, start - 1, lookback);
     if (!reg) return null;
     const stockReturn = pairs[end][2] / pairs[start][2] - 1;
     const coinReturn = pairs[end][1] / pairs[start][1] - 1;
@@ -66,24 +80,20 @@
   // Their own betas use the same one-session embargo. They may overlap each other.
   function scan(issuers, sessions = 1, cutoff = null) {
     if (!periods.includes(sessions)) throw new RangeError('Expected 1, 5 or 21 sessions');
-    const dates = [...new Set(issuers.flatMap(({pairs}) => pairs.map(p => p?.[0])))].sort();
     return issuers.map(({ticker, coin, pairs}) => {
       const end = cutoff ? pairs.findIndex(p => p?.[0] === cutoff) : pairs.length - 1;
       const base = {ticker, coin, date: pairs[end]?.[0] ?? null, residual: null,
         beta: null, stockReturn: null, coinReturn: null};
-      if (end < 0) return {...base, reason: 'Missing close'};
-      if (end < lookback + sessions + 1) return {...base, reason: 'Short history'};
+      if (end < 0) return {...base, reason: 'No free price that day'};
       if (!valid(pairs, 0, end)) return {...base, reason: 'Invalid marks or dates'};
-      // An issuer missing a peer session must not get a longer return window.
-      const calendar = dates.filter(day => day >= pairs[0][0] && day <= base.date);
-      const aligned = (i) => calendar.indexOf(pairs[i][0]) -
-        calendar.indexOf(pairs[i - sessions - lookback - 1][0]) === sessions + lookback + 1;
-      if (!aligned(end)) return {...base, reason: 'Gap in matched dates'};
+      const start = opening(pairs, end, sessions);
+      if (start < 0) return {...base, reason: 'No free price ' + sessions + (sessions === 1 ? ' session' : ' sessions') + ' earlier'};
+      const move = {start: pairs[start][0], stockStart: pairs[start][2], stockEnd: pairs[end][2],
+        stockReturn: pairs[end][2] / pairs[start][2] - 1, coinReturn: pairs[end][1] / pairs[start][1] - 1};
       const current = measure(pairs, end, sessions);
-      if (!current) return {...base, reason: 'No usable beta'};
+      if (!current) return {...base, ...move, reason: 'Too few closes for a beta'};
       let prior = 0, asLarge = 0;
-      for (let i = lookback + sessions + 1; i <= end - sessions; i++) {
-        if (!aligned(i)) continue;
+      for (let i = lookback + 2; session(pairs, i) <= session(pairs, start); i++) {
         const past = measure(pairs, i, sessions);
         if (!past) continue;
         prior++;
@@ -93,11 +103,12 @@
     });
   }
 
+  // Closing dates, newest first, on which at least half the stocks have both ends of the window.
   function sharedDates(issuers, sessions) {
-    if (!issuers.length) return [];
-    const calendars = issuers.map(({pairs}) =>
-      new Set(pairs.slice(lookback + sessions + 1).map(p => p[0])));
-    return [...calendars[0]].filter(d => calendars.every(c => c.has(d))).reverse();
+    const count = new Map();
+    for (const {pairs} of issuers) for (let i = lookback + 2; i < pairs.length; i++)
+      if (opening(pairs, i, sessions) > lookback) count.set(pairs[i][0], (count.get(pairs[i][0]) ?? 0) + 1);
+    return [...count].filter(([, n]) => n >= issuers.length / 2).map(([day]) => day).sort().reverse();
   }
 
   function csv(rows, sessions) {
@@ -111,7 +122,7 @@
       return '"' + safe.replaceAll('"', '""') + '"';
     };
     const lines = rows.map(row => {
-      const record = {...row, sessions, stockSource: 'Yahoo Finance USD close',
+      const record = {...row, sessions, stockSource: 'Split-adjusted SEC close or IEX last trade in USD',
         coinSource: 'Uniswap 10-minute average at US stock close'};
       return fields.map(key => cell(record[key])).join(',');
     });
@@ -175,7 +186,7 @@
           <th scope="row"><button type="button" data-issuer="${escape(r.ticker)}"
             aria-pressed="${r.ticker === ctx.ticker}">${escape(r.ticker)}</button> <small>${escape(r.coin)}</small>
             ${latest ? `<time>${escape(r.date ?? 'Missing')}</time>` : ''}</th>
-          ${r.reason ? `<td colspan="6">${r.reason}</td>` : `
+          ${r.reason ? `<td colspan="6">${escape(r.reason)}</td>` : `
           <td class="tt-gap">${bar(r.residual)}<b>${points(r.residual)}</b></td><td>${percent(r.stockReturn)}</td><td>${percent(r.coinReturn)}</td>
           <td class="tt-extra">${r.beta.toFixed(2)}</td><td class="tt-extra">${r.r2.toFixed(2)}</td>
           <td class="tt-extra">${r.prior ? r.asLarge + ' / ' + r.prior : 'No history'}</td>`}
@@ -184,21 +195,17 @@
       <details${detailOpen ? ' open' : ''}><summary>How to read the gap and check the dates</summary>
         <p>${selected && !selected.reason ? `${escape(selected.ticker)} moved from ${price(selected.stockStart)} to ${price(selected.stockEnd)} and ${escape(selected.coin)} from ${price(selected.coinStart)} to ${price(selected.coinEnd)}. The beta uses ${selected.fitStart} through ${selected.fitEnd}.
         R² of ${selected.r2.toFixed(2)} measures how closely those daily returns fit the line.` : ''}
-        We fit stock returns against coin returns with an intercept over 63 matched changes, ending one session
-        before the opening close. Only the slope scales the full window’s coin move. The gap can reflect company
+        We fit stock returns against coin returns with an intercept over 63 changes between available closes, ending
+        before the opening close. Some changes cover more than one session, because free closing prices have gaps. Only the slope scales the full window’s coin move. The gap can reflect company
         news, different trading hours or a change in exposure. It does not isolate a change in NAV premium.</p>
         <p>Each prior window ends by the opening date and uses its own earlier beta. Prior windows can overlap.
         The count compares absolute gaps. “Least frequent” sorts the fraction as large, smallest first.
-        A missing date in the fit or the comparison window relative to peers blocks the result.</p>
-        <p>Yahoo Finance stock closes exclude dividends. Coin prices are ten-minute averages from Uniswap pools, ending at the scheduled US stock close, including early closes.
+        If either end of the window has no price, the row says so. Nothing is filled in.</p>
+        <p>Stock prices are closes from the <a href="https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data">SEC fails-to-deliver files</a>, or for recent days the last trade on IEX, which is not the official close. They exclude dividends. Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the <a href="https://www.iex.io/legal/hist-data-terms">IEX Historical Data Terms of Use</a>. Coin prices are ten-minute averages from Uniswap pools, ending at the scheduled US stock close, including early closes.
         The midnight comparison shifts both coin marks to the following 00:00 UTC and holds beta fixed.
         <a href="trader-prices.json" download>Prices, UTC timestamps and source URLs</a>.</p>
       </details>
-      <p class="tt-note" data-precision hidden>UPXI on December 29, 2026 uses the Yahoo close of $0.2380.
-        <a href="https://api.stockanalysis.com/api/symbol/s/UPXI/history?range=1M">Stock Analysis</a> reported $0.2382 when checked December 30.</p>
     </div>`;
-    section.querySelector('[data-precision]').hidden = !(selected?.ticker === 'UPXI' &&
-      selected.date === '2026-12-29' && selected.stockEnd?.toFixed(4) === '0.2380');
     section.querySelector('[data-moves-csv]').onclick = () => {
       const link = document.createElement('a');
       link.download = 'stock-moves-' + prefs.sessions + '-' + prefs.date + '.csv';
@@ -224,7 +231,7 @@
     section.dispatchEvent(new CustomEvent('trader-window', {bubbles: true, detail: {start, end}}));
   }
 
-  const api = {universe, valid, fit, scan, sharedDates, csv, render};
+  const api = {universe, valid, fit, opening, scan, sharedDates, csv, render};
   if (node) module.exports = api;
   else root.TraderTape = api;
 })(globalThis);

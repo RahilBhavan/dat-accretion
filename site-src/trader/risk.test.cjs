@@ -29,8 +29,14 @@ function slope(rows) {
 
 test('current exposure uses the latest marks, historical ratios stop before the opening stock close', () => {
   assert.equal(issuers.length, 10);
+  let replayed = 0;
   for (const { pairs } of issuers) {
     const p = position({}, pairs);
+    if (!risk.replay(pairs, p)) {  // too sparse: some 64-close window spans over 200 sessions
+      assert.ok(pairs.slice(-128, -1).some((r, i, w) => w[i + 63] && w[i + 63][5] - r[5] > 200));
+      continue;
+    }
+    replayed++;
     near(p.ratio, slope(pairs.slice(-64)));
     const { rows, net, stock } = risk.replay(pairs, p);
     assert.equal(rows.length, 63);
@@ -52,6 +58,7 @@ test('current exposure uses the latest marks, historical ratios stop before the 
       assert.ok(rows.some((r) => r[key] * (stats.size + 1) < -500));
     }
   }
+  assert.ok(replayed >= 7);
 });
 
 test('the two most recent coin prices cannot leak into the final historical beta', () => {

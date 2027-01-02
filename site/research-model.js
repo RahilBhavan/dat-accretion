@@ -140,7 +140,8 @@
   function realized(history, n) {
     if (history.length <= n) return null;
     const rows = history.slice(-n - 1);
-    const xs = rows.slice(1).map((r, i) => Math.log(r[1] / rows[i][1]));
+    // A third value is the session number. Scale a move that spans several sessions back to one.
+    const xs = rows.slice(1).map((r, i) => Math.log(r[1] / rows[i][1]) / Math.sqrt(r[2] == null ? 1 : r[2] - rows[i][2]));
     const avg = sum(xs) / n;
     return Math.sqrt((252 * sum(xs.map((x) => (x - avg) ** 2))) / (n - 1));
   }

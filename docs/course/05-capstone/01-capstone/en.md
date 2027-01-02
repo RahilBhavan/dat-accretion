@@ -110,7 +110,7 @@ Files, in the order the pipeline runs:
 | file | what to add | pattern to match |
 |---|---|---|
 | `.claude/rules/method.md`, `data.md` | an "XXXX mapping (decided <date>)" section and a sources row | "SharpLink mapping" |
-| `dat/prices.py` | `XXXX` in `YAHOO` | SBET |
+| `dat/prices.py` | `XXXX` in `STOCKS`, and in `LISTED` in `dat/closes.py` | SBET |
 | `dat/parse_xxxx.py` | `parse`, `build`, `check`, `main(data_dir)` writing with `merge_write` | `dat/parse_sbet.py` |
 | `dat/balances.py` | anchors, `build_xxxx`, and its rows in `main()`'s two `write` calls | `build_sbet` |
 | `dat/engine.py` | a branch in `states()` and the firm in `main()`'s loop | the SBET branch |

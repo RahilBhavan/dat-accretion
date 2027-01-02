@@ -66,24 +66,36 @@ def extract(facts, recent, cik):
 
 
 def market_context(prices, holders, end):
-    """Trailing quarter proxy, measured at the statement date. No later quote or holder roll."""
+    """Trailing quarter proxy, measured at the statement date. No later quote or holder roll.
+
+    Free prices skip some sessions. The window is the 63 sessions to the last price on or before the statement date. It needs
+    a price within five days of each end and at least half the sessions. Volatility scales each move by the square root of
+    the sessions it covers, so a gap does not count as one large day."""
+    from dat.closes import previous_session
     result = {}
     if end in holders:
         result['managers'], result['units'] = holders[end]
-    window = sorted((d, p) for d, p in prices.items() if d <= end)[-64:]
-    if len(window) < 64 or (date.fromisoformat(end) - date.fromisoformat(window[-1][0])).days > 5:
+    last = max((d for d in prices if d <= end), default=None)
+    if last is None or (date.fromisoformat(end) - date.fromisoformat(last)).days > 5:
         return result
-    if (date.fromisoformat(end) - date.fromisoformat(window[0][0])).days > 110:
+    days = [last]
+    while len(days) < 64:
+        if days[-1] <= '2025-04-02':
+            return result  # before the price history starts
+        days.append(previous_session(days[-1]))
+    days.reverse()
+    window = [(i, d, prices[d]) for i, d in enumerate(days) if d in prices]
+    if len(window) < 32 or window[0][0] > 4:
         return result
-    values = [p for d, p in window]
+    values = [p for _, _, p in window]
     if min(values) <= 0:
         raise ValueError('Nonpositive stock price')
-    changes = [b / a - 1 for a, b in zip(values, values[1:])]
+    changes = [(b / a - 1) / (j - i) ** .5 for (i, _, a), (j, _, b) in zip(window, window[1:])]
     peak, drawdown = values[0], 0
     for price in values:
         peak = max(peak, price)
         drawdown = min(drawdown, price / peak - 1)
-    return dict(result, first=window[0][0], last=window[-1][0], close=values[-1],
+    return dict(result, first=window[0][1], last=last, close=values[-1], prices=len(values),
                 change=values[-1] / values[0] - 1, drawdown=drawdown, dailyVol=stdev(changes))
 
 

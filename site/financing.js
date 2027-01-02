@@ -43,11 +43,9 @@
 
   function showMarket(firm, last) {
     const weeks = firm.weeks.filter(w => w.market && w.week_end <= last.week_end).reverse();
-    const pct = m => m.volume ? fmt(100*m.retired/m.volume,1) + '%' : 'Unavailable';
     const latest = weeks[0];
     $('activity').textContent = latest ? latest.week_end + ' · ' + fmt(latest.market.retired) +
-      ' shares repurchased' + (latest.market.volume ? ' against ' + fmt(latest.market.volume) +
-        ' shares traded (' + pct(latest.market) + ').' : '. Trading volume unavailable.') : 'No complete interval yet.';
+      ' shares repurchased.' : 'No complete interval yet.';
     $('streak').textContent = latest ? 'Consecutive weeks issuing near par: ' + latest.market.streak + '.' : '';
     const pairs = weeks.slice(1).map((w,i) => [w,weeks[i]]);
     const near = pairs.filter(([w]) => w.q >= .99 && w.q <= 1.01);
@@ -56,14 +54,14 @@
       ' weekly closes were within $1 of par and had a subsequent observation. Strategy repurchased shares in ' +
       near.filter(([w])=>w.market.retired>0).length + ' of those weeks. ' + (followed.length ?
         'It issued shares in ' + followed.length + ' subsequent intervals.' : 'No issuance followed in the next interval.') : 'No near-par close with a subsequent observation yet.';
-    $('monitor').innerHTML = table('STRC share activity', ['Week / filing','Retired / vol.','Close','From par','Issued','Retired','Net shares',
-      'Volume','Rate','Annual STRC dividends'], weeks.map(w => {
+    $('monitor').innerHTML = table('STRC share activity', ['Week / filing','Close','From par','Issued','Retired','Net shares',
+      'Rate','Annual STRC dividends'], weeks.map(w => {
       const m = w.market;
-      return [filing(w), pct(m), dollars(w.q*100), fmt(100*(w.q-1),2) + '%', fmt(m.issued), fmt(m.retired), signed(m.issued-m.retired),
-        fmt(m.volume), m.rate ? '<a href="' + m.notice + '">' + fmt(100*m.rate,2) + '%</a>' : 'Unknown',
+      return [filing(w), w.q ? dollars(w.q*100) : 'No free price', w.q ? fmt(100*(w.q-1),2) + '%' : '—', fmt(m.issued), fmt(m.retired), signed(m.issued-m.retired),
+        m.rate ? '<a href="' + m.notice + '">' + fmt(100*m.rate,2) + '%</a>' : 'Unknown',
         m.rate ? million(w.prefs.STRC*m.rate) : 'Unknown'];
     }));
-    $('terms').textContent = 'Annualized using the linked STRC dividend notices. Near par means $99–101 in net proceeds per share. Volume uses Yahoo Finance daily STRC shares on MSTR trading dates. Quarter splits are combined. Incomplete coverage is unavailable.';
+    $('terms').textContent = 'Annualized using the linked STRC dividend notices. Near par means $99–101 in net proceeds per share. Each close is the latest SEC or IEX price within seven days of the week’s end. Quarter splits are combined.';
     const raised = weeks.reduce((sum,w) => sum + w.market.proceeds,0);
     $('funding').innerHTML = (weeks.length && !raised ? '<p>No new STRC sale proceeds in these intervals. No same-period BTC purchases could have used new STRC proceeds.</p>' : '') + table('STRC financing', ['Week','Net price','STRC proceeds','BTC purchases','Possible overlap'],
       weeks.map(w => {

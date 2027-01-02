@@ -4,7 +4,7 @@ The [financing page](../../site/financing.html) uses the same Playbook JSON and 
 
 ## How to reproduce it
 
-1. The weekly refresh calls dat.prices, which also updates STRC volume. To update volume alone, run `python -m dat.strc`. The Yahoo daily chart uses exchange dates and excludes the unsettled session. Missing sessions show as unavailable. The offline build reads [the aggregated weekly series](../../data/strc_volume.csv).
+1. The weekly refresh calls dat.prices. STRC market volume was removed on 2027-01-02, because no free source covers the whole market. A week with no free STRC price shows none, and the Retire STRC alternative keeps that week's proceeds in cash.
 2. Run `python -m dat.playbook`, then `node site-src/playbook/model.test.mjs` and `python -m pytest -q tests/test_strc.py tests/test_dashboard.py`.
 3. Run the Pages staging commands, then run `node site-src/playbook/financing-ui.test.cjs _site` with DAT_PLAYWRIGHT pointing to an installed playwright-core.
 

@@ -47,7 +47,7 @@ ValueError: mNav: expected a finite number > 0, got '1.19'
 
 | message | trigger | what to do |
 |---|---|---|
-| `{ticker}: no close in [{lo}, {date}]` | `close_on_or_before` finds no close in the 7 days up to `date` | Rerun `python -m dat.prices`; if it persists, the ticker stopped trading or Yahoo dropped it. |
+| `{ticker}: no close in [{lo}, {date}]` | `close_on_or_before` finds no close in the 7 days up to `date` | Rerun `python -m dat.prices`; if it persists, neither the SEC files nor IEX has a price that week. |
 | `{t}: no rows` (SystemExit) | `main()` fetched nothing for a ticker | Check the ticker and the feed. `prices.csv` is left as it was. |
 
 ## dat.parse_mstr

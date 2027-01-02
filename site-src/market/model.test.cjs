@@ -36,7 +36,23 @@ if (strategy.b.source===strategy.firm.weeks.at(-1)) {
   assert.ok(strategy.obligations.annual>0)
   assert.ok(strategy.obligations.notes.every(n=>!n.converted && n.face>0))
 }
-for (const n of [1,5,21]) for (const x of model.scan(n)) {
-  assert.equal(x.price,x.stockEnd)
-  if (x.parts) close(Object.values(x.parts).reduce((a,b)=>a+b,0),x.price-x.stockStart)
+const panel=data['trader-prices.json']
+// A stock without a price on the last session shows that price's date and no return beside its peers.
+{
+  const old=structuredClone(data), t=old['trader-prices.json']
+  t.stocks.MSTR[t.days.length-1]=null
+  const row=Market.build(old).scan(1).find(x=>x.ticker==='MSTR')
+  assert.ok(row.stale && row.stockReturn===null && row.residual===null && !row.parts)
+  assert.equal(row.priceDate,t.days[t.stocks.MSTR.findLastIndex(v=>v!=null)])
+}
+for (const n of [1,5,21]) {
+  for (const x of model.scan(n)) {
+    if (x.stockEnd === undefined) assert.ok(x.reason && !x.parts)
+    else assert.equal(x.price,x.stockEnd)
+    if (x.parts) close(Object.values(x.parts).reduce((a,b)=>a+b,0),x.price-x.stockStart)
+  }
+  for (const coin of ['BTC','ETH','SOL']) {
+    const s=panel.coins[coin], b=model.benchmark(coin,n)
+    close(b.change,s.at(-1)[0]/s.at(-1-n)[0]-1)
+  }
 }

@@ -1,68 +1,68 @@
 firm,week_end,filed,filing_url,action,ticker,usd,units,avg_price,note
-BMNR,2026-05-31,2026-06-01,https://www.sec.gov/Archives/edgar/data/1829311/000149315226026543/ex99-1.htm,buy_coin,ETH,53326823.227907,26497,2012.560789,usd estimated: units × ETH close
-BMNR,2026-06-07,2026-06-08,https://www.sec.gov/Archives/edgar/data/1829311/000149315226027647/ex99-1.htm,buy_coin,ETH,200926380.034193,126971,1582.458829,usd estimated: units × ETH close
-BMNR,2026-06-14,2026-06-15,https://www.sec.gov/Archives/edgar/data/1829311/000149315226028622/ex99-1.htm,buy_coin,ETH,128049543.564629,76881,1665.555125,usd estimated: units × ETH close
+BMNR,2026-05-31,2026-06-01,https://www.sec.gov/Archives/edgar/data/1829311/000149315226026543/ex99-1.htm,buy_coin,ETH,54911057.95,26497,2072.35,usd estimated: units × ETH close
+BMNR,2026-06-07,2026-06-08,https://www.sec.gov/Archives/edgar/data/1829311/000149315226027647/ex99-1.htm,buy_coin,ETH,200631955.94,126971,1580.14,usd estimated: units × ETH close
+BMNR,2026-06-14,2026-06-15,https://www.sec.gov/Archives/edgar/data/1829311/000149315226028622/ex99-1.htm,buy_coin,ETH,125966443.26,76881,1638.46,usd estimated: units × ETH close
 BMNR,2026-06-14,2026-06-15,https://www.sec.gov/Archives/edgar/data/1829311/000149315226028622/ex99-1.htm,issue_pref,BMNP,273800000,350000000,80,
-BMNR,2026-06-21,2026-06-22,https://www.sec.gov/Archives/edgar/data/1829311/000149315226029507/ex99-1.htm,buy_coin,ETH,89271259.818855,52203,1710.079111,usd estimated: units × ETH close
-BMNR,2026-06-28,2026-06-29,https://www.sec.gov/Archives/edgar/data/1829311/000149315226030428/ex99-1.htm,buy_coin,ETH,42709237.583445,27084,1576.917648,usd estimated: units × ETH close
+BMNR,2026-06-21,2026-06-22,https://www.sec.gov/Archives/edgar/data/1829311/000149315226029507/ex99-1.htm,buy_coin,ETH,89238940.38,52203,1709.46,usd estimated: units × ETH close
+BMNR,2026-06-28,2026-06-29,https://www.sec.gov/Archives/edgar/data/1829311/000149315226030428/ex99-1.htm,buy_coin,ETH,42710926.32,27084,1576.98,usd estimated: units × ETH close
 BMNR,2026-06-28,2026-06-12,https://www.sec.gov/Archives/edgar/data/1829311/000149315226028483/ex99-1.htm,carry,DIV,-1108334.5,0,,
 BMNR,2026-06-28,2026-06-12,https://www.sec.gov/Archives/edgar/data/1829311/000149315226028483/ex99-1.htm,carry,DIV,-369446,0,,
-BMNR,2026-07-05,2026-07-06,https://www.sec.gov/Archives/edgar/data/1829311/000149315226032090/ex99-1.htm,buy_coin,ETH,71674180.718064,42197,1698.561052,usd estimated: units × ETH close
-BMNR,2026-07-12,2026-07-13,https://www.sec.gov/Archives/edgar/data/1829311/000149315226032951/ex99-1.htm,buy_coin,ETH,49909452.380698,27801,1795.239466,usd estimated: units × ETH close
+BMNR,2026-07-05,2026-07-06,https://www.sec.gov/Archives/edgar/data/1829311/000149315226032090/ex99-1.htm,buy_coin,ETH,67904256.34,42197,1609.22,usd estimated: units × ETH close
+BMNR,2026-07-12,2026-07-13,https://www.sec.gov/Archives/edgar/data/1829311/000149315226032951/ex99-1.htm,buy_coin,ETH,49909467.24,27801,1795.24,usd estimated: units × ETH close
 BMNR,2026-07-12,2026-06-15,https://www.sec.gov/Archives/edgar/data/1829311/000149315226028622/ex99-1.htm,carry,DIV,-923650,0,,
 BMNR,2026-07-12,2026-06-18,https://www.sec.gov/Archives/edgar/data/1829311/000149315226029361/ex99-1.htm,carry,DIV,-369600,0,,
-BMNR,2026-07-19,2026-07-20,https://www.sec.gov/Archives/edgar/data/1829311/000149315226033855/ex99-1.htm,buy_coin,ETH,13676907.126535,7430,1840.768119,usd estimated: units × ETH close
+BMNR,2026-07-19,2026-07-20,https://www.sec.gov/Archives/edgar/data/1829311/000149315226033855/ex99-1.htm,buy_coin,ETH,13683682.4,7430,1841.68,usd estimated: units × ETH close
 BMNR,2026-07-19,2026-07-20,https://www.sec.gov/Archives/edgar/data/1829311/000149315226033855/ex99-1.htm,buyback_common,BMNR,85885800,5500000,15.6156,
 BMNR,2026-07-19,2026-06-22,https://www.sec.gov/Archives/edgar/data/1829311/000149315226029507/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-07-26,2026-07-27,https://www.sec.gov/Archives/edgar/data/1829311/000149315226034720/ex99-1.htm,buy_coin,ETH,18503961.117209,9946,1860.442501,usd estimated: units × ETH close
-BMNR,2026-07-26,2026-07-27,https://www.sec.gov/Archives/edgar/data/1829311/000149315226034720/ex99-1.htm,buyback_common,BMNR,96318999.767303,6100000,15.79,usd estimated: units × BMNR close
+BMNR,2026-07-26,2026-07-27,https://www.sec.gov/Archives/edgar/data/1829311/000149315226034720/ex99-1.htm,buy_coin,ETH,18673018.24,9946,1877.44,usd estimated: units × ETH close
+BMNR,2026-07-26,2026-07-27,https://www.sec.gov/Archives/edgar/data/1829311/000149315226034720/ex99-1.htm,buyback_common,BMNR,101199000,6100000,16.59,usd estimated: units × BMNR close
 BMNR,2026-07-26,2026-06-22,https://www.sec.gov/Archives/edgar/data/1829311/000149315226029507/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-08-02,2026-08-03,https://www.sec.gov/Archives/edgar/data/1829311/000149315226035752/ex99-1.htm,buy_coin,ETH,19348299.606692,10399,1860.592327,usd estimated: units × ETH close
-BMNR,2026-08-02,2026-08-03,https://www.sec.gov/Archives/edgar/data/1829311/000149315226035752/ex99-1.htm,buyback_common,BMNR,77760003.089905,4500000,17.280001,usd estimated: units × BMNR close
+BMNR,2026-08-02,2026-08-03,https://www.sec.gov/Archives/edgar/data/1829311/000149315226035752/ex99-1.htm,buy_coin,ETH,19353058.95,10399,1861.05,usd estimated: units × ETH close
+BMNR,2026-08-02,2026-08-03,https://www.sec.gov/Archives/edgar/data/1829311/000149315226035752/ex99-1.htm,buyback_common,BMNR,77760000,4500000,17.28,usd estimated: units × BMNR close
 BMNR,2026-08-02,2026-06-22,https://www.sec.gov/Archives/edgar/data/1829311/000149315226029507/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-08-09,2026-08-10,https://www.sec.gov/Archives/edgar/data/1829311/000149315226036757/ex99-1.htm,buy_coin,ETH,14138873.296153,7391,1912.985157,usd estimated: units × ETH close
-BMNR,2026-08-09,2026-08-10,https://www.sec.gov/Archives/edgar/data/1829311/000149315226036757/ex99-1.htm,buyback_common,BMNR,56459999.084473,3000000,18.82,usd estimated: units × BMNR close
+BMNR,2026-08-09,2026-08-10,https://www.sec.gov/Archives/edgar/data/1829311/000149315226036757/ex99-1.htm,buy_coin,ETH,14148739.12,7391,1914.32,usd estimated: units × ETH close
+BMNR,2026-08-09,2026-08-10,https://www.sec.gov/Archives/edgar/data/1829311/000149315226036757/ex99-1.htm,buyback_common,BMNR,56460000,3000000,18.82,usd estimated: units × BMNR close
 BMNR,2026-08-09,2026-06-22,https://www.sec.gov/Archives/edgar/data/1829311/000149315226029507/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-08-16,2026-08-17,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038652/ex99-1.htm,buy_coin,ETH,18664140.969812,9926,1880.328528,usd estimated: units × ETH close
-BMNR,2026-08-16,2026-08-17,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038652/ex99-1.htm,buyback_common,BMNR,30735999.8703,1700000,18.08,usd estimated: units × BMNR close
+BMNR,2026-08-16,2026-08-17,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038652/ex99-1.htm,buy_coin,ETH,18657207.38,9926,1879.63,usd estimated: units × ETH close
+BMNR,2026-08-16,2026-08-17,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038652/ex99-1.htm,buyback_common,BMNR,30736000,1700000,18.08,usd estimated: units × BMNR close
 BMNR,2026-08-16,2026-06-22,https://www.sec.gov/Archives/edgar/data/1829311/000149315226029507/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-08-23,2026-08-24,https://www.sec.gov/Archives/edgar/data/1829311/000149315226039789/ex99-1.htm,buy_coin,ETH,81603152.993486,32447,2514.967578,usd estimated: units × ETH close
+BMNR,2026-08-23,2026-08-24,https://www.sec.gov/Archives/edgar/data/1829311/000149315226039789/ex99-1.htm,buy_coin,ETH,81569811.18,32447,2513.94,usd estimated: units × ETH close
 BMNR,2026-08-23,2026-06-22,https://www.sec.gov/Archives/edgar/data/1829311/000149315226029507/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-08-30,2026-08-31,https://www.sec.gov/Archives/edgar/data/1829311/000149315226040741/ex99-1.htm,buy_coin,ETH,130671249.797102,53501,2442.407615,usd estimated: units × ETH close
+BMNR,2026-08-30,2026-08-31,https://www.sec.gov/Archives/edgar/data/1829311/000149315226040741/ex99-1.htm,buy_coin,ETH,130578285.67,53501,2440.67,usd estimated: units × ETH close
 BMNR,2026-08-30,2026-06-22,https://www.sec.gov/Archives/edgar/data/1829311/000149315226029507/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-09-07,2026-09-08,https://www.sec.gov/Archives/edgar/data/1829311/000149315226041713/ex99-1.htm,buy_coin,ETH,68981605.173924,28086,2456.085066,usd estimated: units × ETH close
+BMNR,2026-09-07,2026-09-08,https://www.sec.gov/Archives/edgar/data/1829311/000149315226041713/ex99-1.htm,buy_coin,ETH,68992697.28,28086,2456.48,usd estimated: units × ETH close
 BMNR,2026-09-07,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-554050,0,,
-BMNR,2026-09-13,2026-09-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226042492/ex99-1.htm,buy_coin,ETH,68353536.547103,27180,2514.846819,usd estimated: units × ETH close
+BMNR,2026-09-13,2026-09-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226042492/ex99-1.htm,buy_coin,ETH,67064475.6,27180,2467.42,usd estimated: units × ETH close
 BMNR,2026-09-13,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-09-20,2026-09-21,https://www.sec.gov/Archives/edgar/data/1829311/000149315226043486/ex99-1.htm,buy_coin,ETH,71979694.265337,27562,2611.555557,usd estimated: units × ETH close
+BMNR,2026-09-20,2026-09-21,https://www.sec.gov/Archives/edgar/data/1829311/000149315226043486/ex99-1.htm,buy_coin,ETH,71983675.4,27562,2611.7,usd estimated: units × ETH close
 BMNR,2026-09-20,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-09-27,2026-09-28,https://www.sec.gov/Archives/edgar/data/1829311/000149315226044459/ex99-1.htm,buy_coin,ETH,46719209.583738,17362,2690.888699,usd estimated: units × ETH close
+BMNR,2026-09-27,2026-09-28,https://www.sec.gov/Archives/edgar/data/1829311/000149315226044459/ex99-1.htm,buy_coin,ETH,46743712.6,17362,2692.3,usd estimated: units × ETH close
 BMNR,2026-09-27,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-10-04,2026-10-05,https://www.sec.gov/Archives/edgar/data/1829311/000149315226045699/ex99-1.htm,buy_coin,ETH,40318067.077715,15112,2667.950442,usd estimated: units × ETH close
+BMNR,2026-10-04,2026-10-05,https://www.sec.gov/Archives/edgar/data/1829311/000149315226045699/ex99-1.htm,buy_coin,ETH,40637830.32,15112,2689.11,usd estimated: units × ETH close
 BMNR,2026-10-04,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-10-11,2026-10-13,https://www.sec.gov/Archives/edgar/data/1829311/000149315226046744/ex99-1.htm,buy_coin,ETH,31150853.917602,12532,2485.704909,usd estimated: units × ETH close
+BMNR,2026-10-11,2026-10-13,https://www.sec.gov/Archives/edgar/data/1829311/000149315226046744/ex99-1.htm,buy_coin,ETH,33983149.72,12532,2711.71,usd estimated: units × ETH close
 BMNR,2026-10-11,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-10-18,2026-10-19,https://www.sec.gov/Archives/edgar/data/1829311/000149315226047517/ex99-1.htm,buy_coin,ETH,30341717.168182,12535,2420.559806,usd estimated: units × ETH close
+BMNR,2026-10-18,2026-10-19,https://www.sec.gov/Archives/edgar/data/1829311/000149315226047517/ex99-1.htm,buy_coin,ETH,30305744.15,12535,2417.69,usd estimated: units × ETH close
 BMNR,2026-10-18,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-10-25,2026-10-26,https://www.sec.gov/Archives/edgar/data/1829311/000149315226048429/ex99-1.htm,buy_coin,ETH,24925405.238012,10452,2384.749831,usd estimated: units × ETH close
+BMNR,2026-10-25,2026-10-26,https://www.sec.gov/Archives/edgar/data/1829311/000149315226048429/ex99-1.htm,buy_coin,ETH,24918404.16,10452,2384.08,usd estimated: units × ETH close
 BMNR,2026-10-25,2026-10-26,https://www.sec.gov/Archives/edgar/data/1829311/000149315226048429/ex99-1.htm,buyback_common,BMNR,45859200,2040000,22.48,
 BMNR,2026-10-25,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-11-01,2026-11-02,https://www.sec.gov/Archives/edgar/data/1829311/000149315226049572/ex99-1.htm,buy_coin,ETH,19224920.424364,8573,2242.496259,usd estimated: units × ETH close
+BMNR,2026-11-01,2026-11-02,https://www.sec.gov/Archives/edgar/data/1829311/000149315226049572/ex99-1.htm,buy_coin,ETH,19223923.74,8573,2242.38,usd estimated: units × ETH close
 BMNR,2026-11-01,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-11-08,2026-11-09,https://www.sec.gov/Archives/edgar/data/1829311/000149315226050647/ex99-1.htm,buy_coin,ETH,21439231.048901,9587,2236.281532,usd estimated: units × ETH close
+BMNR,2026-11-08,2026-11-09,https://www.sec.gov/Archives/edgar/data/1829311/000149315226050647/ex99-1.htm,buy_coin,ETH,21458294.49,9587,2238.27,usd estimated: units × ETH close
 BMNR,2026-11-08,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-554050,0,,
-BMNR,2026-11-15,2026-11-16,https://www.sec.gov/Archives/edgar/data/1829311/000149315226052063/ex99-1.htm,buy_coin,ETH,14787769.301809,7653,1932.28398,usd estimated: units × ETH close
+BMNR,2026-11-15,2026-11-16,https://www.sec.gov/Archives/edgar/data/1829311/000149315226052063/ex99-1.htm,buy_coin,ETH,14740060.65,7653,1926.05,usd estimated: units × ETH close
 BMNR,2026-11-15,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-11-22,2026-11-23,https://www.sec.gov/Archives/edgar/data/1829311/000149315226053668/ex99-1.htm,buy_coin,ETH,12662945.022143,7819,1619.509531,usd estimated: units × ETH close
+BMNR,2026-11-22,2026-11-23,https://www.sec.gov/Archives/edgar/data/1829311/000149315226053668/ex99-1.htm,buy_coin,ETH,12657475.39,7819,1618.81,usd estimated: units × ETH close
 BMNR,2026-11-22,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-11-29,2026-11-30,https://www.sec.gov/Archives/edgar/data/1829311/000149315226054588/ex99-1.htm,buy_coin,ETH,12690873.062454,7640,1661.10904,usd estimated: units × ETH close
+BMNR,2026-11-29,2026-11-30,https://www.sec.gov/Archives/edgar/data/1829311/000149315226054588/ex99-1.htm,buy_coin,ETH,12814037.2,7640,1677.23,usd estimated: units × ETH close
 BMNR,2026-11-29,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-12-06,2026-12-07,https://www.sec.gov/Archives/edgar/data/1829311/000149315226055522/ex99-1.htm,buy_coin,ETH,12177328.322851,8623,1412.191618,usd estimated: units × ETH close
+BMNR,2026-12-06,2026-12-07,https://www.sec.gov/Archives/edgar/data/1829311/000149315226055522/ex99-1.htm,buy_coin,ETH,12192922,8623,1414,usd estimated: units × ETH close
 BMNR,2026-12-06,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-12-13,2026-12-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226056596/ex99-1.htm,buy_coin,ETH,10981170.04626,7578,1449.085517,usd estimated: units × ETH close
+BMNR,2026-12-13,2026-12-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226056596/ex99-1.htm,buy_coin,ETH,10977718.14,7578,1448.63,usd estimated: units × ETH close
 BMNR,2026-12-13,2026-12-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226056596/ex99-1.htm,buyback_common,BMNR,121241460,10266000,11.81,
 BMNR,2026-12-13,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
-BMNR,2026-12-20,2026-12-21,https://www.sec.gov/Archives/edgar/data/1829311/000149315226057580/ex99-1.htm,buy_coin,ETH,9918977.559302,6548,1514.810256,usd estimated: units × ETH close
+BMNR,2026-12-20,2026-12-21,https://www.sec.gov/Archives/edgar/data/1829311/000149315226057580/ex99-1.htm,buy_coin,ETH,9485629.24,6548,1448.63,usd estimated: units × ETH close
 BMNR,2026-12-20,2026-08-14,https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm,carry,DIV,-646450,0,,
 BMNR,2026-12-20,2026-12-21,https://www.sec.gov/Archives/edgar/data/1829311/000149315226057580/ex99-1.htm,retire_pref,BMNP,971217,1027600,94.51,
 BMNR,2026-12-27,2026-12-28,https://www.sec.gov/Archives/edgar/data/1829311/000149315226058342/ex99-1.htm,buyback_common,BMNR,26960700,2000000,13.48,

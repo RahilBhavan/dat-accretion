@@ -12,9 +12,9 @@ Strategy's definition and this file changes to match. Tests reference these form
 | D | debt notional, incl. out-of-the-money converts at face | 10-Q, rolled forward |
 | F | preferred notional (sum of liquidation preferences) | 10-Q and 424B, rolled forward |
 | S | diluted shares: common plus in-the-money convert shares | 10-Q, rolled forward |
-| p | coin price | CoinGecko daily close |
-| s | common share price | Yahoo daily close |
-| q | preferred price / notional (STRC $99 on $100 → 0.99) | Yahoo daily close |
+| p | coin price | Uniswap ten-minute average at 00:00 UTC (`dat/onchain.py`) |
+| s | common share price | SEC close, or IEX last trade until it is posted (`dat/closes.py`) |
+| q | preferred price / notional (STRC $99 on $100 → 0.99) | same as s, on its own date; blank when none is within 7 days |
 
 N = C + (R − D − F)/p   n = N/S   m = s·S/(p·N) = s/(p·n)
 
@@ -122,11 +122,13 @@ exact recompute, not the first-order formula.
 |---|---|
 | actions.csv | firm, week_end, filed, filing_url, action, ticker, usd, units, avg_price, note |
 | balances.csv | firm, date, coins, usd_reserve, debt, pref_notional, shares_diluted, source |
-| prices.csv | date, ticker, close |
+| sec_closes.csv | date, ticker, close, settled, url (as traded, before later splits) |
+| iex_closes.csv | date, symbol, last, minutes_before_close, last_size, odd_last, iex_volume, iex_trades, source |
+| prices.csv | date, ticker, close, source (SEC, IEX or Uniswap; built from the two files above and the pools) |
 | kpi_snapshots.csv | fetched_at, netSatsPerShare, netBtcReserve, amplification, mNav, btc_price, mstr_price |
 | attribution.csv | firm, week_end, action, ticker, usd, m, q, dn_first_order, dn_exact, dn_per_dollar, filing_url |
 | stated.csv | firm, week_end, filed, filing_url, coins, usd_reserve, usd_cash, reserve_in, reserve_out, usd_reserve_prec, usd_cash_prec |
-| weekly.csv | firm, week_end, price_date, p, s, q, m, n |
+| weekly.csv | firm, week_end, price_date, p, s, q, q_date, m, n |
 | staking.csv | week_end, eth_est (BitMine staking estimate; sizes the S bias, never booked) |
 | bmnr_supply_share.csv | week_end, filed, eth_held, stated_pct, supply_million, computed_pct, filing_url (dat.supply_share; not used by the page or memo) |
 | behind.csv | firm, last_week, since, filing_url, reason (firms dat.refresh holds at their last good week, decisions O15; empty when none) |
@@ -174,7 +176,7 @@ BitMine S (decided 2026-09-25; reanchored 2026-11-15). Filed anchors: 579,652,43
 603,226,394 (7/09, 10-Q cover), 613,267,022 (8/31, FY-end 10-K balance sheet) and 626,451,021 (11/04, 10-K cover).
 Roll by disclosed buybacks. Unreported issuance per week is estimated as the week's unexplained ΔR ÷ that week's
 BMNR close (unexplained = ΔR − disclosed cash flows). Between consecutive anchors, estimates are scaled so the
-previous anchor + issuance = the next anchor exactly (x1.0704 to 7/09, x1.0014 to 8/31, x0.9466 to 11/04); after the
+previous anchor + issuance = the next anchor exactly (x1.0906 to 7/09, x0.9947 to 8/31, x0.9417 to 11/04); after the
 last anchor they accumulate unscaled until the next filed count. The 8/31 count sits one day after the 8/30 holdings
 week, so that week carries it (the 9/07 week would hold a week of later issuance); the 11/04 count is carried by the
 11/08 week. No buyback falls in an anchor week (the roll raises if one does). When no week in a segment has an estimate, or the filed
@@ -183,8 +185,8 @@ count is below the roll, the gap is spread evenly over the segment's weeks (B16)
 time-based RSUs are 1,097,346 (5/31 10-Q) up to 8/31 and 1,076,449 (8/31 10-K) after; options, warrants and CVI
 warrants are unchanged in the 10-K. Known bias: "acquired" ETH includes staking (~2,500 ETH/week), so it is costed as a
 cash purchase, which inflates unexplained ΔR and S; each filed count resets it (+0.43% of S by 2026-09-20 from the 7/09
-anchor; +0.12% from the 8/31 anchor; 0 at 11/08). Out-of-sample: the unscaled estimate from 7/09 landed 0.007% under the
-8/31 count and, from 8/31, 0.137% over the 11/04 count. Weeks with negative unexplained ΔR add 0 shares. An exercise
+anchor; +0.12% from the 8/31 anchor; 0 at 11/08). Out-of-sample: the unscaled estimate from 7/09 landed 0.027% over the
+8/31 count and, from 8/31, 0.150% over the 11/04 count (on the free prices of 2027-01-02). Weeks with negative unexplained ΔR add 0 shares. An exercise
 before the next filed count would be counted twice (as a warrant and via unexplained ΔR); releases don't disclose exercises.
 
 ### SharpLink mapping (decided 2026-09-26)
@@ -260,9 +262,13 @@ filed figure (data.md gives the staleness rule).
 actions.csv `note`: blank for filed figures; says what was estimated otherwise (e.g. "usd
 estimated: units × ETH close").
 
-Price date for a week: the last US trading day on or before week_end, for every ticker (BTC/ETH
-close for that same date). q for STRC = STRC close / 100. The coin close for date D is
-CoinGecko's point at 00:00 UTC on D+1, about 4 hours after the US equity close.
+Price date for a week (decided 2027-01-02): the latest day on or before week_end with a free price for the firm's common
+stock, at most 7 days back. p is the coin price for that same date. The SEC files skip days, so this is often the last US
+trading day but not always. q is the preferred's latest price on or before the price date, with its own date in `q_date`.
+When none falls within 7 days of week_end, q is blank and the week is left out of the adding-side counts. Nothing is
+interpolated. One exception (`LONGER` in `dat/prices.py`): no free price exists from 2026-12-12 to 12-22, so the week ending
+2026-12-20 reaches back 9 days to 12-11 until the SEC posts that fortnight. q for STRC = STRC price / 100. The coin price for date D is the ten-minute average ending at 00:00 UTC on
+D+1, about 4 hours after the US equity close.
 
 Signs: for actions, `usd` and `units` are positive magnitudes; the action gives direction.
 `carry` rows are signed changes to R (`usd`) and C (`units`): a dividend paid is negative usd,

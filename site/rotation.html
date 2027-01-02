@@ -2,69 +2,16 @@
 <!-- design-owner: rahil-design / Proofline 1.0.0, independent research -->
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Strategy and BitMine | Preferred stock break-even | Rahil Bhavan</title>
-<meta name="description" content="How preferred financing changes net coins per diluted share. A dated comparison of STRC and BMNP with a cost and carry calculator.">
+<title>Preferred stock study withdrawn | DAT Research</title>
+<meta name="description" content="The December 18, 2026 preferred stock study is offline until its closing prices come from a source that allows republication.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="Two opposite trades can raise net coins per share">
-<meta property="og:description" content="Strategy and BitMine at the 18 December 2026 close. Test the effect of financing costs and dilution.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="rotation.css"><script defer src="rotation.js"></script>
+<link rel="stylesheet" href="rotation.css">
 </head><body id="top">
 <header><b><span>rb.</span> Rahil Bhavan</b><small>Digital asset research</small></header>
-<main>
-<div class="lead">
-<section><p class="kicker">Treasury accretion &nbsp; / &nbsp; 20 Dec 2026</p>
-<h1>Opposite trades can raise net coins per share.</h1>
-<p>At the 18 December close, Strategy could issue common stock to retire STRC. BitMine could issue BMNP to retire common stock. Both would increase net coins per diluted share before costs.</p>
-<p><b>A year of dividends can erase BitMine’s gain once fees and slippage are included.</b> The model holds asset prices fixed. It measures neither shareholder returns nor the volume available at those prices.</p></section>
-<figure><figcaption>Where the trade breaks even</figcaption>
-<p class="sub">USD per preferred share · 18 Dec closes · <br>Holdings through 20 Dec 2026</p>
-<div class="pair"><div><b>Strategy · STRC</b><b>$9.09 below</b></div>
-<p>$95.08 close &nbsp; / &nbsp; $104.17 break-even</p>
-<div class="scale" aria-hidden="true"><i style="left:12.11%;width:37.89%"></i></div></div>
-<div class="pair"><div><b>BitMine · BMNP</b><b>$9.88 above</b></div>
-<p>$96.00 close &nbsp; / &nbsp; $86.12 break-even</p>
-<div class="scale" aria-hidden="true"><i style="left:50%;width:41.17%"></i></div></div>
-<div class="axis" aria-hidden="true"><span>−$12</span><span>Break-even</span><span>+$12</span></div>
-<p class="sub">Each gap equals close minus break-even. Strategy adds BTC below its line. BitMine adds ETH above its line.</p>
-</figure></div>
-<nav aria-label="Study"><a class="primary" href="rotation.pdf" download>One-page memo ↓</a><a href="#test">Test the costs</a><a href="#sources">Check the filings</a></nav>
-<section class="article"><h2>What the companies filed</h2>
-<p>Strategy used $328.3 million of common stock proceeds to repurchase STRC. BitMine <b>repurchased</b> 10,276 BMNP shares at $94.51 on average. The $96 issuance case runs in the opposite direction. Both issuers filed on 21 December, after the quotes used here.</p>
-<h2>Why the direction changes</h2>
-<p>Divide the common close by net coin value per diluted share to get the market multiple. Multiply by the preferred claim of $100. Strategy’s multiple of 1.041740 puts the threshold above par. BitMine’s estimated 0.861239 puts it below par.</p>
-<p class="example"><b>Synthetic stress · BitMine.</b> A 1% issuance fee and 0.5% slippage per leg raise the required price to $87.87. Add a year of dividends at $9.50 per share and it rises to <b>$96.22</b>. The $96 close now falls short by $0.22. This assumes the preferred claim stays at $100 after issuance.</p>
-</section>
-<section class="web" id="test"><h2>Test a financing</h2>
-<p>Synthetic illustration using 18 Dec prices and 20 Dec holdings. Change one assumption or set the price exactly on the line.</p>
-<form id="calc">
-<label>Financing<select name="issuer"><option value="B">BitMine · issue BMNP</option><option value="M">Strategy · retire STRC</option></select></label>
-<label>Preferred price ($)<input name="price" type="number" step="any" min="0.01" value="96" required></label>
-<label>Issuance fee (%)<input name="fee" type="number" step="any" min="0" max="30" value="1" required></label>
-<label>Slippage per leg (%)<input name="slip" type="number" step="any" min="0" max="30" value="0.5" required></label>
-<label>Annual dividend ($/share)<input name="coupon" type="number" step="any" min="0" max="50" value="9.5" required></label>
-<label>Days of carry<input name="days" type="number" min="0" max="3650" value="365" required></label>
-<label>Diluted share change (%)<input name="dilution" type="number" step="any" min="-50" max="50" value="0" required></label>
-<label>Preferred shares requested<input name="size" type="number" min="1" max="100000000" value="10000" required></label>
-<label>Assumed paired depth (shares)<input name="depth" type="number" min="0" max="100000000" value="10000" required></label>
-<div class="controls"><button type="button" id="line">Set exact break-even</button><button type="button" id="gross">Remove costs and carry</button><button type="reset">Reset</button></div>
-<output aria-live="polite">Calculator unavailable without JavaScript. See the worked case above.</output>
-</form>
-<p class="sub">Synthetic defaults assume equal requested and available volume to isolate price. Depth is the smaller leg in preferred equivalents. No order book was measured. The model caps STRC retirement at 63,247,127 outstanding shares. It rejects purchases that exhaust either BitMine’s estimated 616,425,462 basic shares or the stressed diluted count. BitMine’s 9.50% is contractual. Strategy starts with zero assumed savings because STRC’s rate varies.</p>
-<details><summary>Reproduce the model and dividend timing</summary>
-<p>At the default costs, 355 days of simple BMNP carry leave a gain. Day 356 erases it. The execution factor is (1 − fee) × (1 − slippage) ÷ (1 + slippage), with rates in decimals. Sale proceeds fall and repurchase prices rise. The multiple scales with the diluted share count, holding net assets fixed. Carry is annual dollars × days ÷ 365, without discounting.</p>
-<p>For STRC, multiply the adjusted multiple by ($100 + dividends avoided) and the execution factor. For BMNP, multiply by ($100 + dividends owed) and divide by the factor. The result is a preferred quote threshold. The quoted gap is not cash profit.</p>
-<p>The <a href="https://www.sec.gov/Archives/edgar/data/1829311/000149315226038012/ex99-1.htm">BMNP schedule</a> lists $0.1847 payable on 18 Dec to 8 Dec holders and $0.2639 payable on 28 Dec to 18 Dec holders. A new issue after the record date misses that payment. Simple accrual approximates future carry. Check settlement and declarations for actual cash dates.</p>
-<p>After a follow-on sale, the <a href="https://www.sec.gov/Archives/edgar/data/1829311/000149315226028140/ex3-1.htm">BMNP certificate</a> can lift the claim above $100 using recent closes. The calculator assumes the $100 floor holds throughout. Reprice the full class if it resets.</p></details></section>
-<section id="sources"><h2>Evidence and limits</h2>
-<p>From May through December, only <b>28 June 2026</b> matches all three holdings dates in this sample. At 26 June closes the multiples were Strategy 0.990, BitMine 0.890 and SharpLink 0.722. SharpLink’s last holdings date in this sample is 2 November. No December ranking is available.</p>
-<p class="sub"><a href="https://www.sec.gov/Archives/edgar/data/1050446/000119312526504333/mstr-20261221.htm">Strategy 8-K</a> &nbsp; · &nbsp; <a href="https://www.sec.gov/Archives/edgar/data/1829311/000149315226057580/ex99-1.htm">BitMine release</a> &nbsp; · &nbsp; <a href="https://github.com/RahilBhavan/dat-accretion/blob/75543090b9f56eab525f1dfa82f530a82b0ce2a4/data/weekly.csv">Weekly inputs</a> &nbsp; · &nbsp; <a href="https://github.com/RahilBhavan/dat-accretion/blob/75543090b9f56eab525f1dfa82f530a82b0ce2a4/docs/methodology.md">Method</a></p>
-<div class="web"><p><a download href="rotation.csv">Download six source rows with units ↓</a></p>
-<p>Strategy’s own net coins per share definition, applied to all three firms. Multiply coins by the coin close, add USD assets, subtract debt and preferred claims, then divide by diluted shares. Equity closes come from Yahoo Finance and coin prices from CoinGecko. Holdings and quotes are historical snapshots.</p>
-<h3>Reconcile diluted shares</h3>
-<p><a href="https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm">Strategy · Q3 10-Q</a>. On 25 Oct, 402,714,357 class A plus 19,640,250 class B. Add 28,349,966 shares sold through 20 Dec and 3,872,240 awards to reach <b>454,576,813</b>. The 8-K includes unsettled sales. USD assets use the $3.66bn reserve and $1.08bn cash. No separate restricted cash is added.</p>
-<p><a href="https://www.sec.gov/Archives/edgar/data/1829311/000162828026072846/bmnr-20260831.htm">BitMine · 10-K</a>. Start with 626,451,021 on 4 Nov. Subtract 10,266,000 repurchases, add 3,948,098 awards and warrants and 240,441 inferred shares to reach <b>620,373,560</b> on 20 Dec. USD assets include marketable securities. The release reports 6,548 ETH acquired. The model values them at the close and may treat staking rewards as cash purchases.</p>
-<p>Only the week of 29 Nov has positive unexplained cash after the anchor. Removing that entire issuance estimate leaves 620,133,119 shares and a stressed threshold of $96.18. Both ends exceed $96. This range isolates one assumption. It cannot bound all unreported activity.</p>
-<p><a href="https://www.sec.gov/Archives/edgar/data/1981535/000149315226050483/form10-q.htm">SharpLink · Q3 10-Q</a>. The 30 Sep basic count of 217,267,066 plus 2,808,262 restricted stock units and 1,462,007 options and warrants gives <b>221,537,335</b> on <a href="https://www.sec.gov/Archives/edgar/data/1981535/000149315226050719/ex99-1.htm">2 Nov</a>. The next day’s cover count is 79,134 higher. The model infers 2,409 ETH of staking and token accrual from the holdings change. Cash rolls from September using disclosed flows.</p></div>
-</section></main>
-<footer>Rahil Bhavan · Independent research · 28 Dec 2026 <a class="web" href="#top">Back to top ↑</a></footer></body></html>
+<main><section class="article"><h1>This study is offline</h1>
+<p>It compared Strategy and BitMine at the December 18, 2026 close, using stock prices whose source does not allow republication. The SEC is due to post free closing prices for that week in mid-January 2027.</p>
+<p>The same break-even test runs every week on free prices.</p>
+<p><a href="index.html">See the latest break-even for each firm</a></p>
+<p><a href="playbook.html">Test a trade with your own costs</a></p></section></main>
+<footer>Rahil Bhavan · Independent research · 1 Jan 2027</footer></body></html>

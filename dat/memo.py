@@ -7,6 +7,7 @@ memo.html (README, "Memo"); refresh.yml builds it on weekdays, CI does not. Font
 resolves from docs/ both locally and in refresh.yml (file://$PWD/docs/memo.html).
 """
 import html, math, os, sys
+from dat.iex import ATTRIBUTION
 from dat.observation import issue
 from dat.balances import staking_sensitivity, read, bmnr_s_bias
 from dat.build_site import build, behind_sentence, FIRMS, counts, counts_sentence, title, s_bias_text, listed, BMNR_COUNTS
@@ -25,6 +26,9 @@ FONT_FACE = (f'@font-face {{ font-family: "Source Serif 4"; src: url("{FONTS}sou
              'font-weight: 500 700; }')
 MONO = '"IBM Plex Mono", Menlo, Consolas, monospace'
 SERIF = '"Source Serif 4", Georgia, serif'
+
+
+TERMS = 'https://www.iex.io/legal/hist-data-terms'
 
 
 def _bmnr(weekly):
@@ -241,14 +245,15 @@ def footnote(c, weekly, biases, stated):
     quarter = listed(sorted(r['week_end'] for r in stated if r['firm'] == 'MSTR' and not r['usd_reserve']))
     cash = listed(sorted(r['week_end'] for r in stated if r['firm'] == 'SBET' and r['usd_reserve']))
     return [closest(weekly, biases),
-        f"Period: Strategy weeks ending {m0} to {m1} ({n} filed dates, including the {quarter} quarter-end holdings "
+        f"Period: Strategy weeks ending {m0} to {m1} ({n} filed dates with a preferred price, including the {quarter} quarter-end holdings "
         f"rows); BitMine weeks ending {b0} to {b1} ({k} market closes, excluding the $80 issue on 2026-06-10); SharpLink "
         f"filed holdings dates {s0} to {s1} ({y} dates; SharpLink states holdings only on those dates, and this memo "
         "carries nothing forward between them).",
         "Sources: Strategy weekly 8-Ks, Q2 and Q3 10-Qs (EDGAR CIK 1050446); BitMine weekly 8-K releases, the 5/31 10-Q and the 8/31 10-K (EDGAR CIK "
-        "1829311); SharpLink 8-K releases, Q2 and Q3 10-Qs (EDGAR CIK 1981535); Yahoo Finance daily closes for MSTR, STRC, "
-        "STRK, STRF, STRD, BMNR, BMNP and SBET; CoinGecko BTC and ETH "
-        "closes. Each week uses closes from the last US trading day on or before the week's end.",
+        "1829311); SharpLink 8-K releases, Q2 and Q3 10-Qs (EDGAR CIK 1981535); stock closes from the SEC's fails-to-deliver "
+        "files, or the last trade on IEX until those are posted; BTC and ETH from Uniswap pools on Ethereum, averaged over the ten minutes to "
+        "00:00 UTC. Each week uses the latest price within seven days of its end. A preferred can carry an earlier date than the common stock. "
+        f"{ATTRIBUTION} ({TERMS})",
         "Labeled estimates: this memo estimates BitMine's diluted share count S between filings. It anchors S to the "
         f"share counts for {BMNR_COUNTS} and estimates unreported issuance as the week's unexplained "
         "change in cash divided by the BMNR close. BitMine's USD assets R are its stated cash and marketable "

@@ -163,6 +163,13 @@
     return {beta: xy / xx, correlation, r2: correlation ** 2, start: sample[0][0], end: sample.at(-1)[0]};
   }
 
-  const api = { exposure, cashCover, attribution, net, funding, bridge, simulate, replay, stress, deal, coverage, payout, Limit };
+  // The latest balance, ready for a hypothetical trade. When the preferred has no price for that week, use its latest one;
+  // the page prints that price's own date.
+  function start(firm) {
+    const w = firm.weeks.at(-1), quote = firm.quotes?.[firm.pref];
+    return w.q == null && quote ? { ...w, q: quote / 100, q_date: firm.quote_dates?.[firm.pref] } : w;
+  }
+
+  const api = { start, exposure, cashCover, attribution, net, funding, bridge, simulate, replay, stress, deal, coverage, payout, Limit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PlaybookModel = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

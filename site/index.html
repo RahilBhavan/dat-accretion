@@ -64,10 +64,6 @@
 </div>
   <nav class="local-nav" aria-label="Sections"><a href="#week" data-sec="week">Weekly trades</a><a href="#history" data-sec="history">History</a><a href="#try" data-sec="try">Try it</a><a href="#method" data-sec="method">Method</a></nav>
   <nav class="dat-actions" id="week-actions" aria-label="Research this company" hidden></nav>
-  <details class="dat-note"><summary>December 20 study · Preferred stock and trading costs</summary>
-    <p>At the December 18 close, both hypothetical trades added net coins per share before costs. Trading costs and a year of dividends erased BitMine’s modeled gain.</p>
-    <a href="rotation.pdf">December 20 memo</a> · <a href="rotation.html">Stress the trade</a> · <a href="research.html">Evidence</a>
-  </details>
 </section>
 
 <div class="linked">
@@ -231,7 +227,9 @@
       <li><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=1829311&amp;type=8-K" target="_blank" rel="noopener">BitMine filings, CIK 1829311</a>: weekly 8-K releases for ETH held, buybacks and BMNP; 10-Q and 10-K for shares and the balance sheet.</li>
       <li><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=1981535&amp;type=8-K" target="_blank" rel="noopener">SharpLink filings, CIK 1981535</a>: 8-K releases on the dates they state ETH held; 10-Qs for shares, cash and net proceeds.</li>
       <li><a href="https://api.strategy.com/btc/bitcoinKpis" target="_blank" rel="noopener">Strategy KPI API</a>: net sats per share and mNAV, which the checks compare against.</li>
-      <li><a href="https://finance.yahoo.com/quote/STRC/" target="_blank" rel="noopener">Yahoo Finance</a>: daily closes for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET. <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a>: BTC and ETH daily closes.</li>
+      <li><a href="https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data" target="_blank" rel="noopener">SEC fails-to-deliver files</a>: closing prices for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET. They are posted two to four weeks late and skip days on which a stock had no open fail. Each week uses the latest price within seven days of its end, with its date shown.</li>
+      <li><a href="https://www.iex.io/" target="_blank" rel="noopener">IEX</a>: the last trade on that exchange, for recent days until the SEC price is posted. It is not the official close. Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the <a href="https://www.iex.io/legal/hist-data-terms" target="_blank" rel="noopener">IEX Historical Data Terms of Use</a>.</li>
+      <li><a href="https://etherscan.io/address/0x4585fe77225b41b697c938b018e2ac67ac5a20c0" target="_blank" rel="noopener">Uniswap pools on Ethereum</a>: BTC and ETH as ten-minute averages ending at 00:00 UTC after each date. BTC is WBTC and the dollar is USDC.</li>
     </ul>
   </details>
   <details class="fold"><summary id="check-summary">Data checks</summary><ul class="notes checks" id="check"></ul></details>

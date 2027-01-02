@@ -4,7 +4,7 @@
       "stage": "pre",
       "question": "A week ends on Sunday. Bitcoin traded all weekend; MSTR last traded Friday. Why not use Sunday's BTC price with Friday's MSTR price?",
       "options": [
-        "CoinGecko has no weekend data",
+        "Bitcoin has no weekend price",
         "m = s / (p·n) would compare two different moments, and the weekend coin move would show up in m with no action behind it",
         "Sunday prices are always higher",
         "MSTR's Friday close already includes Sunday's BTC price"
@@ -14,51 +14,51 @@
     },
     {
       "stage": "pre",
-      "question": "What is Yahoo's adjclose series?",
+      "question": "An SEC file lists MSTR with settlement date Monday 2026-12-07 and a price. Which day is that price the close of?",
       "options": [
-        "The last trade before the close",
-        "The close back-adjusted for dividends and splits, which changes after the fact",
-        "The average of open and close",
-        "The close in the exchange's time zone"
+        "Monday 2026-12-07",
+        "Friday 2026-12-04",
+        "The average of the two",
+        "The day the file was posted"
       ],
       "correct": 1,
-      "explanation": "Adjusted closes are rewritten when a dividend is paid. The preferreds here pay large dividends, so the project uses the quote close to keep past q values fixed."
+      "explanation": "The file gives the closing price on the previous day. The session before Monday is Friday."
     },
     {
       "stage": "post",
-      "question": "data/prices.csv has no MSTR close on Friday 2026-06-19. Which BTC close does weekly.csv use for Strategy's week ending 2026-06-21?",
+      "question": "The market was closed on Friday 2026-06-19. Which BTC price does weekly.csv use for Strategy's week ending 2026-06-21?",
       "options": [
-        "$63,255.49, the 2026-06-21 close",
-        "$63,489.81, the 2026-06-19 close",
-        "$62,897.24, the 2026-06-18 close",
+        "The 2026-06-21 price",
+        "The 2026-06-19 price",
+        "The 2026-06-18 price",
         "The average of 06-18 to 06-21"
       ],
       "correct": 2,
-      "explanation": "The price date is the last MSTR close on or before the week end: 2026-06-18. BTC is looked up at that same date."
+      "explanation": "The price date is the last MSTR price on or before the week end: 2026-06-18. BTC is looked up at that same date."
     },
     {
       "stage": "post",
-      "question": "Which CoinGecko point is the BTC close for 2026-05-25?",
+      "question": "BMNP has no free price within 7 days of a week end. What does weekly.csv show for q?",
       "options": [
-        "00:00 UTC on 2026-05-25",
-        "16:00 New York time on 2026-05-25",
-        "00:00 UTC on 2026-05-26",
-        "The day's highest point"
+        "The last price, however old",
+        "A price interpolated from its neighbours",
+        "A blank, and the week is left out of the adding-side count",
+        "1.00"
       ],
       "correct": 2,
-      "explanation": "The close for day D is the point at 00:00 UTC on D+1, about 4 hours after the US equity close. tests/test_prices.py pins exactly this case."
+      "explanation": "A missing price stays missing. The page still shows the break-even, which needs only p, s and the balance sheet."
     },
     {
       "stage": "post",
-      "question": "STRC closed at $88.59 on the price date. What is q?",
+      "question": "STRC was at $89.00 on q_date. What is q?",
       "options": [
-        "88.59",
-        "0.8859",
-        "1.1288",
+        "89.00",
+        "0.8900",
+        "1.1236",
         "It depends on STRC's dividend"
       ],
       "correct": 1,
-      "explanation": "q for STRC = STRC close / 100, its stated amount per share: 88.59 / 100 = 0.8859, the value in weekly.csv."
+      "explanation": "q for STRC = STRC price / 100, its stated amount per share: 89.00 / 100 = 0.89."
     }
   ]
 }

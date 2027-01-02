@@ -28,7 +28,7 @@ At the 18 December 2026 close, Strategy could issue common stock to retire its S
 |---|---|
 | 30 seconds | [Research note](https://treasury.rahilbhavan.com) |
 | 3 minutes | [One-page PDF memo](https://www.rahilbhavan.com/research/treasury/memo.pdf) |
-| 30 minutes | [Full study](https://www.rahilbhavan.com/research/treasury/study/index.html) and its [six source rows](site/rotation.csv) |
+| 30 minutes | [Full study](https://www.rahilbhavan.com/research/treasury/study/index.html) |
 
 [26-week financing study](docs/financing-study.md) · [Synthetic demo](https://dat.rahilbhavan.com/demo.html) · [Discuss an institutional evaluation](mailto:rahil@bhavanzim.com?subject=DAT%20Research%20pilot)
 
@@ -36,14 +36,9 @@ For the January 2027 financing study, see the [frozen protocol](docs/research-pr
 
 ## Results
 
-Closes are from 18 December 2026 and holdings from 20 December. Prices are USD per preferred share.
+[`docs/memo.md`](docs/memo.md) has the latest week: each firm's market multiple, the price at which its preferred trade stops adding, and the last free price of that preferred. [`data/weekly.csv`](data/weekly.csv) has every week since June 2026.
 
-| Hypothetical trade | Close | Break-even before costs | After synthetic fees | Fees and one year of dividends |
-|---|---:|---:|---:|---:|
-| Strategy: issue common, retire STRC | $95.08 | $104.17 (gains below) | $102.11 | not modeled |
-| BitMine: issue BMNP, retire common | $96.00 | $86.12 (gains above) | $87.87 | $96.22, short by $0.22 |
-
-The costs are synthetic: a 1% issuance fee and 0.5% slippage per leg. The carry case adds BMNP's $9.50 annual dividend. The gain disappears on day 356. These are tests, not records of trades: in the week to 20 December, BitMine bought BMNP back. Inputs are in [`site/rotation.csv`](site/rotation.csv) and the formula is in [`site/rotation.js`](site/rotation.js). This example is fixed at revision `75543090` and does not refresh.
+To add trading costs and a year of dividends to a trade, use the [Playbook](https://rahilbhavan.github.io/dat-accretion/playbook.html). The December 18 cost study is offline until the SEC posts closing prices for that week. Its text is in the history of `site/rotation.html`.
 
 ## Fundamentals
 
@@ -61,7 +56,7 @@ Other outputs are rebuilt from the filings, so their figures are not typed here:
 ## How it works
 
 1. `dat/parse_mstr.py`, `dat/parse_bmnr.py` and `dat/parse_sbet.py` read filing tables by row label. An unknown label raises an error.
-2. `dat/prices.py` and `dat/balances.py` join daily closes to holdings and diluted shares.
+2. `dat/closes.py`, `dat/prices.py` and `dat/balances.py` join daily prices to holdings and diluted shares.
 3. `dat/engine.py` splits each week's change in net coins per share into price, each action, carry and a residual. Break-even is the preferred claim × the market multiple.
 4. `dat/memo.py`, `dat/build_site.py` and `dat/capital.py` write the memo, dashboard and [capital map](https://rahilbhavan.github.io/dat-accretion/capital/).
 
@@ -74,7 +69,7 @@ Prerequisites: Python 3.12 or later, [uv](https://docs.astral.sh/uv/) and Node 2
 ```bash
 uv venv && uv pip install -r requirements-dev.txt
 .venv/bin/python -m pytest -q
-node site-src/playbook/rotation.test.cjs   # the case above, both sides of each line
+.venv/bin/python -m dat.playbook && node site-src/playbook/model.test.mjs
 ```
 
 Rebuild the memo and page data from the committed CSVs, offline:
@@ -124,7 +119,8 @@ These two need the network. `check.py` exits 0 only if every check passes.
 
 - SEC EDGAR: Strategy 8-Ks and Q2 and Q3 10-Qs (CIK 1050446), BitMine 8-K releases, 10-Q and FY-end 10-K (CIK 1829311), SharpLink 8-Ks and Q2 and Q3 10-Qs (CIK 1981535). Filings dated from 2026-06-01. Requests send an identifying User-Agent and stay under EDGAR's rate limit.
 - Strategy's KPI API (`api.strategy.com/btc/bitcoinKpis`): current value only, saved daily to the `data` branch.
-- Yahoo Finance daily closes for MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP and SBET, from 2026-05-25. CoinGecko BTC and ETH daily closes.
+- Stock prices: closes in the [SEC fails-to-deliver files](https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data), which are late and skip some days, then the last trade on IEX until the SEC price is posted. Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the [IEX Historical Data Terms of Use](https://www.iex.io/legal/hist-data-terms).
+- BTC, ETH and SOL: ten-minute averages from Uniswap pools on Ethereum.
 - strategicethreserve.xyz was the outside check on ETH holdings until it stopped listing them (its page, 2026-10-25). BitMine's weekly ETH is now checked only against its own 10-Q and 10-K.
 
 Every number traces to a filing through `filing_url`. The CSVs in `data/` are committed. Raw filings are cached in `data/raw/` (gitignored) and can be fetched again from EDGAR.

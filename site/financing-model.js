@@ -34,10 +34,10 @@
         st.C += usd / st.p;
         st.R -= usd;
       } else if (policy === 'Retire STRC' && usd) {
-        if (!(st.q > 0)) return false;
-        const face = Math.min(st.prefs.STRC || 0, usd / st.q);
+        // With no STRC price that week there is no trade to model, so the proceeds stay in cash.
+        const face = st.q > 0 ? Math.min(st.prefs.STRC || 0, usd / st.q) : 0;
         st.prefs.STRC -= face;
-        st.R -= face * st.q;
+        st.R -= face * (st.q || 0);
       }
     }
     st.R -= payment;

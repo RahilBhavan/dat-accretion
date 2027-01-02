@@ -56,7 +56,7 @@ function backing({firms}) {
   const columns = ['Series','Stock close date','Face value','Annual rate','Annual payments','Close','Current yield'];
   $('series').innerHTML = table(columns,states.flatMap(({w,firm}) => Object.entries(w.prefs).map(([t,face]) => {
     const quote = firm.quotes[t], rate = firm.rates[t];
-    const values = [quote ? w.price_date : '–',millions(face),percent(rate),millions(face*rate),
+    const values = [quote ? firm.quote_dates[t] : '–',millions(face),percent(rate),millions(face*rate),
       money(quote),percent(ratio(100*rate,quote))];
     return '<tr><th scope="row"><a href="' + firm.rate_url + '">' + t + '</a></th>' +
       values.map((v,i) => cell(columns[i+1],v)).join('') + '</tr>';
@@ -187,8 +187,8 @@ function statements({companies, tags}) {
       '<div class="two"><div><h3>Common stock risk</h3>' +
       (market.first ? '<p class="note">' + market.first + ' to ' + market.last + '</p>' +
         summary([['Last close',money(market.close)],['Price change',percent(market.change)],
-          ['Largest peak-to-trough fall',percent(market.drawdown)],['Daily volatility',percent(market.dailyVol)]]) :
-        '<p class="note">No complete price window ending near this date.</p>') +
+          ['Largest peak-to-trough fall',percent(market.drawdown)],['Daily volatility²',percent(market.dailyVol)]]) + '<p class="note">² From ' + market.prices + ' prices. Moves across missing sessions are scaled by the square root of their length.</p>' :
+        '<p class="note">Too few free prices ending near this date.</p>') +
       '</div><div><h3>Institutional holdings</h3>' +
       (market.managers != null ? summary([['13F managers',number(market.managers,0)],['Common shares reported',number(market.units,0)]]) :
         '<p class="note">No matching 13F quarter in the series.</p>') +
