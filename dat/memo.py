@@ -12,7 +12,7 @@ from dat.observation import issue
 from dat.balances import staking_sensitivity, read, bmnr_s_bias
 from dat.build_site import build, behind_sentence, FIRMS, counts, counts_sentence, title, s_bias_text, listed, BMNR_COUNTS
 
-PAGE = 'https://rahilbhavan.github.io/dat-accretion/'
+PAGE = 'https://dat.rahilbhavan.com/weekly/'
 REPO = 'https://github.com/RahilBhavan/dat-accretion'
 FWP = 'https://www.sec.gov/Archives/edgar/data/1050446/000119312526363557/d431748dfwp.htm'
 COLOR = {'MSTR': '#2a78d6', 'BMNR': '#eb6834', 'SBET': '#4a3aa7'}

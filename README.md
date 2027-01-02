@@ -16,19 +16,19 @@ The dashboard lab starts with synthetic examples. Try **Synthetic issuer 2** and
 
 [![ci](https://github.com/RahilBhavan/dat-accretion/actions/workflows/ci.yml/badge.svg)](https://github.com/RahilBhavan/dat-accretion/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-142e28)](LICENSE)
 
-**Live:** <a href="https://treasury.rahilbhavan.com">treasury.rahilbhavan.com</a> · <a href="https://rahilbhavan.github.io/dat-accretion/">filing dashboard</a>
+**Live:** <a href="https://dat.rahilbhavan.com">dat.rahilbhavan.com</a>
 
-<a href="https://treasury.rahilbhavan.com"><img src="docs/hero.png" alt="Preferred price against each firm's market multiple. Synthetic costs open a band where neither trade gains. BitMine's $96.00 December close falls $0.22 short of its $96.22 line after fees and a year of dividends. Strategy's December close and both June closes stay outside the band."></a>
+<a href="https://dat.rahilbhavan.com/weekly/"><img src="docs/hero.png" alt="The weekly page on DAT Research: a chart of Strategy's net coins per share beside the latest filed week for Strategy, BitMine and SharpLink."></a>
 
-At the 18 December 2026 close, Strategy could issue common stock to retire its STRC preferred, and BitMine could issue its BMNP preferred to retire common stock. Both would increase net coins per diluted share before costs. This project measures every capital action by Strategy (BTC), BitMine (ETH) and SharpLink (ETH) since 2026-06-01 with one definition, and links each row to its SEC filing. The model holds asset prices fixed and does not measure shareholder returns.
+This project measures every capital action by Strategy (BTC), BitMine (ETH) and SharpLink (ETH) since 2026-06-01 with one definition, and links each row to its SEC filing. The model holds asset prices fixed and does not measure shareholder returns.
 
 [Stock moves and hedges](site/trader.html) compares ten treasury stocks with the coin price at each US session close. Run `python -m dat.trader` to refresh the [matched prices](site/trader-prices.json). See [methods and tests](site-src/trader/README.md).
 
 | Read it in | Start here |
 |---|---|
-| 30 seconds | [Research note](https://treasury.rahilbhavan.com) |
-| 3 minutes | [One-page PDF memo](https://www.rahilbhavan.com/research/treasury/memo.pdf) |
-| 30 minutes | [Full study](https://www.rahilbhavan.com/research/treasury/study/index.html) |
+| 30 seconds | [This week's trades](https://dat.rahilbhavan.com/weekly/) |
+| 3 minutes | [One-page memo](docs/memo.md) ([PDF](docs/memo.pdf)) |
+| 30 minutes | [Method and filing evidence](https://dat.rahilbhavan.com/weekly/research.html) |
 
 [26-week financing study](docs/financing-study.md) · [Synthetic demo](https://dat.rahilbhavan.com/demo.html) · [Discuss an institutional evaluation](mailto:rahil@bhavanzim.com?subject=DAT%20Research%20pilot)
 
@@ -38,7 +38,7 @@ For the January 2027 financing study, see the [frozen protocol](docs/research-pr
 
 [`docs/memo.md`](docs/memo.md) has the latest week: each firm's market multiple, the price at which its preferred trade stops adding, and the last free price of that preferred. [`data/weekly.csv`](data/weekly.csv) has every week since June 2026.
 
-To add trading costs and a year of dividends to a trade, use the [Playbook](https://rahilbhavan.github.io/dat-accretion/playbook.html). The December 18 cost study is offline until the SEC posts closing prices for that week. Its text is in the history of `site/rotation.html`.
+To add trading costs and a year of dividends to a trade, use the [Playbook](https://dat.rahilbhavan.com/weekly/playbook.html). The December 18 cost study is offline until the SEC posts closing prices for that week. Its text is in the history of `site/rotation.html`.
 
 ## Fundamentals
 
@@ -51,14 +51,14 @@ Other outputs are rebuilt from the filings, so their figures are not typed here:
 - **Weekly break-even.** [`docs/memo.md`](docs/memo.md) has each firm's market multiple (net mNAV), break-even price and last close.
 - **Actions.** [`data/actions.csv`](data/actions.csv) has one row per share sale, buyback, preferred trade, coin purchase or sale, and carry item, each with its `filing_url`.
 - **Coverage.** Strategy and BitMine are measured on weekly filing dates. SharpLink is measured only on dates its filings state ETH holdings, so compare firms only on common dates. [`data/behind.csv`](data/behind.csv) lists any firm held at an earlier week.
-- **Playbook.** [`playbook.html`](https://rahilbhavan.github.io/dat-accretion/playbook.html) tests hypothetical trades, weekly rules and coin price falls on the filed balances.
+- **Playbook.** [`playbook.html`](https://dat.rahilbhavan.com/weekly/playbook.html) tests hypothetical trades, weekly rules and coin price falls on the filed balances.
 
 ## How it works
 
 1. `dat/parse_mstr.py`, `dat/parse_bmnr.py` and `dat/parse_sbet.py` read filing tables by row label. An unknown label raises an error.
 2. `dat/closes.py`, `dat/prices.py` and `dat/balances.py` join daily prices to holdings and diluted shares.
 3. `dat/engine.py` splits each week's change in net coins per share into price, each action, carry and a residual. Break-even is the preferred claim × the market multiple.
-4. `dat/memo.py`, `dat/build_site.py` and `dat/capital.py` write the memo, dashboard and [capital map](https://rahilbhavan.github.io/dat-accretion/capital/).
+4. `dat/memo.py`, `dat/build_site.py` and `dat/capital.py` write the memo, dashboard and [capital map](https://dat.rahilbhavan.com/weekly/capital/).
 
 `dat/refresh.py` runs the weekly rebuild. `check.py` compares it with Strategy's API, tests the residuals and fetches every filing URL.
 

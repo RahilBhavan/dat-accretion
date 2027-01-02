@@ -6,7 +6,7 @@
   const directory = new URL('.', script.src)
   const path = location.pathname.slice(directory.pathname.length) || 'index.html'
   const origin = 'https://dat.rahilbhavan.com/'
-  const archive = 'https://rahilbhavan.github.io/dat-accretion/'
+  const archive = 'https://dat.rahilbhavan.com/weekly/'
   const rel = script.getAttribute('src').replace(/dat-shell\.js.*$/, '')
   const bar = document.createElement('header')
   bar.className = 'dat-bar'
