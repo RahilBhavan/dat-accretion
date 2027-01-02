@@ -192,8 +192,8 @@ page keeps its last passing build (#17).
 
 - **Parsers**: each week's rolled coin total must equal the filing's stated total. Strategy matches
   exactly except for three documented 1-BTC discrepancies: two gaps retain the rolled total,
-  and the September 27 discrepancy resets the roll to the stated total supported by later filings. BitMine matches
-  strategicethreserve.xyz within 0.1%.
+  and the September 27 discrepancy resets the roll to the stated total supported by later filings. BitMine's
+  weekly ETH is within 0.1% of its 10-Q and 10-K counts.
 - **Definition**: the rebuilt net sats per share must sit within 0.5% of Strategy's live KPI API.
   The original pinned snapshot differed by 0.107%; the live difference changes with prices and filings.
 - **Attribution**: the parts of each week sum to the observed change in n, and from 2026-08-02 the

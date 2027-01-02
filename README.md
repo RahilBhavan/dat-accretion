@@ -121,7 +121,7 @@ These two need the network. `check.py` exits 0 only if every check passes.
 - Strategy's KPI API (`api.strategy.com/btc/bitcoinKpis`): current value only, saved daily to the `data` branch.
 - Stock prices: closes in the [SEC fails-to-deliver files](https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data), which are late and skip some days, then the last trade on IEX until the SEC price is posted. Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the [IEX Historical Data Terms of Use](https://www.iex.io/legal/hist-data-terms).
 - BTC, ETH and SOL: ten-minute averages from Uniswap pools on Ethereum.
-- strategicethreserve.xyz was the outside check on ETH holdings until it stopped listing them (its page, 2026-10-25). BitMine's weekly ETH is now checked only against its own 10-Q and 10-K.
+- BitMine's weekly ETH is checked against its own 10-Q and 10-K. The outside tracker used before, strategicethreserve.xyz, has closed.
 
 Every number traces to a filing through `filing_url`. The CSVs in `data/` are committed. Raw filings are cached in `data/raw/` (gitignored) and can be fetched again from EDGAR.
 

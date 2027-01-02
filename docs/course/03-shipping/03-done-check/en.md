@@ -27,8 +27,7 @@ Step 6 of the build plan set one acceptance check for the whole project: `python
 | # | function | compares | tolerance |
 |---|---|---|---|
 | 1-2 | `kpi` | rebuilt netSatsPerShare and amplification vs `api.strategy.com`, at the API's BTC price (`latestPrice`) and the latest saved MSTR price, which only decides which converts are in the money | 0.5% (`TOL = 0.005`) |
-| 3 | `bmnr_eth` | BitMine rolled ETH vs strategicethreserve.xyz at the site's snapshot week | 0.1%; a snapshot over 42 days before BitMine's last stated week (`SITE_MAX_AGE`) is labeled STALE and passes (decision B12); while the site is retired the row is SKIP, not a pass (B13, O16) |
-| 3b | `sbet_eth` | SharpLink stated ETH vs the same site | 0.1%; fails over 42 days, measured from SharpLink's last filed date (decision L10); SKIP while the site is retired |
+| 3 | `bmnr_filed_eth` | BitMine's weekly ETH vs the count in its 10-Q and 10-K | 0.1% |
 | 4 | `residuals` | each MSTR week from 2026-08-02: residual vs 5% of the observed change, or vs the week's R rounding | whichever passes, named in the output |
 | 4b | `sbet_residuals` | SharpLink residual per filed date | report only: SKIP, left out of the pass count (O16) |
 | 5 | `filing_urls` | every unique `filing_url` in `actions.csv` fetches from EDGAR | all must return 200 |
@@ -58,7 +57,7 @@ flowchart LR
 The loop in `check.py` turns any exception into a failed result:
 
 ```python
-CHECKS = [kpi, bmnr_eth, sbet_eth, residuals, sbet_residuals, filing_urls]
+CHECKS = [weekly_accounting, kpi, bmnr_filed_eth, residuals, sbet_residuals, filing_urls]
 
 
 def run(data_dir='data', checks=CHECKS):
@@ -121,7 +120,7 @@ The 8/30 week shows why the rule has two arms. Its residual, $10.6M, is 9.9% of 
 
 ### Step 4: The live run
 
-The full run needs network (Strategy's API, EDGAR). This output is copied from the body of PR #10, a live-network run on 2026-09-26, not run for this lesson:
+The full run needs network (Strategy's API, EDGAR). This output is copied from the body of PR #10, a live-network run on 2026-09-26, not run for this lesson. It still has two comparisons with an outside ETH tracker that has since closed (decision B18):
 
 ```
 PASS netSatsPerShare vs API: rebuilt 157,921.0127 vs API 157,752.2269: +0.107% (tolerance 0.5%); state from 8-K for week 2026-09-20 (https://www.sec.gov/Archives/edgar/data/1050446/000119312526396093/mstr-20260914.htm; the API may reflect a newer 8-K), BTC $84,061.00 (API latestPrice), MSTR $158.61 (Yahoo)

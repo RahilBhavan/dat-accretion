@@ -19,7 +19,7 @@
         "Weekly rows with holdings carried forward",
         "Rows only on the dates its filings state ETH holdings",
         "Monthly rows interpolated between filings",
-        "Holdings taken from strategicethreserve.xyz"
+        "Holdings taken from an outside tracker"
       ],
       "correct": 1,
       "explanation": "Decision L1: carried-forward weeks would show numbers no filing states, so SBET has rows on 6/16, 6/28, 6/30 and 8/03 only."

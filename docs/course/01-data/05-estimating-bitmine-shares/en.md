@@ -13,7 +13,7 @@
 - Explain why BitMine has no staking rows, using the 13 of 16 weeks and the two site-check results
 - Compute one week's estimated issuance from unexplained ΔR and the BMNR close
 - Explain the scaling between filed counts and the known upward bias
-- Say how `KNOWN_DATE_ERRATA` and the strategicethreserve.xyz check keep the ETH series honest
+- Say how `KNOWN_DATE_ERRATA` and the 10-Q and 10-K counts keep the ETH series honest
 
 ## The Problem
 
@@ -151,19 +151,13 @@ KNOWN_DATE_ERRATA = {
 
 `parse()` raises if the release's date doesn't match the erratum's expected one, so the fix can't apply to the wrong filing.
 
-The outside check compares rolled ETH (first stated figure plus each week's "acquired") with strategicethreserve.xyz. That site has no API and lags about four weeks, so the comparison runs at the site's own `snapshotDate` and fails if the snapshot is more than 42 days before the last week (decision B9). It needs network; PR #5's output:
-
-```
-strategicethreserve.xyz BMNR 5847611 (snapshotDate 2026-08-23) vs rolled 5847577 (week 2026-08-23): -0.0006% OK (tolerance 0.1%); snapshot 28 days before last week 2026-09-20 OK (max 42)
-```
-
-The 34 ETH gap is the three weeks where "acquired" and the stated change differ: −1 (6/14), +1 (6/21), −34 (8/09).
+The check compares a week's release with the ETH count in BitMine's own 10-Q or 10-K for the nearest period end, within 0.1% (`bmnr_filed_eth` in `check.py`). An outside tracker, strategicethreserve.xyz, was compared too until it closed (decision B18).
 
 ## Use It
 
 - The page draws `est_issuance` bars hatched as estimated issuance and states the 0.43% bias in its notes.
 - The memo footnote puts BitMine's closest week next to the bias and names any week that removing the bias would move across the line (decision M51).
-- `check.py` check 3 reruns the strategicethreserve.xyz comparison live.
+- `check.py` check 3 compares the releases with the 10-Q and 10-K counts.
 
 ## Ship It
 

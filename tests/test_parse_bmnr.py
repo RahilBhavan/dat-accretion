@@ -1,7 +1,7 @@
 import pytest
 from decimal import Decimal
 from dat.parse_mstr import blocks
-from dat.parse_bmnr import parse, build, check, dividends, ser, Skip, SourceRetired
+from dat.parse_bmnr import parse, build, report, dividends, Skip
 
 # Snippets reproduce BitMine's weekly EX-99.1 prose (8-K 0001493152-26-043486 and earlier releases).
 F = {'accession': '0000000000-26-000001', 'filed': '2026-09-21'}
@@ -141,37 +141,9 @@ def test_build_rows():
     assert any('BMNR close 2026-06-19' in n for n in notes)
 
 
-def test_ser_reads_escaped_page_data():
-    html = r'x{\"ticker\":\"BMNR\",\"currentReserve\":5847611,\"logo\":\"a\",\"snapshotDate\":\"$D2026-08-23T00:00:00.000Z\"}'
-    assert ser('BMNR', html) == (5_847_611, '2026-08-23')
-
-
-WOUND_DOWN = '<p>The Strategic ETH Reserve is winding down soon.</p><span>6,041,481</span>'  # page as fetched 2026-10-25
-
-
-def test_ser_names_a_retired_site_and_still_fails_on_other_changes():
-    with pytest.raises(SourceRetired):
-        ser('BMNR', WOUND_DOWN)
-    with pytest.raises(LookupError) as e:
-        ser('BMNR', '<p>a redesigned page with no holdings data</p>')
-    assert not isinstance(e.value, SourceRetired)
-
-
-def test_check_labels_a_retired_site_and_passes(monkeypatch, capsys):
-    import dat.parse_bmnr as m
-    monkeypatch.setattr(m, 'ser', lambda t: ser(t, WOUND_DOWN))
-    parsed = [rel('2026-08-16', 1000, 0), rel('2026-08-23', 1010, 10)]
-    assert check(parsed, {}) == 0
-    assert 'RETIRED' in capsys.readouterr().out.strip().splitlines()[-1]
-
-
-def test_site_check_at_snapshot_week_and_age():
-    parsed = [rel('2026-08-16', 1000, 0), rel('2026-08-23', 1010, 10), rel('2026-08-30', 1020, 10)]
-    assert check(parsed, {}, site=(Decimal(1010), '2026-08-23')) == 0
-    assert check(parsed, {}, site=(Decimal(1020), '2026-08-23')) == 1  # 0.99% off
-    old = [rel('2026-08-16', 1000, 0)] + [rel(f'2026-10-{d:02d}', 1000, 0) for d in (4, 11)]
-    assert check(old, {}, site=(Decimal(1000), '2026-08-16')) == 0  # 56 days stale: labeled, not failed (2026-10-14)
-    assert check(old, {}, site=(Decimal(1100), '2026-08-16')) == 1  # stale and off: the tolerance still fails
+def test_report_rolls_acquired_eth_beside_the_stated_total(capsys):
+    report([rel('2026-08-16', 1000, 0), rel('2026-08-23', 1012, 10)], {'2026-08-23': 2})
+    assert 'residual=2 staking_est=2.0 (diagnostic) rolled=1010 stated=1012 rolled-stated=-2' in capsys.readouterr().out
 
 
 def test_no_staking_carry_rows():
@@ -328,27 +300,3 @@ def test_dec28_separates_totals_and_leaves_unexplained_eth_unbooked():
 def test_dec28_rejects_conflicting_or_unrecognized_values(old, new):
     with pytest.raises(ValueError):
         parse(DEC_TEXT.replace(old, new), DEC28, URL)
-
-
-@pytest.mark.parametrize('ticker', ['BMNR', 'SBET'])
-@pytest.mark.parametrize('code,marker,redirect,retired', [
-    (503, 'DEPLOYMENT_PAUSED', False, True),
-    (503, '', False, False),
-    (503, 'FUNCTION_THROTTLED', False, False),
-    (502, 'DEPLOYMENT_PAUSED', False, False),
-    (503, 'DEPLOYMENT_PAUSED', True, False),
-])
-def test_retired_provider_pause(monkeypatch, ticker, code, marker, redirect, retired):
-    from email.message import Message
-    from urllib.error import HTTPError
-    from dat.parse_bmnr import SER_URL
-
-    def paused(req, timeout):
-        headers = Message()
-        if marker:
-            headers['x-vercel-error'] = marker
-        raise HTTPError('https://example.org/' if redirect else SER_URL, code, 'Unavailable', headers, None)
-
-    monkeypatch.setattr('urllib.request.urlopen', paused)
-    with pytest.raises(SourceRetired if retired else HTTPError):
-        ser(ticker)

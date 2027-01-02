@@ -53,12 +53,11 @@ def test_crash_still_writes_fail_record(tmp_path):
     assert d['status'] == 'fail' and d['checks'][0]['name'] == 'check.py'
 
 
-def test_a_retired_source_and_report_only_residuals_are_not_counted_as_passes(tmp_path, capsys):
-    retired = check.eth_result('eth', 'anchor\nstrategicethreserve.xyz RETIRED, no independent ETH check: closed\n', 0)
+def test_an_untested_row_and_report_only_residuals_are_not_counted_as_passes(tmp_path, capsys):
+    retired = check.result('held', 'NOT COMPARED: Strategy is held', True)
     assert check.skipped(retired) and retired['ok']
-    assert not check.skipped(check.eth_result('eth', 'rolled 5 vs site 5 OK\n', 0))
-    failed = check.eth_result('eth', 'rolled 5 vs site 9 FAIL\n', 1)
-    assert not failed['ok'] and not check.skipped(failed)
+    failed = check.result('eth', '5 vs 9', False)
+    assert not check.skipped(failed)
     residuals = check.sbet_residuals('data')
     assert residuals and all(map(check.skipped, residuals))
     assert check.main(str(tmp_path), [ok, lambda d: [retired]]) == 0

@@ -16,7 +16,6 @@
 | IEX HIST TOPS files | last trade on IEX for recent days (`dat/iex.py`, `prices.yml`) | not the official close; only trades within 2 minutes of the close count; credit line required; kept about five days |
 | Uniswap v3 pools | BTC, ETH at 00:00 UTC for the weekly engine (`dat/prices.py`) | replaced CoinGecko 2027-01-02 |
 | Uniswap v3 pools on Ethereum (`dat/onchain.py`) | BTC, ETH, SOL beside each US stock close (`dat/trader.py`) | 10-minute average; WBTC, Wormhole SOL and USDC stand in for BTC, SOL and USD; replaced Coinbase 2027-01-01, whose terms bar publishing its prices |
-| strategicethreserve.xyz | independent ETH holdings check | winding down since 2026-10-25; no replacement found (B17) |
 | BitMine 10-Q and 10-K, ETH units | period-end check of the weekly releases, 0.1% (B17) | 5/31 and 8/31; add each new one |
 | 13D, 13G, resale prospectuses (ten firms) | `data/capital/`: investors and holders | `dat/backers.py`; resale rows must sum to the registered total |
 | SEC bulk 13F data sets | `data/capital/f13_*.csv` | `dat/f13.py`; quarterly, by hand; zips over the 25 MB client cap are streamed |
@@ -45,12 +44,5 @@ added up, not named; "inferred" marks this project's reading; never state an inv
   data/staking.csv only to size the upward bias in BitMine S that the memo states
   (dat.balances.bmnr_s_bias). The page says BitMine's releases do not separate staking rewards
   from purchases.
-- strategicethreserve.xyz check: compare rolled ETH at the week matching the site's
-  `snapshotDate` (the site lags), print both dates. A snapshot over 6 weeks old is labeled STALE and passes
-  (decided 2026-10-14: the site stopped updating BitMine after 8/23 and a fail froze every refresh); the 0.1%
-  tolerance still fails.
-  SharpLink (decided 2026-09-26): same 0.1% tolerance at the site's snapshotDate; the 6-week limit is measured
-  against SharpLink's own last filed holdings date, not the calendar, so the check passes while SharpLink
-  is not filing. The check prints how many days that filing is before today.
 - STRC retirement price (decided): the 8-K's disclosed average where given, else the
   daily close; `avg_price` records which.
