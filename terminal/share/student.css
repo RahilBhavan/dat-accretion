@@ -1,37 +1,58 @@
-/* design-owner: rahil-design, Proofline Research 1.3.0. Keep the offline viewer independent. */
+/* design-owner: rahil-design, DAT Research. The same palette as dat.rahilbhavan.com: violet for links, the selected item and the main
+   line, slate for the comparison line, navy for the result panel, sand for its one figure. Keep the offline viewer independent. */
 body {
-  --ink: #142e28;
-  --quiet: #425d54;
-  --line: #cbd5cb;
-  --blue: #165ba8;
-  --signal: #dfff5e;
-  background: #f4f5ef;
+  --ink: #151824;
+  --quiet: #555f73;
+  --line: #e2e5ec;
+  --blue: #5041c6;
+  --signal: #f7d3b2;
+  --edge: #d4d8e2;
+  --wash: #efeeff;
+  --navy: #202e50;
+  --green: #067050;
+  background: #f8f9fb;
   color: var(--ink);
   font-size: 16px;
 }
-.brand path { fill: var(--signal) }
+header { background: #ffffff; color: var(--ink); border-bottom: 1px solid var(--line) }
+header button { color: var(--ink); border-color: var(--edge) }
+.brand path { fill: #6056e6 }
 .brand, h1, h2, .metrics strong { font-family: Archivo, Plex, sans-serif }
 h1 { font-size: clamp(32px, 4vw, 52px); font-weight: 850; letter-spacing: -.035em }
 h2 { font-size: 22px; font-weight: 750 }
 h3, p { font-size: 17px }
 .intro { margin-block: 24px; gap: 10px }
 #subtitle { max-width: 64ch }
-#mode, #open { background: var(--signal); color: var(--ink); border: none; font-weight: 600 }
+#mode { background: var(--wash); color: var(--blue) }
+#open { background: var(--blue); color: #ffffff }
+#mode, #open { border: none; font-weight: 600 }
 #mode { font-size: 14px }
-button, select, input { min-height: 44px; border-color: #859b90 }
-button:hover, select:hover, #open:hover { color: var(--ink); background: #eef5dc }
-.company[aria-pressed=true] { background: #eff9c6; color: var(--ink); box-shadow: inset 4px 0 var(--ink) }
+button, select, input { min-height: 44px; border-color: var(--edge) }
+button:hover, select:hover { color: var(--blue); background: var(--wash) }
+#open:hover { color: #ffffff; background: #6056e6 }
+.company[aria-pressed=true] { background: var(--wash); color: var(--ink); box-shadow: inset 4px 0 #6056e6 }
 .company:focus-visible { outline-offset: -4px }
 small, .legend { font-size: 14px }
-#try-issue { border: 0; background: transparent; color: #165c48; padding: 0; min-height: 30px; text-decoration: underline; text-underline-offset: 3px }
+#try-issue { border: 0; background: transparent; color: var(--blue); padding: 0; min-height: 30px; text-decoration: underline; text-underline-offset: 3px }
 #try-issue:hover { color: var(--ink) }
 .id { color: var(--quiet) }
-.lesson { border-left: 4px solid var(--ink); padding: 10px 14px; background: #f2f7e0; margin-block: 12px; color: var(--ink) }
-.stress { background: var(--ink); border-color: var(--ink) }
+.lesson { border-left: 4px solid #6056e6; padding: 10px 14px; background: #f2f4f8; margin-block: 12px; color: var(--ink) }
+.stress, .stress .line { border-color: #46516b }
+.stress { background: var(--navy) }
 .stress output { color: var(--signal) }
 .stress input { accent-color: var(--signal); margin: 2px 0 }
-.stress p, .stress small { color: #e0ece5 }
+.stress p, .stress small { color: #d9dfee }
+.stress button { border-color: #46516b }
 .stress button:hover { color: var(--ink) }
+th { background: #f2f4f8 }
+.line, td, th { border-color: var(--line) }
+/* The viewer script stays byte for byte, so its chart colours are set here. */
+.chart [stroke="#165ba8"] { stroke: #6056e6 }
+.chart [fill="#165ba8"] { fill: #6056e6 }
+.chart [stroke="#ad541d"] { stroke: #576473 }
+.chart [fill="#ad541d"] { fill: #576473 }
+.chart [stroke="#9bacc0"] { stroke: #747c8c }
+.chart [stroke="#e4eaf0"] { stroke: var(--line) }
 #issuance { scroll-margin-top: 1rem }
 a { color: var(--blue); text-underline-offset: 3px; font-weight: 600 }
 #mode, .id, .metrics strong { font-variant-numeric: tabular-nums }
@@ -51,3 +72,4 @@ a { color: var(--blue); text-underline-offset: 3px; font-weight: 600 }
   .legend { gap: 10px }
   .chart text { font-size: 12px }
 }
+.legend span + span:before { border-top-color: #576473 }
