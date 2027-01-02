@@ -64,15 +64,11 @@ for (const n of [1,5,21]) {
 }
 assert.ok(verified > 100 && missing > 0);
 
-// The running fit equals a fresh fit at every position: on every stock, and on synthetic series built to break it.
+// fits() is fit() at every position, to the last bit: on every stock, and on synthetic series built to break arithmetic.
 function agree(pairs, name) {
   T.fits(pairs).forEach((quick, i) => {
     const slow = T.fit(pairs, i);
-    assert.equal(quick === null, slow === null, name + ' at ' + i);
-    if (!slow) return;
-    assert.ok(Math.abs(quick.beta - slow.beta) <= 1e-9 * Math.max(1, Math.abs(slow.beta)), name + ' beta at ' + i + ': ' + quick.beta + ' versus ' + slow.beta);
-    assert.ok(Math.abs(quick.r2 - slow.r2) <= 1e-9, name + ' r2 at ' + i);
-    assert.deepEqual([quick.start, quick.end], [slow.start, slow.end]);
+    assert.deepEqual(quick, slow && {beta: slow.beta, r2: slow.r2, start: slow.start, end: slow.end}, name + ' at ' + i);
   });
 }
 for (const {ticker, pairs} of issuers) agree(pairs, ticker);
@@ -82,6 +78,9 @@ agree(series(67, i => i ? 100 : 99, i => 50 + Math.cos(i)), 'one move, then a fl
 agree(series(300, i => i === 70 ? 1e6 : 100, i => 50 + Math.cos(i)), 'a spike enters and leaves');
 agree(series(300, i => 100 + 1e-7 * Math.sin(i) + (i < 90 ? 20 * Math.sin(i * i) : 0), i => 50 + Math.cos(i)), 'noise to near silence');
 agree(series(300, () => 100, i => 50 + Math.cos(i)), 'flat coin');
+agree(series(65, i => 100 * 1.01 ** i, i => 50 + Math.cos(i)), 'constant growth');
+agree(series(64, i => i === 63 ? 1e200 : 100 + Math.sin(i), i => i === 63 ? 1e200 : 50 + Math.cos(i)), 'overflow');
+agree(series(300, i => 1e-300 * (2 + Math.sin(i)), i => 1e300 * (2 + Math.cos(i))), 'extreme prices');
 let seed = 7;
 const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 for (let k = 0; k < 40; k++) {
