@@ -77,9 +77,9 @@
     month: 'short',
     timeZone: 'UTC',
   })
-  const date = (i) => monthLabel.format(Date.UTC(2014, i, 1))
+  const date = (i) => monthLabel.format(Date.UTC(2020, 4 + i, 1))
   for (let i = btcReturns.length - 24; i >= 12; i--)
-    $('start').insertAdjacentHTML('beforeend', option(i, date(i), i === 94))
+    $('start').insertAdjacentHTML('beforeend', option(i, date(i), i === 18))
   const requested = new URLSearchParams(location.search).get('start')
   if (Array.from($('start').options).some((o) => o.value === requested)) $('start').value = requested
   const labels = [

@@ -9,7 +9,7 @@ for (const gate of [0, 1]) {
     console.table(T.rolling({ ...c, gate }, returns, reference))
   }
 }
-for (const start of [36, 94]) {
+for (const start of [44, 18]) {
   console.log({ start })
   console.table(
     T.compare(c, T.historical(returns, start, c.spot)).map((r) => ({

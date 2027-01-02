@@ -7,7 +7,7 @@
     <title>The Cost of Waiting · DAT Research</title>
     <meta
       name="description"
-      content="What happened when a hypothetical treasury spread BTC purchases over 24 months in 85 historical windows?"
+      content="What happened when a hypothetical treasury spread BTC purchases over 24 months in 44 historical windows?"
     />
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="dat-shell.css" />
@@ -20,8 +20,7 @@
       <h1>The Cost of Waiting</h1>
       <p class="lede">
         Suppose Strategy sold STRC when Bitcoin was near a high and spread its purchases over two years.
-        In our replay, buying gradually left common shareholders ahead of buying immediately in 9 of the
-        39 windows that qualified.
+        In our replay, buying gradually left common shareholders ahead of buying immediately in 4 of the 15 windows that qualified.
       </p>
       <p class="source">
         Synthetic financing on historical BTC returns · All dollar figures below are model outputs or
@@ -33,8 +32,7 @@
       <p>
         At each month-end we checked whether BTC was within 10% of its highest close across that month
         and the previous 12 months. We assumed a $100 preferred offer against a $99 minimum. That offer
-        always cleared the test, so only the BTC rule selected dates. The treasury skipped 46 of 85
-        possible raises. A high can come early in a rally.
+        always cleared the test, so only the BTC rule selected dates. The treasury skipped 29 of 44 possible raises. A high can come early in a rally.
       </p>
       <p>
         We also ran every start without the filter. Each pair used the same financing and BTC path. We
@@ -62,49 +60,46 @@
           <tbody>
             <tr>
               <th scope="row">12-month DCA</th>
-              <td>27 / 85</td>
-              <td>−$9.22</td>
-              <td>10 / 39</td>
+              <td>13 / 44</td>
+              <td>−$2.22</td>
+              <td>3 / 15</td>
             </tr>
             <tr>
               <th scope="row">24-month DCA</th>
-              <td>25 / 85</td>
-              <td>−$16.91</td>
-              <td>9 / 39</td>
+              <td>15 / 44</td>
+              <td>−$2.75</td>
+              <td>4 / 15</td>
             </tr>
             <tr>
               <th scope="row">Drawdown rule</th>
-              <td>26 / 85</td>
-              <td>−$11.86</td>
-              <td>10 / 39</td>
+              <td>14 / 44</td>
+              <td>−$2.64</td>
+              <td>4 / 15</td>
             </tr>
             <tr>
               <th scope="row">Flexible treasury</th>
-              <td>21 / 85</td>
-              <td>−$16.57</td>
-              <td>10 / 39</td>
+              <td>11 / 44</td>
+              <td>−$3.15</td>
+              <td>4 / 15</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="source">
-        Median gaps use all 85 paired differences. No ties or cash failures occurred in these
+        Median gaps use all 44 paired differences. No ties or cash failures occurred in these
         comparisons. Adjacent windows share 23 months of returns. These counts cannot estimate
         independent odds of success.
       </p>
       <h2>The financing decision changes the answer</h2>
       <p>
-        Against leaving the balance sheet alone, 24-month dollar-cost averaging (DCA) came out ahead in
-        62 of 85 windows. Immediate buying did so in 63. Among the 39 qualifying starts, those counts
-        were 23 and 29 respectively. Both policies could add value relative to skipping the raise while
-        one still gave up much of the gain.
+        Against leaving the balance sheet alone, 24-month dollar-cost averaging (DCA) came out ahead in 26 of 44 windows, and so did immediate buying. Among the 15 qualifying starts, each came out ahead in only 6, and not always the same 6: both won in 4 and both lost in 7. In this sample, raising near a high more often left common holders behind a treasury that did nothing.
       </p>
       <p>
         Consider two starts chosen to show opposite outcomes. From
-        <a href="deployment.html?start=94">November 2021 to November 2023</a>, the model ended at $30.31
-        per share with 24-month DCA, $22.60 with immediate buying and $28.57 with no raise. From
-        <a href="deployment.html?start=36">January 2017 to January 2019</a>, immediate buying reached
-        $195.99. DCA ended at $171.66, below the $173.42 no-raise balance.
+        <a href="deployment.html?start=18">November 2021 to November 2023</a>, the model ended at $30.24
+        per share with 24-month DCA, $22.50 with immediate buying and $28.48 with no raise. From
+        <a href="deployment.html?start=44">January 2024 to January 2026</a>, immediate buying reached
+        $93.45. DCA ended at $85.52, below the $87.75 no-raise balance.
       </p>
       <h2>Who pays the dividend while the cash sits?</h2>
       <p>
@@ -148,11 +143,7 @@
       </p>
       <p class="source">
         Source for BTC returns ·
-        <a href="https://www.kaggle.com/datasets/shiivvvaam/bitcoin-historical-data"
-          >Bitcoin Historical Data, version 1</a
-        >. Month-end closes from January 2014 through January 2024 give 12 months of lookback and 24
-        months of follow-up for starts from January 2015 through January 2022. The model uses rounded
-        monthly returns. All security terms and buybacks are synthetic.
+        <a href="data/btc_month_end.csv">month-end prices from Uniswap pools on Ethereum</a>, each an average over about ten minutes, ending at the last block by 00:00 UTC. BTC is WBTC and the dollar is USDC. Prices from May 2020 through December 2026 give 12 months of lookback and 24 months of follow-up for starts from May 2021 through December 2024. The pools used here opened in May 2020, so earlier cycles are not covered. The model uses rounded monthly returns. All security terms and buybacks are synthetic.
       </p>
     </main>
   </body>

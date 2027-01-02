@@ -47,8 +47,8 @@
         </div>
         <div id="examples" role="group" aria-label="Historical examples">
           <span>Try a different period</span>
-          <button type="button" data-start="94">Nov 2021 decline</button>
-          <button type="button" data-start="36">Jan 2017 rally</button>
+          <button type="button" data-start="18">Nov 2021 decline</button>
+          <button type="button" data-start="44">Jan 2024 rally</button>
         </div>
         <p id="error" role="alert" hidden></p>
         <div class="layout">
@@ -154,7 +154,7 @@
             <table id="cohorts"></table>
           </div>
           <p>
-            January 2015 through January 2022 starts. Windows overlap and share price moves. Counts
+            May 2021 through December 2024 starts. Windows overlap and share price moves. Counts
             describe these paths only.
             <a href="cost-of-waiting.html">Read the methods and limitations.</a>
           </p>
@@ -201,10 +201,7 @@
           senior claims and preferred face at the current BTC mark.
         </p>
         <p>
-          <b>Source.</b> Monthly BTC returns derived from
-          <a href="https://www.kaggle.com/datasets/shiivvvaam/bitcoin-historical-data"
-            >Bitcoin Historical Data, version 1</a
-          >, rebased to the chosen opening BTC price. Historical returns are observed. All other prices,
+          <b>Source.</b> Monthly BTC returns from <a href="data/btc_month_end.csv">Uniswap pools on Ethereum</a>, where BTC is WBTC and the dollar is USDC, rebased to the chosen opening BTC price. Historical returns are observed. All other prices,
           balances, costs and rules are assumptions. The synthetic generator fixes annual growth and
           scales seeded monthly log moves to the selected annual volatility. No forecast or actual
           Strategy trades.
