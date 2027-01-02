@@ -48,7 +48,7 @@ def test_bmnp_published_net_and_comparison_are_distinct(notes):
 def test_sharplink_order_overlay(notes):
     note = notes['SBET', '2026-06-28']
     assert note['issuance_date'] < note['purchase_window'][0]
-    assert note['issuance_first_change_usd'] == 109_078.86
+    assert note['issuance_first_change_usd'] == 109_160.53
     assert '000149315226036620' in note['url']
 
 

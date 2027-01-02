@@ -145,7 +145,8 @@ SEC EDGAR 8-Ks, 10-Qs ──> dat/edgar.py (throttled client, disk cache in data
         ├─> dat/parse_bmnr.py ──> actions.csv, stated.csv, staking.csv   (BitMine weekly releases)
         └─> dat/parse_sbet.py ──> actions.csv, stated.csv   (SharpLink releases and 10-Q)
 
-Yahoo, CoinGecko ──> dat/prices.py ──> prices.csv
+SEC price files, IEX, Ethereum pools ──> dat/closes.py, dat/iex.py, dat/onchain.py
+        └─> dat/prices.py ──> prices.csv
 
 actions + stated + prices ──> dat/balances.py ──> balances.csv, weekly.csv
                                                   (10-Q anchors rolled forward; m, n, q per week)

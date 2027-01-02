@@ -16,7 +16,7 @@ for (const [k, f] of firms) for (const w of f.weeks) {
 
 // 2. A small trade matches method.md's five first-order formulas, and has the formula's sign.
 for (const [k, f] of firms) {
-  const w = last(f), x = M.net(w, f), usd = 1e4, unit = usd / (w.p * x.S);
+  const w = M.start(f), x = M.net(w, f), usd = 1e4, unit = usd / (w.p * x.S);
   const common = unit * (1 - 1 / x.m), pref = w.q ? unit * (1 - 1 / w.q) : 0;
   const run = (source, what) => M.simulate(w, f, { source, what, usd, cost: 0 });
   near(run('common', 'hold').sourceDn, common, 1e-3, `${k} issue common`);
@@ -30,7 +30,7 @@ for (const [k, f] of firms) {
 
 // 3. A trade at break-even does nothing; the start state is never changed; limits raise.
 {
-  const f = DATA.firms.BMNR, w = last(f), n = M.net(w, f).n, even = { ...w, s: w.p * n };
+  const f = DATA.firms.BMNR, w = M.start(f), n = M.net(w, f).n, even = { ...w, s: w.p * n };
   assert.ok(Math.abs(M.simulate(even, f, { source: 'cash', what: 'common', usd: 1e6, cost: 0 }).after.n / M.net(even, f).n - 1) < 1e-9);
   assert.equal(M.net(w, f).n, n);
   assert.throws(() => M.simulate(w, f, { source: 'cash', what: 'common', usd: w.R + 1, cost: 0 }), M.Limit);

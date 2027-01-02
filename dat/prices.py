@@ -1,56 +1,41 @@
-"""Daily closes -> data/prices.csv (date, ticker, close). Yahoo for listed tickers, CoinGecko for BTC/ETH. stdlib only.
+"""Prices for the weekly engine -> data/prices.csv (date, ticker, close, source). stdlib only.
 
-Yahoo uses quote close, not adjclose: preferred dividends would distort q.
+Every source here may be published and used commercially. Stocks: SEC closes, then IEX last trades (dat/closes.py). Coins:
+ten-minute Uniswap averages ending at 00:00 UTC after the date, about four hours after the US close (dat/onchain.py).
+Stock dates are missing when neither source has a price. Nothing fills them in.
 """
-import csv, os, sys, datetime as dt
-from zoneinfo import ZoneInfo
-from dat.snapshot_kpi import get_json
+import csv, math, os, sys, datetime as dt
+
+from dat import closes, onchain
 
 START = dt.date(2026, 5, 25)
-YAHOO = ['MSTR', 'STRC', 'STRK', 'STRF', 'STRD', 'BMNR', 'BMNP', 'SBET']
-GECKO = {'BTC': 'bitcoin', 'ETH': 'ethereum'}
-YAHOO_URL = 'https://query1.finance.yahoo.com/v8/finance/chart/{}?period1={}&period2={}&interval=1d'
-GECKO_URL = 'https://api.coingecko.com/api/v3/coins/{}/market_chart/range?vs_currency=usd&from={}&to={}'
-FIELDS = ['date', 'ticker', 'close']
-DAY = 86400
+STOCKS = ['MSTR', 'STRC', 'STRK', 'STRF', 'STRD', 'BMNR', 'BMNP', 'SBET']
+COINS = ['BTC', 'ETH']
+FIELDS = ['date', 'ticker', 'close', 'source']
+POOLS = 'Uniswap'
+FINAL = 1800  # seconds until a block cannot be reorganised; Ethereum needs about 15 minutes
 
 
-def yahoo_rows(j, ticker, now=None):
-    """[(date, ticker, close)] keyed by exchange-local trading date; null closes skipped."""
-    r = j['chart']['result'][0]
-    tz = ZoneInfo(r['meta']['exchangeTimezoneName'])
-    now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(tz)
-    closes = r['indicators']['quote'][0]['close']
-    rows = [(dt.datetime.fromtimestamp(t, tz).date().isoformat(), ticker, c)
-            for t, c in zip(r['timestamp'], closes) if c is not None]
-    # Today's bar is live until 16:30 exchange-local; keep only settled closes, like gecko_rows.
-    return [x for x in rows if x[0] != now.date().isoformat() or now.time() > dt.time(16, 30)]
+# No free stock price exists from December 12 to 22, 2026: the SEC file for that fortnight is due in mid-January 2027, and IEX
+# was first collected for December 23. That one week reaches back to December 11. A newer price takes over once it is saved.
+LONGER = {'2026-12-20': 9}
 
 
-def gecko_rows(j, ticker):
-    """[(date, ticker, close)] for each complete UTC day."""
-    pts = sorted(j['prices'])
-    last = pts[-1][0] // 1000
-    out = {}
-    # Close for D = last point at or before 00:00 UTC of D+1; D is kept only once that instant has passed.
-    for ms, p in pts:
-        t = ms // 1000
-        end = -(-t // DAY) * DAY  # next 00:00 UTC at or after t
-        if end <= last:
-            out[dt.datetime.fromtimestamp(end - DAY, dt.timezone.utc).date().isoformat()] = p
-    return [(d, ticker, p) for d, p in out.items()]
+def limit(week):
+    """The most days a price may predate this week's end."""
+    return LONGER.get(str(week), 7)
 
 
 def close_on_or_before(prices, ticker, date):
-    """(date_used, close): last close for ticker on or before date; raises if none within 7 days.
+    """(date_used, close): last close for ticker on or before date; raises if none within limit(date) days.
 
-    prices: rows of (date, ticker, close) or dicts with those keys; dates ISO strings.
+    prices: rows of (date, ticker, close, ...) or dicts with those keys; dates ISO strings.
     """
     date = str(date)
-    lo = (dt.date.fromisoformat(date) - dt.timedelta(days=7)).isoformat()
+    lo = (dt.date.fromisoformat(date) - dt.timedelta(days=limit(date))).isoformat()
     best = None
     for r in prices:
-        d, t, c = (r['date'], r['ticker'], r['close']) if isinstance(r, dict) else r
+        d, t, c = (r['date'], r['ticker'], r['close']) if isinstance(r, dict) else r[:3]
         if t == ticker and lo <= d <= date and (best is None or d > best[0]):
             best = (d, float(c))
     if best is None:
@@ -58,25 +43,46 @@ def close_on_or_before(prices, ticker, date):
     return best
 
 
+def preferred(prices, ticker, week, price_date):
+    """(date, close) for a preferred at a week's price date, or (None, None) when no price is within the 7-day limit.
+    The preferred may have traded on an earlier day than the common stock, so it keeps its own date (method.md)."""
+    try:
+        day, close = close_on_or_before(prices, ticker, week)
+        if day > price_date:  # never newer than the common stock price it is compared with
+            day, close = close_on_or_before([r for r in prices if (r['date'] if isinstance(r, dict) else r[0]) <= price_date],
+                                            ticker, week)
+    except LookupError:
+        return None, None
+    return day, close
+
+
 def load(path='data/prices.csv'):
     with open(path, newline='') as f:
         return list(csv.DictReader(f))
 
 
-def fetch(start=START, end=None, only=None):
-    """Closes for every ticker, or just `only` (a list of tickers)."""
-    end = end or dt.datetime.now(dt.timezone.utc)
-    p1 = int(dt.datetime.combine(start, dt.time(), dt.timezone.utc).timestamp())
-    p2 = int(end.timestamp())
-    rows = []
-    for t in YAHOO:
-        if not only or t in only:
-            rows += yahoo_rows(get_json(YAHOO_URL.format(t, p1, p2)), t)
-    for t, cid in GECKO.items():
-        if not only or t in only:
-            rows += gecko_rows(get_json(GECKO_URL.format(cid, p1, p2)), t)
-    rows = [r for r in rows if r[0] >= start.isoformat()]
-    return sorted(rows, key=lambda r: (r[0], r[1]))
+def midnight(day):
+    """The instant a day's coin price is taken: 00:00 UTC on the next day."""
+    return int(dt.datetime.combine(dt.date.fromisoformat(day) + dt.timedelta(days=1), dt.time(), dt.timezone.utc).timestamp())
+
+
+def coins(saved, now, start=START, marks=onchain.marks):
+    """[(date, coin, usd, source)] for every finished UTC day. Past blocks never change, so saved pool prices are kept."""
+    keep = {(r['date'], r['ticker']): float(r['close']) for r in saved if r['ticker'] in COINS and r.get('source') == POOLS}
+    days, day = [], start
+    while midnight(day.isoformat()) + FINAL <= now:
+        days.append(day.isoformat())
+        day += dt.timedelta(days=1)
+    need = [d for d in days if any((d, c) not in keep for c in COINS)]
+    found = marks([midnight(d) for d in need])
+    return [(d, c, keep[d, c] if (d, c) in keep else found[midnight(d)][c], POOLS) for d in days for c in COINS]
+
+
+def stocks(data_dir, start=START, iex=None):
+    book = closes.book(data_dir, start.isoformat(), iex)
+    if found := closes.jumps(book):
+        raise ValueError(f'Possible split or bad price. Check, then add it to SPLITS in dat/closes.py: {found}')
+    return [(d, t, p, source) for (d, t), (p, source) in book.items() if t in STOCKS]
 
 
 def save(path, rows):
@@ -86,28 +92,31 @@ def save(path, rows):
         w.writerows(rows)
 
 
-def main(data_dir='data', *only):
-    """python -m dat.prices [data_dir] [TICKER ...]: with tickers, refetch only those and keep every other row."""
+def main(data_dir='data', get=None, marks=onchain.marks, now=None):
+    """Add newly posted SEC files, then rebuild prices.csv from the saved sources."""
+    try:
+        closes.update(data_dir, get)
+    except (OSError, RuntimeError) as exc:  # the saved SEC prices still stand. A changed layout raises ValueError and stops
+        print(f'::warning::SEC price files unavailable, using the saved ones ({exc})', file=sys.stderr)
     path = os.path.join(data_dir, 'prices.csv')
-    rows = fetch(only=only)
-    if only:
-        rows = sorted([(r['date'], r['ticker'], r['close']) for r in load(path) if r['ticker'] not in only] + rows,
-                      key=lambda r: (r[0], r[1]))
-    for t in only or YAHOO + list(GECKO):
-        ds = [r[0] for r in rows if r[1] == t]
-        if not ds:  # before the save, so a source that returned nothing leaves the old file whole
+    now = now or dt.datetime.now(dt.timezone.utc).timestamp()
+    rows = sorted(stocks(data_dir) + coins(load(path) if os.path.exists(path) else [], now, marks=marks))
+    for t in STOCKS + COINS:
+        mine = [r for r in rows if r[1] == t]
+        if not mine:  # before the save, so a source that returned nothing leaves the old file whole
             raise SystemExit(f'{t}: no rows')
-        print(f'{t:5} {len(ds):4} rows {ds[0]} .. {ds[-1]}')
-    if not only or 'STRC' in only:
-        from dat.strc import refresh
-        try:
-            refresh(data_dir, rows)
-        except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
-            print(f'WARNING STRC volume unavailable, retaining prior sessions: {exc}', file=sys.stderr)
+        print(f'{t:5} {len(mine):4} rows {mine[0][0]} .. {mine[-1][0]} ({mine[-1][3]})')
+    if any(not (math.isfinite(r[2]) and r[2] > 0) for r in rows):
+        raise ValueError('Unusable price')
+    # A price may be replaced, as when the SEC close arrives, but never disappear.
+    have = {r[:2] for r in rows}
+    lost = [(r['date'], r['ticker']) for r in (load(path) if os.path.exists(path) else []) if r.get('source') and (r['date'], r['ticker']) not in have]
+    if lost:
+        raise ValueError(f'{len(lost)} saved prices would be lost, first {min(lost)}')
     save(path, rows)
     print(f'wrote {len(rows)} rows to {path}')
     return 0
 
 
 if __name__ == '__main__':
-    sys.exit(main(*sys.argv[1:]))
+    sys.exit(main(*sys.argv[1:2]))

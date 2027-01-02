@@ -12,8 +12,9 @@
 | BitMine 9.50% preferred release + 424B | BMNP liquidation preference, dividend | verify in Step 0 |
 | SharpLink 8-Ks + ex99-1, CIK 1981535 | ETH held (stated dates only), offerings, buybacks, ETH purchases | irregular; last 8-K 2026-08-10 |
 | SharpLink Q2 10-Q | shares, cash, warrants, awards, net proceeds, treasury cost | anchor; reanchor on Q3 10-Q |
-| `https://query1.finance.yahoo.com/v8/finance/chart/<TICKER>` | MSTR STRC STRK STRF STRD BMNR BMNP SBET closes | |
-| CoinGecko | BTC, ETH daily closes | |
+| SEC fails-to-deliver files (https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data) | closing prices of all 15 listed securities since 2025-04-01 (`dat/closes.py`) | "closing price on previous day"; public, free to redistribute; two to four weeks late; no row on a day without an open fail |
+| IEX HIST TOPS files | last trade on IEX for recent days (`dat/iex.py`, `prices.yml`) | not the official close; only trades within 2 minutes of the close count; credit line required; kept about five days |
+| Uniswap v3 pools | BTC, ETH at 00:00 UTC for the weekly engine (`dat/prices.py`) | replaced CoinGecko 2027-01-02 |
 | Uniswap v3 pools on Ethereum (`dat/onchain.py`) | BTC, ETH, SOL beside each US stock close (`dat/trader.py`) | 10-minute average; WBTC, Wormhole SOL and USDC stand in for BTC, SOL and USD; replaced Coinbase 2027-01-01, whose terms bar publishing its prices |
 | strategicethreserve.xyz | independent ETH holdings check | winding down since 2026-10-25; no replacement found (B17) |
 | BitMine 10-Q and 10-K, ETH units | period-end check of the weekly releases, 0.1% (B17) | 5/31 and 8/31; add each new one |
@@ -25,6 +26,8 @@ added up, not named; "inferred" marks this project's reading; never state an inv
 
 ## Rules
 
+- Publish no price from a vendor whose terms bar it. Yahoo, Coinbase and CoinGecko were removed by 2027-01-02. The frozen
+  January study keeps its own private inputs (`docs/research-protocol.md`) and publishes only results.
 - EDGAR: every request sends `User-Agent: dat-accretion rbhavanzim@gmail.com` and stays under
   10 req/s (throttle 0.2s, so at most 5 req/s; decision O17). Cache raw filings in
   `data/raw/` (gitignored, rebuildable).
@@ -49,5 +52,5 @@ added up, not named; "inferred" marks this project's reading; never state an inv
   SharpLink (decided 2026-09-26): same 0.1% tolerance at the site's snapshotDate; the 6-week limit is measured
   against SharpLink's own last filed holdings date, not the calendar, so the check passes while SharpLink
   is not filing. The check prints how many days that filing is before today.
-- STRC retirement price (decided): the 8-K's disclosed average where given, else the daily
-  close; `avg_price` records which.
+- STRC retirement price (decided): the 8-K's disclosed average where given, else the
+  daily close; `avg_price` records which.

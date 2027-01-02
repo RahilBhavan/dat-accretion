@@ -24,7 +24,7 @@ A daily job that writes to a branch has its own failure modes. A force-push, or 
 
 ## The Concept
 
-Each day at 21:30 UTC, after the US close, a GitHub Actions job fetches two things: the KPI JSON and the MSTR price from Yahoo. It checks every field it keeps, appends one CSV row, saves the whole raw JSON, and commits both to the `data` branch.
+Each day at 21:30 UTC, after the US close, a GitHub Actions job fetches the KPI JSON. (Until 2027-01-02 it also saved a Yahoo quote for MSTR, which the code below still shows.) It checks every field it keeps, appends one CSV row, saves the whole raw JSON, and commits both to the `data` branch.
 
 ```mermaid
 flowchart TD

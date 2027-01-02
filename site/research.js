@@ -614,7 +614,7 @@
         rows.push([
           link(issuer.rate_url, t),
           k + ' · ' + (i + 1),
-          usd(q?.price),
+          q ? usd(q.price) + ' · ' + q.date : '–',
           pct(y, 2),
           y == null ? '–' : num(10000 * (y - v.benchmark / 100), 0) + ' bp',
           y == null ? '–' : pct(y * (1 - v.tax / 100), 2),
@@ -625,14 +625,14 @@
     }
     return (
       stats([
-        ['STRK close', usd(quote)],
+        ['STRK on ' + m.preferred.STRK.date, usd(quote)],
         ['Income value', usd(model.income)],
         ['Conversion option', usd(model.embedded)],
         ['Combined less close', usd(model.total - quote)],
       ]) +
       heading(
         'Preferred income and coverage',
-        `${m.date} closes · ${link(m.treasury, 'US Treasury 10-year')} ${pct(m.tenYear, 2)}. The spread uses your selected benchmark. Rank is within each issuer, after debt.`,
+        `Latest free price of each series, with its date · ${link(m.treasury, 'US Treasury 10-year')} ${pct(m.tenYear, 2)}. The spread uses your selected benchmark. Rank is within each issuer, after debt.`,
       ) +
       table(
         [
@@ -712,8 +712,8 @@
         ? stats([
             ['Beta', x(r.beta)],
             ['Correlation', num(r.corr)],
-            ['Up beta · ' + r.up.count + ' days', x(r.up.beta)],
-            ['Down beta · ' + r.down.count + ' days', x(r.down.beta)],
+            ['Up beta · ' + r.up.count + ' moves', x(r.up.beta)],
+            ['Down beta · ' + r.down.count + ' moves', x(r.down.beta)],
           ]) +
           plot(
             roll.map((a) => a.date),
@@ -734,7 +734,7 @@
           )
         : note('Not enough matched returns. Choose a shorter window.')) +
       note(
-        'Beta is the fitted slope including an intercept. Up and down samples use the sign of the coin return and require three observations each. Coin closes use UTC and come later than equity closes. The chart uses a shared numeric axis. Correlation is bounded by ±1.',
+        'Beta is the fitted slope including an intercept. Each return runs between neighbouring dates on which both stocks have a free price, so some cover several sessions. Up and down samples use the sign of the coin return and require three observations each. Coin closes use UTC and come later than equity closes. The chart uses a shared numeric axis. Correlation is bounded by ±1.',
       ) +
       heading(
         'MSTR option term structure',
@@ -1077,7 +1077,7 @@
           'Hypothetical value less the ' +
           usd(market.preferred.STRK.price) +
           ' close on ' +
-          market.date +
+          market.preferred.STRK.date +
           '. Rows set required yield and columns set MSTR volatility. The conversion horizon follows the form.',
         axis: 'Yield ↓  /  IV →',
         rows: [6, 8, 10, 12, 14, 16],

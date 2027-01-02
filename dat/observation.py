@@ -3,8 +3,11 @@ from datetime import date
 from math import isclose, isfinite
 
 
-def common_dates(rows, firms, sessions):
-    """Sessions are observed listed-market dates. Reject ambiguous revisions."""
+MATCHED = 3  # firms are compared side by side only on a price at most one long weekend old
+
+
+def common_dates(rows, firms, sessions, age=MATCHED):
+    """(holdings date, price date) pairs every firm shares. Reject ambiguous revisions."""
     by_firm = {firm: set() for firm in firms}
     seen = set()
     for row in rows:
@@ -15,23 +18,25 @@ def common_dates(rows, firms, sessions):
             raise ValueError(f'{firm} {end}: reconcile duplicate or restated holdings first')
         seen.add((firm, end))
         quote = row.get('price_date')
-        if not quote or quote != max((d for d in sessions if d <= end), default=None):
+        # `sessions` are the days this stock has a price. The mark must be the latest of them, and no older than the limit.
+        days = sessions.get(firm, ()) if isinstance(sessions, dict) else sessions
+        if not quote or quote != max((d for d in days if d <= end), default=None):
             continue
-        # Allow a three-day weekend. Longer closures need manual verification.
-        if (date.fromisoformat(end) - date.fromisoformat(quote)).days <= 3:
+        if (date.fromisoformat(end) - date.fromisoformat(quote)).days <= age:
             by_firm[firm].add((end, quote))
     return sorted(set.intersection(*by_firm.values()))
 
 
 def validate_snapshot(weekly, stated, prices):
-    sessions = {r['date'] for r in prices if r['ticker'] in ('MSTR', 'SBET', 'BMNR')}
+    from dat.prices import limit, preferred
     firms = ('MSTR', 'BMNR', 'SBET')
+    sessions = {f: {r['date'] for r in prices if r['ticker'] == f} for f in firms}
     keys = [(r['firm'], r['week_end']) for r in stated]
     if len(set(keys)) != len(keys) or set(keys) != {(r['firm'], r['week_end']) for r in weekly}:
         raise ValueError('Missing or repeated holdings. Reconcile filing revisions before comparing.')
     for firm in firms:
-        valid = common_dates(weekly, [firm], sessions)
-        if not valid or len(valid) != sum(r['firm'] == firm for r in weekly):
+        rows = [r for r in weekly if r['firm'] == firm]
+        if not rows or not all(common_dates([r], [firm], sessions, limit(r['week_end'])) for r in rows):
             raise ValueError(f'{firm}: missing or stale quote. Check trading calendar before comparing.')
     quotes = {}
     for record in prices:
@@ -41,20 +46,27 @@ def validate_snapshot(weekly, stated, prices):
         quotes[key] = float(record['close'])
     for row in weekly:
         firm, day = row['firm'], row['price_date']
-        if day != session(row['week_end']):
-            raise ValueError(f'{firm}: stale market session {day}')
-        expected = {firm: float(row['s']), 'BTC' if firm == 'MSTR' else 'ETH': float(row['p'])}
+        if day != session(day):
+            raise ValueError(f'{firm}: {day} was not a trading day')
+        expected = {(firm, day): float(row['s']), ('BTC' if firm == 'MSTR' else 'ETH', day): float(row['p'])}
+        pref = {'MSTR': 'STRC', 'BMNR': 'BMNP'}.get(firm)
+        quoted = row.get('q_date') or ''
         # The initial BMNP offering used an issue price before trading began.
         if issue(row):
             if float(row['q']) != .8:
                 raise ValueError('BMNP issue price was $80')
-        elif firm == 'MSTR' or (firm == 'BMNR' and row['week_end'] > '2026-06-14'):
-            expected['STRC' if firm == 'MSTR' else 'BMNP'] = float(row['q']) * 100
-        elif row.get('q') and firm == 'BMNR':
-            raise ValueError('Unexpected preferred price before issue')
-        for ticker, value in expected.items():
-            if not isfinite(value) or value <= 0 or not isclose(quotes.get((ticker, day), 0), value):
-                raise ValueError(f'{ticker} {day}: missing or inconsistent close')
+        elif bool(row.get('q')) != bool(quoted):
+            raise ValueError(f'{firm} {row["week_end"]}: a preferred price needs its date')
+        else:
+            unissued = firm == 'BMNR' and row['week_end'] <= '2026-06-14'
+            best, close = preferred(prices, pref, row['week_end'], day) if pref and not unissued else (None, None)
+            if (best or '') != quoted:
+                raise ValueError(f'{firm} {row["week_end"]}: {pref} should be dated {best or "blank"}, not {quoted or "blank"}')
+            if quoted:
+                expected[pref, quoted] = float(row['q']) * 100
+        for (ticker, when), value in expected.items():
+            if not isfinite(value) or value <= 0 or not isclose(quotes.get((ticker, when), 0), value, rel_tol=1e-7):
+                raise ValueError(f'{ticker} {when}: missing or inconsistent close')
     return common_dates(weekly, firms, sessions)
 
 

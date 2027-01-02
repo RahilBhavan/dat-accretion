@@ -33,6 +33,14 @@ jobs:
           path: data/raw
           key: edgar-raw-${{ github.run_id }}
           restore-keys: edgar-raw-
+      # IEX last trades are collected nightly to the data branch (prices.yml). The saved copy stands if this fails.
+      - name: latest IEX last trades from the data branch
+        run: |
+          if git fetch origin data && git show FETCH_HEAD:data/iex_closes.csv > "$RUNNER_TEMP/iex.csv"; then
+            mv "$RUNNER_TEMP/iex.csv" data/iex_closes.csv
+          else
+            echo "::warning::No IEX file on the data branch. Using the saved one."
+          fi
       # Exit 0: done. Exit 2: done, with a firm held at its last good week (still merges; the hold alert fires).
       # Exit 1: a step failed; this step fails, the steps below are skipped and the alert fires.
       - name: refresh the pipeline (parsers, prices, balances, engine, memo, site)

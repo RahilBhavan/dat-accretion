@@ -40,7 +40,7 @@ def net(coins, usd_assets, converts, prefs, basic_shares, awards, p, s):
 CHECK_FROM = '2026-08-02'
 STRC_CHECK = ('2026-09-20', 9_316_191_300)  # 93,161,913 sh x $100 (Step 0)
 BAL_FIELDS = ['firm', 'date', 'coins', 'usd_reserve', 'debt', 'pref_notional', 'shares_diluted', 'source']
-WEEK_FIELDS = ['firm', 'week_end', 'price_date', 'p', 's', 'q', 'm', 'n']
+WEEK_FIELDS = ['firm', 'week_end', 'price_date', 'p', 's', 'q', 'q_date', 'm', 'n']
 
 
 def dec(x):
@@ -76,9 +76,14 @@ def accession(url):
     return url.rstrip('/').split('/')[-2]
 
 
+def ratio(close):
+    """A preferred's price over its $100 preference, or blank when it has no price."""
+    return '' if close is None else close / 100
+
+
 def build(stated, actions, prices):
     """-> (balances rows, weekly rows, notes) for every stated week."""
-    from dat.prices import close_on_or_before
+    from dat.prices import close_on_or_before, preferred
     bal, weekly, notes, last_r = [], [], [], None
     rows = sorted(stated, key=lambda s: s['week_end'])
     for i, st in enumerate(rows):
@@ -101,18 +106,17 @@ def build(stated, actions, prices):
                 R = last_r[0]
                 src += f'; R not stated, carried from 8-K {last_r[1]}'
         price_date, s = close_on_or_before(prices, 'MSTR', week)
-        closes = {}
-        for t in ('STRC', 'BTC'):
-            d, closes[t] = close_on_or_before(prices, t, price_date)
-            if d != price_date:
-                raise LookupError(f'{t}: no close on {price_date} (MSTR price date for week {week})')
+        d, p = close_on_or_before(prices, 'BTC', price_date)
+        if d != price_date:
+            raise LookupError(f'BTC: no close on {price_date} (MSTR price date for week {week})')
+        q_date, strc = preferred(prices, 'STRC', week, price_date)
         pn = pref_notional(actions, week)
         prefs = [(v, STRK_CONV, v / STRK_CONV) if t == 'STRK' else (v, None, 0) for t, v in pn.items()]
-        x = net(float(st['coins']), R, CONVERTS, prefs, class_a(actions, week) + CLASS_B, AWARDS, closes['BTC'], s)
+        x = net(float(st['coins']), R, CONVERTS, prefs, class_a(actions, week) + CLASS_B, AWARDS, p, s)
         bal.append({'firm': 'MSTR', 'date': week, 'coins': st['coins'], 'usd_reserve': round(R), 'debt': round(x['D']),
                     'pref_notional': round(x['F']), 'shares_diluted': round(x['S']), 'source': src})
-        weekly.append({'firm': 'MSTR', 'week_end': week, 'price_date': price_date, 'p': closes['BTC'], 's': s,
-                       'q': closes['STRC'] / 100, 'm': f"{x['mnav']:.6f}", 'n': f"{x['n']:.10g}"})
+        weekly.append({'firm': 'MSTR', 'week_end': week, 'price_date': price_date, 'p': p, 's': s,
+                       'q': ratio(strc), 'q_date': q_date or '', 'm': f"{x['mnav']:.6f}", 'n': f"{x['n']:.10g}"})
         notes.append((week, pn['STRC']))
     return bal, weekly, notes
 
@@ -242,7 +246,7 @@ def bmnr_s_bias(data_dir='data', asof=None):
 
 def build_bmnr(stated, actions, prices):
     """-> (balances rows, weekly rows, per-week print lines) for BMNR."""
-    from dat.prices import close_on_or_before
+    from dat.prices import close_on_or_before, preferred
     stated = sorted(stated, key=lambda s: s['week_end'])
     weeks = [s['week_end'] for s in stated]
     pdate, closes = {}, {}
@@ -271,18 +275,22 @@ def build_bmnr(stated, actions, prices):
         b, add, label = basic[w]
         p = close('ETH', w)
         x = net(float(st['coins']), float(st['usd_reserve']), [], [(F, None, 0)], b, awards, p, s)
+        q_date = ''
         if w < issue:
             q, qlab = '', 'q blank (BMNP not issued)'
         elif w == issue:
             q, qlab = 0.80, 'q = 0.80 issue price / $100 (BMNP not yet trading)'
         else:
-            q, qlab = close('BMNP', w) / 100, 'q = BMNP close / 100'
+            q_date, c = preferred(prices, 'BMNP', w, pdate[w])
+            q_date, q = q_date or '', ratio(c)
+            qlab = ('q = BMNP close / 100' if q_date == pdate[w] else f'q = BMNP price on {q_date} / 100' if q_date
+                    else 'q blank (no BMNP price within 7 days)')
         bal.append({'firm': 'BMNR', 'date': w, 'coins': st['coins'], 'usd_reserve': round(float(st['usd_reserve'])),
                     'debt': 0, 'pref_notional': round(F), 'shares_diluted': round(x['S']),
                     'source': f"release {accession(st['filing_url'])}; R = cash & marketable securities (incl. securities); "
                               f"D = 0 (10-Q 5/31: no debt); {label}; awards/warrants in S at close {s:.2f}: "
                               f"{awards:,.0f}; {qlab}"})
-        weekly.append({'firm': 'BMNR', 'week_end': w, 'price_date': pdate[w], 'p': p, 's': s, 'q': q,
+        weekly.append({'firm': 'BMNR', 'week_end': w, 'price_date': pdate[w], 'p': p, 's': s, 'q': q, 'q_date': q_date,
                        'm': f"{x['mnav']:.6f}", 'n': f"{x['n']:.10g}"})
         un = f"unexplained dR={float(flows[w][2]) / 1e6:+,.1f}M" if w in flows else 'first week'
         lines.append(f"{w} {'anchored' if 'anchored' in label else 'estimated'} basic={b:,.0f} est_added={add:,.0f} "
@@ -369,7 +377,7 @@ def build_sbet(stated, actions, prices):
                               f"some dates); C = Total ETH Holdings incl. LsETH and weETH as-if redeemed; {rlab}; D = 0, "
                               f"F = 0 (10-Q 6/30); S basic: {blab}; RSUs {sbet_awards(w):,}; warrants/options in S at "
                               f"close {s:.2f}: {in_s:,.0f}; q blank (no preferred)"})
-        weekly.append({'firm': 'SBET', 'week_end': w, 'price_date': pdate, 'p': p, 's': s, 'q': '',
+        weekly.append({'firm': 'SBET', 'week_end': w, 'price_date': pdate, 'p': p, 's': s, 'q': '', 'q_date': '',
                        'm': f"{x['mnav']:.6f}", 'n': f"{x['n']:.10g}"})
         lines.append(f"SBET {w} basic={b:,.0f} S={x['S']:,.0f} R={R / 1e6:,.3f}M ({rlab}) m={x['mnav']:.4f}")
     return bal, weekly, lines
@@ -440,9 +448,9 @@ def main(data_dir='data'):
               f'{"OK" if ok else "FAIL"}')
         if not ok:
             bad.append(week)
-    missing = [w['week_end'] for w in weekly if not (w['m'] and w['q'])]
-    missing += [w['week_end'] for w in b_weekly + s_weekly if not w['m']]
-    print(f'm and q (STRC) present for {len(weekly) - len(missing)}/{len(weekly)} weeks' + (f'; missing {missing}' if missing else ''))
+    missing = [w['week_end'] for w in weekly + b_weekly + s_weekly if not w['m']]
+    unpriced = [(w['firm'], w['week_end']) for w in weekly + b_weekly if not w['q'] and (w['firm'] == 'MSTR' or w['week_end'] > '2026-06-14')]
+    print(f'm present for every week: {not missing}; weeks with no preferred price: {unpriced or "none"}')
     strc = dict(notes)[STRC_CHECK[0]]
     strc_ok = round(strc) == STRC_CHECK[1]
     print(f'STRC notional {STRC_CHECK[0]} = {strc:,.0f} (expect {STRC_CHECK[1]:,}) {"OK" if strc_ok else "FAIL"}')

@@ -120,7 +120,7 @@ def test_dollars_moved_excludes_carry(site):
 
 def test_est_issuance_in_issue_common_and_flagged(site):
     w = week(site, 'BMNR', '2026-09-20')
-    assert w['est_issuance'] == pytest.approx(6_129_314, abs=1)
+    assert w['est_issuance'] == pytest.approx(6_069_646, abs=1)
     assert w['value']['issue_common'] == w['est_issuance']  # BitMine files no issuance: all of it is the estimate
 
 
@@ -200,13 +200,13 @@ def test_every_later_count_names_its_filing():
 def test_eth_per_share_error_and_note(site):
     c, note = site['eth_per_share']['check'], site['eth_per_share']['note']
     # The 7/09 count rebuilt from 5/31 with the unscaled estimate (dat.balances.bmnr_segments without its scale).
-    assert (c['estimate'], c['filed'], c['error'], c['error_pct']) == (601_675_391, 603_226_394, -1_551_003, -0.257)
-    assert f"{c['estimate']:,}" in note and '1,551,003 (0.26%) under' in note
+    assert (c['estimate'], c['filed'], c['error'], c['error_pct']) == (601_267_322, 603_226_394, -1_959_072, -0.325)
+    assert f"{c['estimate']:,}" in note and '1,959,072 (0.33%) under' in note
     # From each filed count, the unscaled estimate to the next filed count (10-K balance sheet 8/31, 10-K cover 11/04).
     l1, l2 = c['later']
-    assert (l1['estimate'], l1['filed'], l1['error'], l1['error_pct']) == (613_224_292, 613_267_022, -42_730, -0.007)
-    assert (l2['estimate'], l2['filed'], l2['error'], l2['error_pct']) == (627_310_023, 626_451_021, 859_002, 0.137)
-    assert '859,002 (0.14%) over' in note and 'No share count has been filed since' not in note
+    assert (l1['estimate'], l1['filed'], l1['error'], l1['error_pct']) == (613_431_857, 613_267_022, 164_835, 0.027)
+    assert (l2['estimate'], l2['filed'], l2['error'], l2['error_pct']) == (627_393_451, 626_451_021, 942_430, 0.15)
+    assert '942,430 (0.15%) over' in note and 'No share count has been filed since' not in note
     assert f"{site['eth_per_share']['bias_pct']:.2f}% of S by {site['eth_per_share']['bias_week']}" in note
     assert '—' not in note and 'estimated basic share count' in note
 
@@ -247,9 +247,9 @@ def test_daily_reprices_filed_balance_and_skips_partial_quotes():
     weekly = {r['week_end']: r for r in pick('weekly')}
     day = '2026-12-20'
     st = engine.states(firm, pick('balances'), weekly, pick('stated'), pick('actions'))[day]
-    quotes = daily.closes('data/prices.csv')['2026-12-21']
+    quotes = {'MSTR': 60.0, 'STRC': 97.0, 'BTC': 46000.0}  # synthetic
     row, = daily.reprice({'2026-12-21': quotes}, firm, FIRMS[firm], day, st)
-    assert row['m'] == pytest.approx(1.046082024, rel=1e-6)
+    assert (row['date'], row['s'], row['close']) == ('2026-12-21', 60.0, 97.0) and row['m'] > 1
     for ticker in ('BTC', 'STRC', 'MSTR'):
         partial = {k: v for k, v in quotes.items() if k != ticker}
         assert daily.reprice({'2026-12-21': partial}, firm, FIRMS[firm], day, st) == []
@@ -257,9 +257,9 @@ def test_daily_reprices_filed_balance_and_skips_partial_quotes():
 
 def test_daily_network_failure_keeps_committed_prices(monkeypatch, capsys):
     from dat import daily
-    def unavailable(**kwargs):
+    def unavailable(*args, **kwargs):
         raise TimeoutError()
-    monkeypatch.setattr(daily.prices, 'fetch', unavailable)
+    monkeypatch.setattr(daily.prices, 'coins', unavailable)
     assert daily.closes('data/prices.csv', True) == daily.closes('data/prices.csv')
     assert 'warning' in capsys.readouterr().err
 

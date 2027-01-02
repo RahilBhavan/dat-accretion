@@ -1,4 +1,4 @@
-"""Match US stock closes to coin prices at the exchange close and at UTC midnight (dat/onchain.py).
+"""Match stock prices (dat/closes.py) to coin prices at the exchange close and at UTC midnight (dat/onchain.py).
 
 Run separately from the filing refresh. Never publish a partial or older panel on failure.
 """
@@ -8,27 +8,22 @@ import json
 import math
 from pathlib import Path
 import time
-from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-from dat import onchain
+from dat import closes, onchain
+from dat.iex import ATTRIBUTION
+
+IEX = 'https://www.iex.io/legal/hist-data-terms'
+STOCK_SOURCE = ('S: closing price from the SEC fails-to-deliver files, split-adjusted. I: last trade on IEX, not the official '
+                'close, used until the SEC price is posted. -: no free price that day')
 
 ROOT = Path(__file__).resolve().parents[1]
 NY = ZoneInfo('America/New_York')
-YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1y&interval={}'
+SESSIONS = 300
+# 13:00 closes in the NYSE calendar. Every other session ends at 16:00 New York.
+EARLY = {'2025-07-03', '2025-11-28', '2025-12-24', '2026-11-27', '2026-12-24', '2027-11-26'}
 COINS = {'MSTR': 'BTC', 'BMNR': 'ETH', 'SBET': 'ETH', 'ASST': 'BTC', 'XXI': 'BTC',
          'NAKA': 'BTC', 'FWDI': 'SOL', 'HSDT': 'SOL', 'DFDV': 'SOL', 'UPXI': 'SOL'}
-
-
-def fetch(url):
-    for attempt in range(3):
-        time.sleep(.25 * 2**attempt)
-        try:
-            with urlopen(Request(url, headers={'User-Agent': 'Mozilla/5.0 DAT-Research/1.0'}), timeout=20) as r:
-                return json.load(r)
-        except OSError:
-            if attempt == 2:
-                raise
 
 
 def iso(t):
@@ -39,29 +34,18 @@ def unix(text):
     return int(dt.datetime.fromisoformat(text).timestamp())
 
 
-def sessions(payload, now):
-    periods = payload['chart']['result'][0]['meta']['tradingPeriods']
-    result = {}
-    for (period,) in periods:
-        t = period['end']
-        end = dt.datetime.fromtimestamp(t, NY)
-        if t % 3600 or end.hour not in (13, 16):
-            raise ValueError(f'Unexpected exchange close {end}')
-        midnight = int(dt.datetime.combine(end.date() + dt.timedelta(days=1), dt.time(), dt.UTC).timestamp())
-        if midnight <= now:
-            result[end.date().isoformat()] = (t, midnight)
-    if len(result) < 180:
-        raise ValueError('Missing session history')
-    return dict(sorted(result.items())[-180:])
+def session_end(day):
+    return int(dt.datetime.combine(dt.date.fromisoformat(day), dt.time(13 if day in EARLY else 16), NY).timestamp())
 
 
-def equities(payload, symbol):
-    info = payload['chart']['result'][0]
-    if info['meta']['symbol'] != symbol or info['meta']['currency'] != 'USD':
-        raise ValueError(f'Unexpected instrument for {symbol}')
-    return {dt.datetime.fromtimestamp(t, NY).date().isoformat(): p
-            for t, p in zip(info['timestamp'], info['indicators']['quote'][0]['close'], strict=True)
-            if p is not None and math.isfinite(p) and p > 0}
+def sessions(last, count=SESSIONS):
+    """{day: (close, next 00:00 UTC)} for the `count` sessions ending on `last`."""
+    days, day = [last], last
+    while len(days) < count:
+        day = closes.previous_session(day)
+        days.append(day)
+    midnight = lambda d: int(dt.datetime.combine(dt.date.fromisoformat(d) + dt.timedelta(days=1), dt.time(), dt.UTC).timestamp())
+    return {d: (session_end(d), midnight(d)) for d in reversed(days)}
 
 
 def known(prior, clock):
@@ -73,29 +57,32 @@ def known(prior, clock):
             for d, pair in clock.items() if d in saved and saved[d][0] == pair[0] for k, t in enumerate(pair)}
 
 
-def build(get=fetch, now=None, prior=None, marks=onchain.marks):
+def build(data_dir=ROOT / 'data', now=None, prior=None, marks=onchain.marks):
+    """Stock prices by session, null where no free source has one, beside coin prices at the same instant."""
     now = int(time.time()) if now is None else now
-    sources = []
-
-    def read(url):
-        sources.append(url)
-        return get(url)
-
-    clock = sessions(read(YAHOO.format('MSTR', '1h')), now)
-    stocks = {}
-    for symbol in COINS:
-        bars = equities(read(YAHOO.format(symbol, '1d')), symbol)
-        if missing := clock.keys() - bars.keys():
-            raise ValueError(f'{symbol} missing closes {sorted(missing)}')
-        stocks[symbol] = [bars[day] for day in clock]
+    book = closes.book(str(data_dir))
+    if found := closes.jumps(book):
+        raise ValueError(f'Possible split or bad price: {found}')
+    last = max((d for d, t in book if t in COINS and session_end(d) < now), default=None)
+    if last is None:
+        raise ValueError('No stock prices')
+    clock = sessions(last)
+    if max(midnight for _, midnight in clock.values()) + 900 > now:
+        raise ValueError('The latest session has no midnight price yet')
+    stocks = {t: [book[d, t][0] if (d, t) in book else None for d in clock] for t in COINS}
+    origin = {t: ''.join(book[d, t][1][0] if (d, t) in book else '-' for d in clock) for t in COINS}
+    for t, row in stocks.items():
+        if sum(p is not None for p in row) < 60:
+            raise ValueError(f'{t}: fewer than 60 prices')
     found = known(prior, clock)
     found |= marks([t for pair in clock.values() for t in pair if t not in found])
     coins = {coin: [[found[end][coin], found[midnight][coin]] for end, midnight in clock.values()]
              for coin in sorted(set(COINS.values()))}
     if not all(math.isfinite(x) and x > 0 for series in coins.values() for pair in series for x in pair):
         raise ValueError('Unusable coin price')
-    return dict(fetched=iso(now), sources=sources + onchain.LINKS, coinSource=onchain.SOURCE, days=list(clock),
-                ends=[iso(end) for end, _ in clock.values()], stocks=stocks, coins=coins)
+    return dict(fetched=iso(now), sources=[closes.PAGE, IEX] + onchain.LINKS, coinSource=onchain.SOURCE,
+                stockSource=STOCK_SOURCE, credit=ATTRIBUTION, days=list(clock), ends=[iso(end) for end, _ in clock.values()],
+                stocks=stocks, origin=origin, coins=coins)
 
 
 def refresh(path, recheck=False):
@@ -103,15 +90,18 @@ def refresh(path, recheck=False):
     panel = build(prior=None if recheck else prior)
     last = panel['days'][-1]
     if prior:
-        if prior['days'][-1] > last:
+        # A panel from another stock source, such as the one this replaced, never blocks or seeds the new one.
+        if prior.get('stockSource') == panel['stockSource'] and prior['days'][-1] > last:
             raise ValueError('Refusing to overwrite newer marks')
-        if all(prior.get(k) == panel[k] for k in ('days', 'ends', 'stocks', 'coins', 'coinSource')):
+        if all(prior.get(k) == panel[k] for k in ('stockSource', 'days', 'ends', 'stocks', 'origin', 'coins', 'coinSource')):
             print(f'Unchanged marks through {last}')
             return
     tmp = path.with_suffix('.json.tmp')
     tmp.write_text(json.dumps(panel, allow_nan=False, separators=(',', ':')) + '\n')
     tmp.replace(path)
     print(f"{len(panel['stocks'])} stocks through {last}, {len(panel['days'])} sessions")
+    for t, codes in panel['origin'].items():
+        print(f"  {t}: {len(codes) - codes.count('-')} prices, {codes.count('I')} of them IEX")
 
 
 if __name__ == '__main__':

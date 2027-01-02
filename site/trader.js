@@ -219,7 +219,8 @@
     window.addEventListener('storage',e=>{if (e.key===key) review()})
     select(new URLSearchParams(location.search).get('ticker'))
     const last = universe.map(x=>x.pairs.at(-1)?.[0]).filter(Boolean).sort()
-    $('status').textContent = `Daily closes · ${last[0] === last.at(-1) ? 'Through '+last[0] : last[0]+' to '+last.at(-1)}. Select a ticker to check its filings and test a hedge at the latest close.`
+    const iex = Object.values(data['trader-prices.json'].origin).some(codes => codes.endsWith('I'))
+    $('status').textContent = `${iex ? 'Latest prices are last trades on IEX, not official closes' : 'SEC closing prices'} · ${last[0] === last.at(-1) ? 'Through '+last[0] : last[0]+' to '+last.at(-1)}. Select a ticker to check its filings and test a hedge at the latest close.`
     $('desk').hidden = false
     const asOf = Date.parse(last.at(-1))
     const age = Math.floor((Date.now() - asOf) / 86400000)

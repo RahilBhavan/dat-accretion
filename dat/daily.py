@@ -1,6 +1,7 @@
 """Reprice the last balance at complete, same-date closes, independently of the filing refresh."""
 import datetime as dt
 import math
+import os
 import sys
 from dat.observation import session
 
@@ -9,25 +10,20 @@ from dat.engine import state_net
 
 
 def closes(path, live=False):
-    """Keep the committed series as a fallback. Never overwrite a filed input or mix dates."""
+    """{date: {ticker: price}}. Live adds newer IEX, SEC and pool prices without changing a saved one."""
     book = {}
     for row in prices.load(path):
         book.setdefault(row['date'], {})[row['ticker']] = float(row['close'])
     if not live:
         return book
-
-    today = dt.datetime.now(dt.timezone.utc).date()
-    # >90 days requests daily, rather than hourly, observations from CoinGecko.
-    start = today - dt.timedelta(days=92)
-    for tickers in (['MSTR', 'STRC', 'BTC'], ['BMNR', 'BMNP', 'ETH']):
-        try:
-            fresh = prices.fetch(start=start, only=tickers)
-        except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
-            print(f'::warning::{tickers[0]} quotes unavailable, using committed closes ({exc})', file=sys.stderr)
-            continue
-        for day, ticker, value in fresh:
-            if day < today.isoformat() and math.isfinite(value) and value > 0:
-                book.setdefault(day, {}).setdefault(ticker, value)
+    folder = os.path.dirname(path)
+    fresh = prices.stocks(folder, iex=os.getenv('DAT_IEX'))  # pages.yml passes the nightly file from the data branch
+    try:
+        fresh += prices.coins(prices.load(path), dt.datetime.now(dt.timezone.utc).timestamp())
+    except (OSError, ValueError) as exc:
+        print(f'::warning::Newer coin prices unavailable, using the committed ones ({exc})', file=sys.stderr)
+    for day, ticker, value, _ in fresh:
+        book.setdefault(day, {}).setdefault(ticker, value)
     return book
 
 
@@ -61,5 +57,5 @@ def coverage(book, firm, info, week, through):
         if absent:
             missing.append(label + ' ' + ', '.join(absent))
     if not missing:
-        return f'All expected sessions complete through {through}.'
-    return f'{len(missing)} incomplete sessions through {through}. Latest missing inputs on {missing[-1]}.'
+        return f'Prices are complete through {through}.'
+    return f'{len(missing)} sessions through {through} lack a free price. The latest is {missing[-1]}.'

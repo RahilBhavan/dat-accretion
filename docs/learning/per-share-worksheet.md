@@ -45,8 +45,8 @@ Write the state that applies before the sale. Use the 8-K for C and R, and use t
 | D | debt notional, out-of-the-money converts at face | | ________ |
 | F | preferred notional | | ________ |
 | S | fully diluted shares | | ________ |
-| p | BTC close on the price date | `data/prices.csv` (CoinGecko close) | ________ |
-| s | MSTR close on the price date | `data/prices.csv` (Yahoo close) | ________ |
+| p | BTC close on the price date | `data/prices.csv` (source Uniswap) | ________ |
+| s | MSTR close on the price date | `data/prices.csv` (source SEC or IEX) | ________ |
 | Price date | the latest date on or before the week end (2026-10-18) that has an MSTR close | `data/prices.csv`, the `MSTR` rows (the dates the price source lists) | ________ |
 
 Question: did any convertible note cross its conversion price between the previous week's close and this week's?

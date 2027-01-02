@@ -26,7 +26,6 @@
     'Model a decision': [
       ['Financing comparison', 'financing.html', true],
       ['Bitcoin purchase simulator', 'deployment.html', true],
-      ['Preferred stock study', 'rotation.html', true],
       ['The Cost of Waiting', 'cost-of-waiting.html', true],
     ],
     'Check the evidence': [

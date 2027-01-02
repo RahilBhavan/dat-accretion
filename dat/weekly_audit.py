@@ -11,8 +11,11 @@ from pathlib import Path
 from dat.engine import attribute, attribution_record, states, week_rows
 
 from dat import balances, parse_mstr, weekly_sources
+from dat.prices import LONGER
 
 BUILDERS = {'MSTR': balances.build, 'BMNR': balances.build_bmnr, 'SBET': balances.build_sbet}
+PREFERRED = {'MSTR': 'STRC', 'BMNR': 'BMNP'}
+FIRST_BMNP_WEEK = '2026-06-14'  # BMNP was issued that week, before it traded
 ANCHORS = {
     'MSTR': ['https://www.sec.gov/Archives/edgar/data/1050446/000105044626000044/mstr-20260630.htm',
              balances.Q3_10Q],
@@ -20,7 +23,8 @@ ANCHORS = {
     'SBET': [balances.SBET_10Q, balances.SBET_10Q_Q3],
 }
 # Policy for the weekly report, measured from period end, including weekends and holidays.
-MAX_CLOSE_AGE = 4
+# The free closes have gaps, so a price may be up to this many days older than the balance. dat.prices applies the same limit.
+MAX_CLOSE_AGE = 7
 WEEKLY_WARNING_DAYS = 10
 
 
@@ -51,7 +55,6 @@ def validate(weekly, balances_rows, stated, actions, prices, held, today):
     for (day, ticker), row in marks.items():
         if date.fromisoformat(day) > today or number(row['close']) <= 0:
             raise ValueError(f'{ticker} {day}: invalid close')
-    sessions = {d for d, t in marks if t in BUILDERS}
     statements = unique(stated, 'firm', 'week_end')
     weeks = unique(weekly, 'firm', 'week_end')
     book = unique(balances_rows, 'firm', 'date')
@@ -95,11 +98,13 @@ def validate(weekly, balances_rows, stated, actions, prices, held, today):
             key = firm, w
             for expected, saved in ((row, book[key]), (mark, weeks[key])):
                 for field, value in expected.items():
+                    if field == 'q_date' and field not in saved:
+                        continue  # a table saved before 2027-01-02, when every price shared one date
                     if str(value) != saved[field]:
                         raise ValueError(f'{firm} {w}: {field} differs from rebuilt value {value}')
             d = mark['price_date']
             lag = (date.fromisoformat(w) - date.fromisoformat(d)).days
-            if lag > MAX_CLOSE_AGE or any(d < session <= w for session in sessions):
+            if lag > max(MAX_CLOSE_AGE, LONGER.get(w, 0)) or any(d < day <= w for day, ticker in marks if ticker == firm):
                 raise ValueError(f'{firm} {w}: stale close on {d}')
             src = statements[key]
             evidence[key] = {
@@ -110,12 +115,14 @@ def validate(weekly, balances_rows, stated, actions, prices, held, today):
                 'capital_sources': ANCHORS[firm], 'method': row['source'],
                 'btc_roll': coin_roll.get(w), 'reserve_check': cash_roll.get(w),
                 'residual_basis': 'unexplained', 'backing_per_share': 'derived',
-                'price_sources': {'coin': 'CoinGecko UTC', 'listed': 'Yahoo unadjusted close'},
-                'price_date': d, 'close_age_days': lag,
+                'price_sources': {'coin': 'Uniswap average at 00:00 UTC', 'listed': marks[d, firm].get('source'),
+                                  'preferred': marks[mark['q_date'], PREFERRED[firm]].get('source') if mark.get('q_date') else None},
+                'price_date': d, 'close_age_days': lag, 'preferred_date': mark.get('q_date') or None,
                 'coin': 'BTC' if firm == 'MSTR' else 'ETH',
-                'preferred': {'MSTR': 'STRC', 'BMNR': 'BMNP'}.get(firm) if mark['q'] else None,
+                'preferred': PREFERRED.get(firm) if mark['q'] else None,
                 'preferred_basis': ('issue price' if 'not yet trading' in row['source'] else
-                                    'market close' if mark['q'] else 'not applicable'),
+                                    'market close' if mark['q'] else
+                                    'no price within 7 days' if firm in PREFERRED and w > FIRST_BMNP_WEEK else 'not applicable'),
             }
     coverage = {}
     for f, w in latest.items():

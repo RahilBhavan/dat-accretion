@@ -75,13 +75,23 @@
       return {ticker,coin,pairs,firm,h,b,filings,full,obligations:obligations(firm,b),
         name:data['fundamentals.json'].companies[ticker].name,
         filed:filings[0]?.filed,perShare:full?.change?.gross,price:pairs.at(-1)[2],
+        priceDate:pairs.at(-1)[0],stale:pairs.at(-1)[0]!==data['trader-prices.json'].days.at(-1),
         gross:b?.grossM,net:b?.netM,rank:h.percentile,fit:tape.fit(pairs,pairs.length-1)}
     })
     function scan(sessions) {
       const moves=tape.scan(universe,sessions)
-      return issuers.map((x,i)=>({...x,...moves[i],parts:bridge(x.h.rows.at(-1-sessions),x.b)}))
+      // Returns are compared side by side, so they must all end on the panel's last session.
+      return issuers.map((x,i)=>x.stale?{...x,date:x.priceDate,residual:null,beta:null,stockReturn:null,coinReturn:null,parts:null,
+        reason:'Latest free price is from '+x.priceDate}:{...x,...moves[i],
+        parts:bridge(x.h.rows[x.pairs.findIndex(p=>p[0]===moves[i].start)],x.b)})
     }
-    return {issuers,feed,scan}
+    // Every session has a coin price, including sessions with no stock price.
+    const {coins,days}=data['trader-prices.json']
+    const benchmark=(coin,sessions)=>{
+      const s=coins[coin],end=s.length-1
+      return {price:s[end][0],change:s[end][0]/s[end-sessions][0]-1}
+    }
+    return {issuers,feed,scan,benchmark,last:days.length-1}
   }
   const api={build,balance,bridge,history}
   if(node) module.exports=api

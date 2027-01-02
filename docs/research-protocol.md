@@ -20,4 +20,6 @@ The denominator is all eligible positive gross signals, including blocked and un
 
 ## Historical pilot
 
+Withdrawn from the site on 2027-01-02: it needs closes that no free source provides (decision P8). What it did:
+
 The November 10 annual report and six subsequent releases use acceptance times from the [SEC submissions index](https://data.sec.gov/submissions/CIK0001829311.json), keyed to each accession in the [saved extract](../data/acceptance.csv). All six were accepted before the filing-day close. The pilot holds the November 4 basic count fixed except for reported buybacks, uses dated closes, assumes depth and keeps the $100 claim fixed. These simplifications exclude it from the prospective results. Rebuild with the site generator. The pilot CSV includes both price pairs, ETH, assumed claims, decision time and the no-trade comparison.

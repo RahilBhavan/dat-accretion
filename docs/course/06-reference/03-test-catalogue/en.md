@@ -202,12 +202,12 @@ Run one file with `.venv/bin/python -m pytest -q tests/test_engine.py`, or one t
 
 | test | guards against |
 |---|---|
-| `test_yahoo_rows_skip_null_and_use_close` | adjusted closes or null closes entering `prices.csv` (decision R9) |
-| `test_yahoo_rows_drop_today_until_1630_local` | a live intraday price saved as a close |
-| `test_gecko_rows_midnight_is_prior_day_close` | the 00:00 UTC point assigned to the wrong day |
 | `test_close_on_or_before_weekend_uses_friday` | a weekend week not using Friday's close |
 | `test_close_on_or_before_raises_past_7_days` | a close over 7 days old used silently |
-| `test_a_source_with_no_rows_leaves_the_old_file` | `prices.csv` being rewritten without a ticker whose feed returned nothing |
+| `test_preferred_keeps_its_own_date_and_is_never_newer_or_stale` | a preferred price newer than the common stock's, or over 7 days old |
+| `test_coins_keep_saved_pool_prices_and_drop_another_vendors` | a vendor's coin price surviving, or an unsettled block being saved |
+| `test_a_source_with_no_rows_leaves_the_old_file` | `prices.csv` being rewritten without a ticker whose source returned nothing |
+| `test_published_prices_come_only_from_the_free_sources` | a price from any other source reaching the published file |
 
 ## test_refresh.py
 

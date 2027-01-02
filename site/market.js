@@ -38,14 +38,15 @@
     try{history.replaceState(null,'',url)}catch{}
   }
   function spark(r){
-    const series=r.pairs.slice(-22).map(row=>row[2])
+    const points=r.pairs.filter(row=>row[5]>=model.last-21),series=points.map(row=>row[2])
+    if(series.length<2)return '—'
     const lo=Math.min(...series),span=Math.max(...series)-lo||1
-    const path=series.map((v,i)=>(i?'L':'M')+n(i*72/(series.length-1),1)+' '+n(21-19*(v-lo)/span,1)).join('')
-    return `<svg viewBox="0 0 72 24" width="100%" height="23" role="img" aria-label="21 sessions from ${usd(series[0])} to ${usd(series.at(-1))}"><path d="${path}" stroke="var(--accent)" stroke-width="1.6" fill="none"/></svg>`
+    const path=points.map((row,i)=>(i?'L':'M')+n((row[5]-model.last+21)*72/21,1)+' '+n(21-19*(row[2]-lo)/span,1)).join('')
+    return `<svg viewBox="0 0 72 24" width="100%" height="23" role="img" aria-label="${series.length} available closes over 21 sessions, from ${usd(series[0])} to ${usd(series.at(-1))}"><path d="${path}" stroke="var(--accent)" stroke-width="1.6" fill="none"/></svg>`
   }
   function cells(x){
     return [`<button data-ticker="${x.ticker}" aria-pressed="${x.ticker===ticker}" title="${esc(x.name)}">${x.ticker}${!x.firm.weeks?'†':x.ticker==='BMNR'?'≈':''}<small>${x.coin}</small></button>`,
-      spark(x),usd(x.price),signed(x.stockReturn),signed(x.coinReturn),signed(x.residual,' pp'),
+      spark(x),usd(x.price)+(x.stale?`<small>${date(x.priceDate)}</small>`:''),signed(x.stockReturn),signed(x.coinReturn),signed(x.residual,' pp'),
       mult(x.gross),mult(x.net),finite(x.rank)?`<div class="rank" title="${x.h.count} prior closes"><span><i style="width:${100*x.rank}%"></i></span>${n(100*x.rank,0)}%</div>`:'—',
       signed(x.perShare),date(x.end),date(x.filed)]
   }
@@ -96,17 +97,17 @@
     choices('assets',['All','BTC','ETH','SOL'].map(v=>[v,v==='All'?'All stocks':v]),asset,v=>{asset=v;limit=8;refresh()})
     choices('window',[[1,'1 day'],[5,'5 days'],[21,'21 days']],sessions,v=>{sessions=v;refresh()})
     $('benchmarks').innerHTML=['BTC','ETH','SOL'].map(c=>{
-      const x=model.issuers.find(v=>v.coin===c)
-      const p=x?.pairs
-      return p?`<span><b>${c}</b>${usd(p.at(-1)[1])} ${signed(p.at(-1)[1]/p.at(-1-sessions)[1]-1)}</span>`:''
+      const x=model.benchmark(c,sessions)
+      return `<span><b>${c}</b>${usd(x.price)} ${signed(x.change)}</span>`
     }).join('')
     select(ticker)
   }
   function plot(){
-    const x=selected,p=x.pairs.slice(-chartDays-1)
+    const x=selected,end=x.pairs.at(-1)[5],p=x.pairs.filter(r=>r[5]>=end-chartDays)
     const values=k=>p.map(r=>100*(r[k]/p[0][k]-1))
     const a=values(2),b=values(1),lo=Math.floor(Math.min(...a,...b)),hi=Math.ceil(Math.max(...a,...b))||1
-    const xp=i=>46+i*272/(p.length-1),yp=v=>10+108*(hi-v)/(hi-lo)
+    const at=p.map(r=>(r[5]-p[0][5])*272/(p.at(-1)[5]-p[0][5]))
+    const xp=i=>46+at[i],yp=v=>10+108*(hi-v)/(hi-lo)
     const d=v=>v.map((q,i)=>(i?'L':'M')+xp(i).toFixed(1)+' '+yp(q).toFixed(1)).join('')
     const ticks=[hi,0,lo].filter((v,i)=>i===1 || Math.abs(yp(v)-yp(0))>14)
     $('plot').innerHTML=`<div class="plot-key"><span>${ticker}</span><span>${x.coin}</span><button id="length" title="Change chart range">${chartDays} sessions ↻</button></div>
@@ -129,7 +130,8 @@
     read(p.length-1)
     svg.onpointermove=e=>{
       const v=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
-      read(Math.round((v.x-46)*(p.length-1)/272))
+      const gap=i=>Math.abs(at[i]-(v.x-46))
+      read(at.reduce((best,_,i)=>gap(i)<gap(best)?i:best,0))
     }
     svg.onpointerleave=()=>read(p.length-1)
     svg.onkeydown=e=>{
@@ -138,12 +140,12 @@
         read(e.key==='Home'?0:e.key==='End'?p.length-1:index+(e.key==='ArrowLeft'?-1:1))
       }
     }
-    $('length').onclick=()=>{chartDays=chartDays===21?63:chartDays===63?179:21;plot();$('length').focus({preventScroll:true})}
+    $('length').onclick=()=>{chartDays=chartDays===21?63:chartDays===63?250:21;plot();$('length').focus({preventScroll:true})}
   }
   function panel(){
     const x=selected
     $('company').innerHTML=`<div class="company-head"><h2>${ticker}<small>${esc(x.name)}</small></h2>${small.matches?'<a href="#board">Stocks ↑</a>':''}</div>
-      <p><span class="quote">${usd(x.price)}</span>${signed(x.stockReturn)} <small>· ${sessions} session${sessions===1?'':'s'}</small></p>`
+      <p><span class="quote">${usd(x.price)}</span>${x.stale?`<small>on ${date(x.priceDate)}, the latest free price</small>`:`${signed(x.stockReturn)} <small>· ${sessions} session${sessions===1?'':'s'}</small>`}</p>`
     plot()
     detail()
     $('related').innerHTML=`<a href="${archive}trader.html?ticker=${ticker}#risk">Position risk ↗</a>
@@ -164,7 +166,7 @@
         const {shares,ratio,equity,token}=Object.fromEntries(Object.entries(assumptions).map(([k,v])=>[k,v===''?NaN:Number(v)]))
         const p={shares,ratio:ratio*x.fit?.beta/100,bps:0,budget:1,stock:x.price,spot:x.pairs.at(-1)[1],date:x.date}
         const r=ratio>=0?TraderModel.stress(p,p.stock*(1+equity/100),p.spot*(1+token/100)):null
-        $('stress-output').innerHTML=r?list([['63-session beta',mult(x.fit.beta)],['Hedge ('+x.coin+')',n(r.units,6)],['Stock P&L',usd(r.equity)],['Hedge P&L',usd(r.hedge)],['Combined P&L',usd(r.pnl)],['Break-even stock price',r.flat>0?usd(r.flat):'No positive price']]):'<p>Use nonzero whole shares, a nonnegative hedge and moves above −100%. A valid beta is required.</p>'
+        $('stress-output').innerHTML=r?list([['Beta, 63 changes',mult(x.fit.beta)],['Hedge ('+x.coin+')',n(r.units,6)],['Stock P&L',usd(r.equity)],['Hedge P&L',usd(r.hedge)],['Combined P&L',usd(r.pnl)],['Break-even stock price',r.flat>0?usd(r.flat):'No positive price']]):'<p>Use nonzero whole shares, a nonnegative hedge and moves above −100%. A valid beta is required.</p>'
       }
       for(const el of box.querySelectorAll('input'))el.oninput=()=>{assumptions[el.name]=el.value;stress()}
       stress()
@@ -173,7 +175,7 @@
     if(!b){box.innerHTML=note;return}
     if(tab==='value'){
       box.innerHTML=list([['Gross coin value / share',usd(b.gross)],['Reserves & other / share',usd(b.cash/b.shares)],['Debt & preferred / share',usd((b.debt+b.prefs)/b.shares)],['Net backing / share',usd(b.net)],['Net multiple',mult(b.netM)],['Premium to backing',b.netM?signed(b.netM-1):'Unavailable'],['Prior range · '+x.h.count+' closes',mult(x.h.low)+' – '+mult(x.h.high)],['Coin exposure¹',b.net>0?mult(b.gross/b.net):'—']])+note+
-        `<p>¹ Gross coin value divided by net backing. Stock beta is ${mult(x.fit?.beta)} over 63 sessions.</p>`+
+        `<p>¹ Gross coin value divided by net backing. Stock beta is ${mult(x.fit?.beta)} over 63 changes between available closes.</p>`+
         (b.core?'':`<p>${esc(x.firm.scope.replace(' The broader issuer series below is separate.',''))}</p>`)+
         (x.filed>b.source.filed?'<p>Newer partial disclosures are excluded from this balance.</p>':'')
     }else if(tab==='drivers'){
@@ -241,7 +243,8 @@
     model=MarketModel.build(data)
     const day=data['trader-prices.json'].days.at(-1)
     const age=Math.floor((Date.now()-Date.parse(day))/86400000)
-    $('asof').textContent='US close · '+date(day,true)+(age>3?' · '+age+' days old':'')
+    const latest=Object.values(data['trader-prices.json'].origin).some(codes=>codes.endsWith('I'))
+    $('asof').textContent=(latest?'IEX last trades · ':'SEC closing prices · ')+date(day,true)+(age>3?' · '+age+' days old':'')
     $('prices').href=archive+'trader-prices.json'
     $('export').onclick=download
     $('older').onclick=()=>{limit+=12;feed()}

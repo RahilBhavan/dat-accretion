@@ -59,14 +59,16 @@ def kpi(data_dir):
             why = f"NOT COMPARED: Strategy is held at week {r['last_week']} since {r['since']} ({r['reason']})"
             return [result(f'{k} vs API', why, True) for k in ('netSatsPerShare', 'amplification')]
     from dat.engine import states, state_net
-    from dat.snapshot_kpi import get_json, positive, KPI_URL, CHART_URL
+    from dat.snapshot_kpi import get_json, positive, KPI_URL
+    from dat.prices import load as load_prices
     api = get_json(KPI_URL)['results']
     p = positive('latestPrice', api.get('latestPrice'))
-    s = positive('regularMarketPrice', get_json(CHART_URL)['chart']['result'][0]['meta'].get('regularMarketPrice'))
+    # The stock price only decides which converts and awards are in the money, so the latest saved one is enough.
+    day, s = max((r['date'], float(r['close'])) for r in load_prices(os.path.join(data_dir, 'prices.csv')) if r['ticker'] == 'MSTR')
     w = bal[-1]['date']
     x = state_net({**states('MSTR', bal, weekly, stated, actions)[w], 'p': p, 's': s})
     src = f"state from 8-K for week {w} ({stated[-1]['filing_url']}; the API may reflect a newer 8-K), BTC ${p:,.2f} " \
-          f"(API latestPrice), MSTR ${s:,.2f} (Yahoo)" + newer_8k(w, stated[-1]['filed'])
+          f"(API latestPrice), MSTR ${s:,.2f} on {day}" + newer_8k(w, stated[-1]['filed'])
     out = []
     for name, ours, key in (('netSatsPerShare', x['net_sats_per_share'], 'netSatsPerShare'),
                             ('amplification', x['amplification'], 'amplification')):

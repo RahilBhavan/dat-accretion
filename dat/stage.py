@@ -31,8 +31,6 @@ def prepare(root, private=False):
             payload = json.dumps(data, allow_nan=False, separators=(',', ':')).replace('<', r'\u003c')
             block = f'<script type="application/json" id="dashboard-data">{payload}</script>'
             text = text.replace('</head>', block + '</head>', 1)
-        if rel == 'rotation.html':
-            text = text.replace('<nav aria-label="Study">', '<nav aria-label="Study"><a href="index.html">All firms</a>')
         # Install the same shell on generated reports, deep links and archived filings.
         prefix = "../" * rel.count("/")
         text = re.sub(r'<script src="(?:\.\./)*theme\.js"[^>]*></script>', '', text)

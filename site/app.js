@@ -54,7 +54,8 @@ const current = () => weeksOf(STATE.firm).find(w => w.week_end === STATE.week);
 // A row dated the last day of a quarter comes from a 10-Q or a split 8-K and covers part of a week.
 const partial = iso => /-(03-31|06-30|09-30|12-31)$/.test(iso) && new Date(iso + 'T00:00:00Z').getUTCDay() !== 0;
 const span = iso => partial(iso) ? 'part week to ' : 'week ending ';
-const whenText = w => (w.firm === 'SBET' ? 'filed for ' : span(w.week_end)) + longDate(w.week_end) + ', prices ' + longDate(w.price_date);
+const whenText = w => (w.firm === 'SBET' ? 'filed for ' : span(w.week_end)) + longDate(w.week_end) + ', prices ' + longDate(w.price_date)
+  + (w.q_date && w.q_date !== w.price_date ? ' (' + FIRM[w.firm].pref + ' ' + shortDate(w.q_date) + ')' : '');
 const toBp = w => 1e4 / (w.n * w.S * w.p);  // dollars of value to common -> basis points of that week's n
 const breakEven = w => 100 * w.m;
 const close = w => w.q == null ? null : 100 * w.q;
@@ -133,7 +134,7 @@ function drawDaily(w, f) {
     + rows.slice().reverse().map(r => '<tbody><tr><th scope="row">' + shortDate(r.date) + '</th><td>' + price(r.close)
       + '</td><td>' + price(breakEven(r)) + '</td></tr><tr><td colspan="3">' + w.firm + ' ' + price(r.s) + ' · '
       + f.coin + ' ' + price(r.p) + ' · m ' + r.m.toFixed(3) + '</td></tr></tbody>').join('')
-    + '</table><p class="note">Yahoo Finance exchange closes and CoinGecko UTC closes for the same date. Break-even uses unrounded net mNAV.</p></details>';
+    + '</table><p class="note">IEX last trades or SEC closes, and Uniswap coin averages at 00:00 UTC after the same date. Break-even uses unrounded net mNAV.</p></details>';
 }
 
 function drawWeek() {
@@ -183,9 +184,11 @@ function drawGauge(w) {
     return;
   }
   if (!sbet && w.q == null) {
-    $('gauge-title').textContent = f.pref + ' had not been issued yet';
+    const unissued = w.firm === 'BMNR' && w.week_end < '2026-06-14', head = DATA.headline.find(h => h.firm === w.firm);
+    $('gauge-title').textContent = unissued ? f.pref + ' had not been issued yet' : 'Break-even is ' + price(breakEven(w)) + '. ' + f.pref + ' has no free price for this week';
     el.innerHTML = '';
-    $('gauge-note').textContent = 'No preferred price, so no break-even for this week.';
+    $('gauge-note').textContent = unissued ? 'No preferred price, so no break-even for this week.'
+      : 'The SEC posts closing prices two to four weeks late and skips some days.' + (w === latest(w.firm) && head.pref_date ? ' The latest one is ' + price(head.pref_close) + ' on ' + longDate(head.pref_date) + '.' : '');
     return;
   }
   const be = sbet ? 1 : breakEven(w), at = sbet ? w.m : close(w), [lo, hi] = sbet ? [RULER.mlo, RULER.mhi] : [RULER.lo, RULER.hi];
@@ -204,10 +207,16 @@ function drawGauge(w) {
   // Compare the two independently anchored paths for this observation.
   const tight = (w.m - w.q) * (w.refit_m - w.q) < 0;
   $('gauge-note').textContent = (sbet ? 'Net mNAV was ' + show(at) + ' at the ' + shortDate(w.price_date) + ' close. SharpLink has no preferred stock.'
-    : 'It closed at ' + show(at) + ' on ' + shortDate(w.price_date) + ', ' + price(gap) + (gap < 1e-10 ? ' from break-even' : at < be ? ' below' : ' above') + '. The rotation: ' + f.rotation + '. Break-even is $100 × net mNAV (' + w.m.toFixed(3) + ').')
+    : 'It closed at ' + show(at) + ' on ' + shortDate(w.q_date) + ', ' + price(gap) + (gap < 1e-10 ? ' from break-even' : at < be ? ' below' : ' above') + '. The rotation: ' + f.rotation + '. Break-even is $100 × net mNAV (' + w.m.toFixed(3) + ').')
     + (sbet ? '' : ' This is a hypothetical trade at closing prices.' + execution)
     + (w.refit_m ? ' Reclassifying estimated staking rewards and refitting shares moves m from ' + w.m.toFixed(6) + ' to ' + w.refit_m.toFixed(6) + '.' : '')
     + (tight ? ' The refit reverses the direction.' : '');
+}
+
+// A week with no preferred price shows the latest one under its own date.
+function latestPref(w) {
+  const h = DATA.headline.find(h => h.firm === w.firm);
+  return w.q != null ? price(close(w)) : h?.pref_date ? price(h.pref_close) + ' on ' + shortDate(h.pref_date) : 'has no free price';
 }
 
 // The latest trade effect excludes carry and revaluation. The history shows levels.
@@ -219,7 +228,7 @@ function overview() {
     FIRMS.map(firm => {
       const w = latest(firm), f = FIRM[firm];
       const where = !f.pref ? 'Buybacks add below 1× net mNAV' :
-        f.pref + ' ' + (w.q == null ? 'unquoted' : price(close(w))) + ' · Adds ' + f.side + ' ' + price(breakEven(w)) + ' at close';
+        f.pref + ' ' + latestPref(w) + ' · Adds ' + f.side + ' ' + price(breakEven(w)) + ' at close';
       return '<button type="button" class="issuer" data-firm="' + firm + '"><span class="issuer-name">' + f.name +
         ' <small>' + firm + '</small></span><strong>' + (trades(w).length ? bps(tradesBp(w)) : 'No trades') +
         '</strong><span>' + shortDate(w.week_end) + ' · ' + w.m.toFixed(3) + '× net mNAV</span><span>' + where + '</span></button>';
@@ -406,7 +415,7 @@ function drawPrice() {
   el.innerHTML = s + '</svg>';
   const say = w => whenText(w) + ': ' + (sbet ? 'net mNAV ' : f.pref + ' ') + show(at(w)) + ', break-even ' + (sbet ? '1' : show(be(w)));
   scrub(el, firm, ws, xs, $('price-title').textContent, say);
-  $('price-read').innerHTML = w0.preferred_source === 'issue' ? 'BMNP issued at $80. Excluded from market closes.' : i < 0 ? 'No ' + f.pref + ' price for this week: it had not been issued.' : '<b>' + cap(whenText(ws[i])) + '.</b> '
+  $('price-read').innerHTML = w0.preferred_source === 'issue' ? 'BMNP issued at $80. Excluded from market closes.' : i < 0 ? 'No ' + f.pref + (w0.firm === 'BMNR' && w0.week_end < '2026-06-14' ? ' price for this week: it had not been issued.' : ' price within seven days of this week’s end.') : '<b>' + cap(whenText(ws[i])) + '.</b> '
     + (sbet ? 'Net mNAV ' : 'Solid line: ' + f.pref + ' closed at ') + '<b>' + show(at(ws[i])) + '</b>. ' + (sbet ? '' : 'Dashed line: break-even <b>' + show(be(ws[i])) + '</b>. ') + link(ws[i].filing_urls[0], 'Open the filing');
 }
 
@@ -535,7 +544,7 @@ function setTry(program, m, p) {
   result();
 }
 function tryIt(q) {
-  const start = w => [w.m, +close(w).toFixed(2)], num0 = (k, lo, hi) => { const v = parseFloat(q.get(k)); return v >= lo && v <= hi ? v : null; };
+  const start = w => [w.m, +(close(w) ?? DATA.headline.find(h => h.firm === w.firm).pref_close).toFixed(2)], num0 = (k, lo, hi) => { const v = parseFloat(q.get(k)); return v >= lo && v <= hi ? v : null; };
   TRY.program = q.get('trade') === 'BMNR' ? 'BMNR' : 'MSTR';
   const base = weeksOf(TRY.program).find(w => w.week_end === q.get('base') && w.preferred_source === 'close') || latest(TRY.program);
   TRY.base = base.week_end;

@@ -131,7 +131,7 @@ print(f\"value to common: first order \${float(r['dn_first_order']) * S * p:,.0f
 ```
 
 ```
-retire_pref 0.865261 1.5647579930646937e-07 1.5647579659576992e-07
+retire_pref 0.865261 1.563967793661986e-07 1.5639677665652343e-07
 value to common: first order $3,893,000   exact $3,893,000
 ```
 
@@ -144,10 +144,10 @@ grep "^MSTR,2026-07-26" data/weekly.csv
 ```
 
 ```
-MSTR,2026-07-26,2026-07-24,64092.64739795451,91.66999816894531,0.8688500213623047,0.997365,0.001434052526
+MSTR,2026-07-26,2026-07-24,64063.31,91.67,0.8745,2026-07-22,0.999019,0.001432333862
 ```
 
-The price date is 2026-07-24, the last US trading day on or before the week end. STRC closed at $86.885, so the week's q = 0.86885, and m = 0.997365. `dat/build_site.py` turns that into the map point:
+The price date is 2026-07-24, the last US trading day on or before the week end. The SEC file has no STRC row for that day, so q uses July 22: $87.45, q = 0.8745. m = 0.999019. `dat/build_site.py` turns that into the map point:
 
 ```
 .venv/bin/python -c "
@@ -158,10 +158,10 @@ print(w['m'], w['q'], w['dollars_moved'], w['filing_urls'][0])
 ```
 
 ```
-0.997365 0.8688500213623047 569500000.0 https://www.sec.gov/Archives/edgar/data/1050446/000119312526316917/mstr-20260727.htm
+0.999019 0.8745 569500000.0 https://www.sec.gov/Archives/edgar/data/1050446/000119312526316917/mstr-20260727.htm
 ```
 
-That is m, q, dollars moved ($544.5M of MSTR sold plus $25.0M of STRC retired, shown in the mark's tooltip; every mark is one size) and the link the dot opens: the same 8-K as Step 1. The dot sits above the m = q line (0.997 > 0.869), on the side where Strategy's rotation adds.
+That is m, q, dollars moved ($544.5M of MSTR sold plus $25.0M of STRC retired, shown in the mark's tooltip; every mark is one size) and the link the dot opens: the same 8-K as Step 1. The dot sits above the m = q line (0.999 > 0.875), on the side where Strategy's rotation adds.
 
 ## Use It
 

@@ -6,7 +6,7 @@ const initial = {until:M.dates[0],exercise:1,roll:0,rate:.12,price:snapshot.issu
 const [base,retire,common,preferred,sale] = M.run(snapshot,initial);
 assert.equal(base.raise,3370e6);
 assert.equal(base.added,54714927);
-assert.equal(Math.round(base.net),121315);
+assert.equal(Math.round(base.net),121400);
 assert.equal(base.ledger[1].gap,1870e6);
 assert.equal(base.ledger[1].pooled,0);
 assert.equal(Math.round(base.ledger[2].pooled),1489610188);
@@ -25,6 +25,6 @@ for(const exercise of [0,.5,1]) for(const roll of [0,.5,1]){
   }
 }
 assert.equal(M.staking(firms,0,0)[0].draw,33130851);
-assert.equal(M.staking(firms,-50,2.57)[0].needed.toFixed(3),'0.816');
+assert.equal(M.staking(firms,-50,2.57)[0].needed.toFixed(3),'0.815');
 assert.equal(M.staking(firms,0,2.57)[1].date,'2026-11-02');
 console.log('Reserve, funding policies, partial puts and staking passed');

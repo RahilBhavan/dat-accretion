@@ -38,7 +38,7 @@ data/bmnr_supply_share.csv     30 rows  week_end,filed,eth_held,stated_pct,suppl
 data/prices.csv              1583 rows  date,ticker,close
 data/staking.csv               30 rows  week_end,eth_est
 data/stated.csv                68 rows  firm,week_end,filed,filing_url,coins,usd_reserve,usd_cash,reserve_in,reserve_out,usd_reserve_prec,usd_cash_prec
-data/weekly.csv                68 rows  firm,week_end,price_date,p,s,q,m,n
+data/weekly.csv                70 rows  firm,week_end,price_date,p,s,q,q_date,m,n
 ```
 
 Pipeline order: the parsers write `actions.csv`, `stated.csv` and `staking.csv`; `dat.prices` writes `prices.csv`; `dat.balances` writes `balances.csv` and `weekly.csv`; `dat.engine` writes `attribution.csv`; `dat.supply_share` writes `bmnr_supply_share.csv`; `dat.refresh` writes `behind.csv`; `check.py` writes `check.json`.
@@ -100,15 +100,16 @@ For BitMine the `source` text says "S estimated" on weeks where shares come from
 
 ## prices.csv
 
-Daily closes, long format. Written by `dat.prices`. 921 rows, 2026-05-25 to 2026-09-25.
+Daily prices, long format. Written by `dat.prices` from `sec_closes.csv`, `iex_closes.csv` and the Ethereum pools.
 
 | column | type / unit | meaning | example |
 |---|---|---|---|
-| date | date | trading date (stocks, exchange-local) or UTC day (coins) | `2026-05-25` |
-| ticker | text | MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP, SBET (Yahoo); BTC, ETH (CoinGecko) | `BTC` |
-| close | USD | Yahoo quote close (not adjusted close); coin close for day D is CoinGecko's 00:00 UTC point on D+1 | `77258.39912360838` |
+| date | date | trading date (stocks) or UTC day (coins) | `2026-05-25` |
+| ticker | text | MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP, SBET; BTC, ETH | `BTC` |
+| close | USD | stocks: the SEC's closing price, or the last trade on IEX; coins: ten-minute average ending at 00:00 UTC on D+1 | `77083.29` |
+| source | text | SEC, IEX or Uniswap | `Uniswap` |
 
-BTC and ETH have 124 rows each (every calendar day); each stock ticker 86 (trading days); BMNP 71 (first close 2026-06-16).
+BTC and ETH have a row for every calendar day. A stock has no row on a day with no free price.
 
 ## weekly.csv
 
@@ -118,8 +119,8 @@ Prices and the ruler per holdings date. Written by `dat.balances`.
 |---|---|---|---|
 | firm, week_end | as above | | `MSTR`, `2026-09-20` |
 | price_date | date | last US trading day on or before week_end | `2026-09-18` |
-| p | USD per coin | coin close on price_date | `80873.58287659245` |
-| s | USD per share | common close on price_date | `153.9199981689453` |
+| p | USD per coin | coin close on price_date | `80853.93` |
+| s | USD per share | common close on price_date | `153.92` |
 | q | ratio | the firm's preferred close / 100 (STRC for MSTR, BMNP for BMNR); BMNR issue week `0.8`; blank for SBET and for BMNR before BMNP | `0.9851000213623047` |
 | m | ratio | net mNAV, s / (p · n) | `1.217051` |
 | n | coins per share | net coins per share, N / S | `0.001563794558` |
@@ -191,7 +192,7 @@ fetched_at,netSatsPerShare,netBtcReserve,amplification,mNav,btc_price,mstr_price
 | amplification | ratio | C / N |
 | mNav | ratio | Strategy's net mNAV |
 | btc_price | USD | the API's `latestPrice` |
-| mstr_price | USD | Yahoo `regularMarketPrice` for MSTR |
+| mstr_price | USD | blank since 2027-01-02; the API states no stock price |
 
 Every field must be a finite number above 0, or the run raises before writing.
 

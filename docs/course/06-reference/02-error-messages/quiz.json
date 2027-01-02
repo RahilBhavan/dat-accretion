@@ -31,7 +31,7 @@
         "MSTR was not trading that day",
         "prices.csv starts on 2026-05-25, so no MSTR close falls in the 7 days up to the date",
         "The ticker should be STRC",
-        "Yahoo is offline"
+        "The SEC site is offline"
       ],
       "correct": 1,
       "explanation": "The function looks back at most 7 days and prices.csv begins 2026-05-25, so nothing is found and it raises rather than guess."

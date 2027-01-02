@@ -120,7 +120,7 @@ def counts_sentence(c, rule=True):
     """The weekly counts, stated the same way for both preferreds: weeks the close was below break-even ($100 × m).
     rule=False (the memo, M12) leaves out the rotation rule, which its table and second paragraph give."""
     (a, n, _, _), (b, k, _, _), (x, y, _, _) = c['MSTR'], c['BMNR'], c['SBET']
-    return (f"STRC closed below its break-even in {a} of {n} filed weeks, and BMNP closed below its break-even in "
+    return (f"STRC closed below its break-even in {a} of {n} filed weeks that have a price, and BMNP in "
             f"{c['below']['BMNR']} of {k}. "
             + ("Strategy's rotation adds while STRC is below break-even; BitMine's adds while BMNP is above it. " if rule else '')
             + f"SharpLink's m was below 1 on {x} of {y} filed dates.")
@@ -237,7 +237,9 @@ def close_sentence(h):
     if h['firm'] == 'SBET':
         return (f"SBET closed at ${h['s']:.2f} on {h['price_date']}. SharpLink's filings state ETH holdings only on "
                 f"{', '.join(h['dates'])}.")
-    return f"{h['pref']} closed at ${h['pref_close']:.2f} on {h['price_date']} (q = {h['q']:.4f})."
+    if h['pref_close'] is None:
+        return f"{h['pref']} has no free price for {h['week_end']}."
+    return f"{h['pref']} closed at ${h['pref_close']:.2f} on {h['pref_date']}."
 
 
 # ---- BitMine gross ETH per 1,000 basic shares: weekly on the estimated count, the filed 10-Q counts as the check ----
@@ -357,7 +359,8 @@ def build(data_dir='data', online=False, site_dir='site', live_prices=False):
     all_w, all_a, all_act, all_bal, all_st = (read(path(f)) for f in
                                               ('weekly.csv', 'attribution.csv', 'actions.csv', 'balances.csv', 'stated.csv'))
     from dat.observation import validate_snapshot
-    shared = validate_snapshot(all_w, all_st, read(path('prices.csv')))
+    price_rows = read(path('prices.csv'))
+    shared = validate_snapshot(all_w, all_st, price_rows)
     sensitivity = staking_sensitivity(data_dir)
     weeks, headline, reconciliations = [], [], []
     quotes = daily.closes(path('prices.csv'), live_prices)
@@ -389,7 +392,7 @@ def build(data_dir='data', online=False, site_dir='site', live_prices=False):
             acts = [a for a in pick(all_act) if a['week_end'] == w and a['action'] != 'carry']
             attr = [a for a in pick(all_a) if a['week_end'] == w]
             urls = [primary[w]] + sorted({u['filing_url'] for u in acts + attr if u['filing_url']} - {primary[w]})
-            row = {'firm': firm, 'week_end': w, 'price_date': r['price_date'], 'm': fnum(r['m']), 'q': fnum(r['q']),
+            row = {'firm': firm, 'week_end': w, 'price_date': r['price_date'], 'q_date': r['q_date'] or None, 'm': fnum(r['m']), 'q': fnum(r['q']),
                    'n': fnum(r['n']), 'p': p, 's': float(r['s']), 'S': round(S),
                    'dollars_moved': cents(math.fsum(abs(float(a['usd'])) for a in acts)), 'filing_urls': urls,
                    'value': None, 'est_issuance': None, 'price': None, 'itm_flip': None, 'actions_value': None,
@@ -427,10 +430,13 @@ def build(data_dir='data', online=False, site_dir='site', live_prices=False):
                  'pref_close': None, 's': round(float(last['s']), 2), 'dates': [r['week_end'] for r in wk]}
             headline.append({**h, 'sentence': sentence(h), 'close_sentence': close_sentence(h)})
             continue
-        m, q = float(last['m']), float(last['q'])
+        m, q = float(last['m']), fnum(last['q'])
+        # With no price for this week, show the latest one under its own date. It never enters q or the adding-side counts.
+        pref_day, pref_close = max(((r['date'], float(r['close'])) for r in price_rows if r['ticker'] == FIRMS[firm]['pref']
+                                    and r['date'] <= last['week_end']), default=(None, None))
         h = {'firm': firm, 'name': FIRMS[firm]['name'], 'pref': FIRMS[firm]['pref'], 'week_end': last['week_end'],
              'price_date': last['price_date'], 'm': m, 'break_even': round(LIQ_PREF * m, 2), 'q': q,
-             'pref_close': round(LIQ_PREF * q, 2)}
+             'pref_close': cents(pref_close), 'pref_date': pref_day}
         headline.append({**h, 'sentence': sentence(h), 'close_sentence': close_sentence(h)})
     bmnr_url = max((r for r in all_st if r['firm'] == 'BMNR'), key=lambda r: r['week_end'])['filing_url']
     bias, bias_week = bmnr_s_bias(data_dir)
