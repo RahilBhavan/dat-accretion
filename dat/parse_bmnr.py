@@ -5,9 +5,9 @@ mentions "repurchas", "buyback", "offering", "acquired" or a common-stock sale m
 known phrase, else it raises. No staking carry rows (data.md): "acquired" matches the stated
 holdings change, so the estimate (staked ETH x 7-day annualized yield x 7/365) is a printed
 diagnostic only. Checks: stated dETH vs acquired vs staking estimate; rolled ETH vs
-strategicethreserve.xyz at the site's snapshot week.
+the stated total. check.py compares the releases with the ETH in BitMine's 10-Q and 10-K.
 """
-import csv, json, os, re, sys, urllib.error, urllib.request, datetime as dt
+import csv, json, os, re, sys, datetime as dt
 from decimal import Decimal
 from dat.parse_mstr import blocks, iso, money, ulp, fmt, Skip, ACTION_FIELDS, STATED_FIELDS, DATE, MONEY
 
@@ -316,38 +316,6 @@ def build(releases, divs, prices):
     return acts, stated, notes, stake
 
 
-SER_URL = 'https://www.strategicethreserve.xyz/'
-
-
-class SourceRetired(LookupError):
-    """The page says the site is winding down and no longer lists holdings (seen 2026-10-25)."""
-
-
-def ser(ticker, html=None):
-    """(currentReserve ETH, snapshotDate) for `ticker` from strategicethreserve.xyz's server-rendered data."""
-    if html is None:
-        req = urllib.request.Request(SER_URL, headers={'User-Agent': 'dat-accretion rbhavanzim@gmail.com'})
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                html = r.read().decode('utf-8', errors='replace')
-        except urllib.error.HTTPError as exc:
-            # This source announced retirement in October 2026. On 2027-01-01
-            # its host replaced that notice with an explicit deployment pause.
-            if (exc.url == SER_URL and exc.code == 503 and
-                    exc.headers.get('X-Vercel-Error') == 'DEPLOYMENT_PAUSED'):
-                exc.close()
-                raise SourceRetired(f'{SER_URL} previously announced closure and is now paused (HTTP 503)') from exc
-            raise
-    t = html.replace('\\"', '"')
-    m = re.search(rf'"ticker":"{ticker}","currentReserve":(\d+(?:\.\d+)?)[^{{}}]*?"snapshotDate":"\$D(\d{{4}}-\d\d-\d\d)', t)
-    if not m and 'winding down' in t:
-        # A positively identified retirement notice, not just a parse miss: any other change of the page still fails.
-        raise SourceRetired(f'{SER_URL} says it is winding down and lists no {ticker} holdings or snapshotDate')
-    if not m:
-        raise LookupError(f'{SER_URL}: no {ticker} currentReserve/snapshotDate in page data')
-    return Decimal(m.group(1)), m.group(2)
-
-
 def merge_write(path, fields, firm, rows):
     """Replace `firm`'s rows in a CSV, keeping other firms' rows byte-identical; firms sorted, rows in given order."""
     with open(path, newline='') as f:
@@ -393,42 +361,20 @@ def main(data_dir='data'):
         w.writerows([wk, f'{float(v):.1f}'] for wk, v in stake.items())
     print(f'releases parsed {len(releases)}; BMNR actions.csv {len(acts)} rows, stated.csv {len(stated)} rows')
     print('\n'.join(notes))
-    return check([r for _, _, r in releases], stake)
+    report([r for _, _, r in releases], stake)
+    return 0
 
 
-SITE_MAX_AGE = 42  # days: a snapshot older than 6 weeks before the last week is labeled stale, not failed (data.md, 2026-10-14)
-
-
-def check(parsed, stake, site=None):
-    """Print dstated vs acquired vs staking estimate and rolled (first stated + cumulative acquired) vs stated
-    per week; compare rolled ETH at the site's snapshot week. -> exit code."""
+def report(parsed, stake):
+    """Print each week's stated change beside the ETH acquired and the staking estimate, and the roll beside the stated total."""
     first = parsed[0]
-    rolled, out = first['coins'], {first['week_end']: first['coins']}
+    rolled = first['coins']
     print(f"{first['week_end']} anchor stated={first['coins']}")
     for prev, r in zip(parsed, parsed[1:]):
         w, d, acq = r['week_end'], r['coins'] - prev['coins'], r['acquired'] or 0
         rolled += acq
-        out[w] = rolled
         print(f"{w} dstated={d} acquired={acq} residual={d - acq} staking_est={stake.get(w, 0):.1f} (diagnostic) "
               f"rolled={rolled} stated={r['coins']} rolled-stated={rolled - r['coins']:+}")
-    try:
-        site, snap = site or ser('BMNR')
-    except SourceRetired as e:
-        print(f'strategicethreserve.xyz RETIRED, no independent ETH check: {e}; rolled ETH after the last site snapshot '
-              f'is not independently checked (stated holdings in the 8-Ks remain the source)')
-        return 0
-    last = parsed[-1]['week_end']
-    at = max((w for w in out if w <= snap), default=None)
-    if at is None:
-        print(f'site snapshotDate {snap} is before the first stated week {first["week_end"]}: FAIL')
-        return 1
-    pct = float(out[at] / site - 1) * 100
-    age = (dt.date.fromisoformat(last) - dt.date.fromisoformat(snap)).days
-    ok, fresh = abs(pct) <= 0.1, age <= SITE_MAX_AGE
-    print(f'strategicethreserve.xyz BMNR {site} (snapshotDate {snap}) vs rolled {out[at]} (week {at}): {pct:+.4f}% '
-          f'{"OK" if ok else "FAIL"} (tolerance 0.1%); snapshot {age} days before last week {last} '
-          + ('OK' if fresh else f'STALE, weeks after {at} are not independently checked') + f' (max {SITE_MAX_AGE})')
-    return 0 if ok else 1
 
 
 if __name__ == '__main__':

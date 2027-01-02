@@ -127,5 +127,7 @@ close(+cells[8] / +cells[7] - 1, moves[0].coinReturn);
 assert.match(first, /SEC close or IEX last trade in USD/);
 assert.match(first, /Uniswap 10-minute average at US stock close/);
 assert.match(other.at(-1), /Uniswap 10-minute average at US stock close/);
+// A broken row after the chosen date must not stop a scan that ends before it.
+assert.deepEqual(T.scan([{...issuers[0], pairs: [...pairs, null]}], 1, pairs.at(-1)[0]), T.scan([issuers[0]], 1, pairs.at(-1)[0]));
 assert.throws(() => T.scan(issuers,2), RangeError);
 console.log(verified, 'ticker-window checks passed. Ten issuers, three windows, shared and independent dates, lag, counts and missing marks.');

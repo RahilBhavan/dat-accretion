@@ -214,7 +214,7 @@ weighted average), and holdings change without purchases. So, unlike BitMine (wh
 already includes staking, data.md), each filed date gets a `carry` row: units = stated ΔETH −
 stated purchases (6/28 +949, 6/30 +156, 8/03 +2,057), usd 0, ticker STAKE, labeled "inferred
 staking/LST accrual". Rolled ETH therefore equals stated ETH by construction; the independent
-checks are the parts sum and strategicethreserve.xyz.
+check is that the parts sum to the stated total.
 
 R = cash, stated on the balance sheet only: 6/30 $56,195K (in the -036741 release) and 9/30 $47,902K (release filed 11/09). Other
 filed dates roll it from those by filed cash flows (6/16: $8,996,400), labeled; operating costs and
@@ -255,9 +255,6 @@ common), a lower award count (+$7.64M) and 43,462 more basic shares than filed f
 others (e.g. 5.02, 5.07) are skipped with a printed line. 2.02 is in the set because SharpLink's
 quarterly results releases state holdings and cash. Every 10-Q since 6/01 is read, each for its own
 quarter's equity statement.
-
-strategicethreserve.xyz lists SBET: currentReserve 888,938, snapshotDate 2026-08-03, equal to the
-filed figure (data.md gives the staleness rule).
 
 actions.csv `note`: blank for filed figures; says what was estimated otherwise (e.g. "usd
 estimated: units × ETH close").

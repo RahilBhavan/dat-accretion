@@ -116,7 +116,7 @@
       if (start < 0) return {...base, reason: 'No free price ' + sessions + (sessions === 1 ? ' session' : ' sessions') + ' earlier'};
       const move = {start: pairs[start][0], stockStart: pairs[start][2], stockEnd: pairs[end][2],
         stockReturn: pairs[end][2] / pairs[start][2] - 1, coinReturn: pairs[end][1] / pairs[start][1] - 1};
-      const table = fits(pairs);
+      const table = fits(pairs.slice(0, end + 1));  // only the dates checked above
       const current = measure(pairs, end, sessions, table);
       if (!current) return {...base, ...move, reason: 'Too few closes for a beta'};
       let prior = 0, asLarge = 0;

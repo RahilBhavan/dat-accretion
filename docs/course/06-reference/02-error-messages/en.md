@@ -85,7 +85,6 @@ ValueError: mNav: expected a finite number > 0, got '1.19'
 | `{acc} ({url}): ETH holdings changed {a} -> {b} but no 'we acquired N ETH' sentence; unknown source of the change` | holdings moved and no purchase was parsed (decision B8) | Read the release for the source. |
 | `BMNP dividend paid {d}: conflicting per-share amounts {paid}` | two per-share amounts for one payment date | Read both declarations. |
 | `{t}: no close on {date} (BMNR price date for week {week})` | ETH or BMNR close missing on the BMNR price date | Rerun `dat.prices`. |
-| `{SER_URL}: no {ticker} currentReserve/snapshotDate in page data` | strategicethreserve.xyz changed its page | Update the regex in `ser()`. |
 | exit 1 | rolled ETH more than 0.1% off the site | Compare the printed dates. A snapshot over 42 days old prints STALE and passes (decision B12). |
 
 ## dat.parse_sbet

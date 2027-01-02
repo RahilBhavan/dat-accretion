@@ -4,19 +4,16 @@
      dat.engine.states, revalued at the API's latestPrice and the live MSTR price), within 0.5%. The text
      names any Strategy 8-K on EDGAR filed after the repo's latest stated week (the API moves with it). Not compared
      while dat.refresh holds Strategy back (data/behind.csv): the API has moved past the rows on purpose.
-3.   BitMine rolled ETH vs strategicethreserve.xyz at its snapshot week (dat.parse_bmnr.check); SharpLink stated
-     ETH vs the same site at its snapshot date, staleness measured against SharpLink's last filed date (dat.parse_sbet.check).
-3c.  BitMine's weekly ETH vs the units its 10-Q and 10-K state at period end (dat.balances.BMNR_FILED_ETH), within 0.1%. The
+3.   BitMine's weekly ETH vs the units its 10-Q and 10-K state at period end (dat.balances.BMNR_FILED_ETH), within 0.1%. The
      same company states both, but the 10-K's balance sheet is audited and the 10-Q is a separate filing. It says nothing
-     about weeks after the latest of them.
+     about weeks after the latest of them. An outside tracker was compared too until it closed (decision B18).
 4.   Residual test for every in-scope week (dat.engine.residual_test; MSTR from 2026-08-02). SharpLink residuals
      are reported per filed date, not tested (method.md).
 5.   Reparse the cited SEC documents and compare the weekly ledger and staking estimates.
 Network failures are failures. Writes <data_dir>/check.json {status, run_at, inputs_sha256, checks: [{name, compared, ok}]}.
 """
-import contextlib, datetime as dt, io, json, os, signal, sys
+import datetime as dt, json, os, signal, sys
 from pathlib import Path
-from decimal import Decimal
 from dat.balances import load, read, read_behind, BMNR_FILED_ETH
 from dat.weekly_release import input_hashes, skipped, verify_inputs, verify_release
 
@@ -79,47 +76,14 @@ def kpi(data_dir):
     return out
 
 
-def eth_result(name, printed, code):
-    """The parser check's last printed line. A retired source compared nothing."""
-    line = printed.strip().splitlines()[-1]
-    return result(name, 'NOT COMPARED: ' + line if code == 0 and ' RETIRED' in line else line, code == 0)
-
-
-def bmnr_eth(data_dir):
-    """#3 rolled ETH (first stated + cumulative buy_coin units, as parse_bmnr rolls it) vs strategicethreserve.xyz."""
-    from dat.parse_bmnr import check
-    _, _, stated, actions = load(data_dir, 'BMNR')
-    acq = {}
-    for a in actions:
-        if a['action'] == 'buy_coin':
-            acq[a['week_end']] = acq.get(a['week_end'], 0) + Decimal(a['units'])
-    parsed = [{'week_end': r['week_end'], 'coins': Decimal(r['coins']), 'acquired': acq.get(r['week_end'])}
-              for r in stated]
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        code = check(parsed, {})
-    return [eth_result('BitMine ETH vs strategicethreserve.xyz', buf.getvalue(), code)]
-
-
 def bmnr_filed_eth(data_dir, filed=BMNR_FILED_ETH):
-    """#3c the weekly release's ETH vs the units the 10-Q or 10-K states at period end."""
+    """#3 the weekly release's ETH vs the units the 10-Q or 10-K states at period end."""
     coins, out = {r['week_end']: int(r['coins']) for r in load(data_dir, 'BMNR')[2]}, []
     for date, units, week, form in filed:
         d = coins[week] / units - 1
         out.append(result(f'BitMine ETH vs {form} {date}', f'release for week {week} {coins[week]:,} vs {form} {units:,}: '
                                                             f'{d:+.4%} (tolerance 0.1%)', abs(d) <= 0.001))
     return out
-
-
-def sbet_eth(data_dir):
-    """#3b stated SharpLink ETH vs strategicethreserve.xyz at its snapshotDate (dat.parse_sbet.check)."""
-    from dat.parse_sbet import check
-    _, _, stated, actions = load(data_dir, 'SBET')
-    parsed = [{'week_end': r['week_end'], 'coins': Decimal(r['coins'])} for r in stated]
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        code = check(parsed, actions)
-    return [eth_result('SharpLink ETH vs strategicethreserve.xyz', buf.getvalue(), code)]
 
 
 def sbet_residuals(data_dir):
@@ -180,7 +144,7 @@ def weekly_accounting(data_dir):
                    'reconciled to the decimal calculation.', True)]
 
 
-CHECKS = [weekly_accounting, kpi, bmnr_eth, bmnr_filed_eth, sbet_eth, residuals, sbet_residuals, filing_urls]
+CHECKS = [weekly_accounting, kpi, bmnr_filed_eth, residuals, sbet_residuals, filing_urls]
 
 
 def run(data_dir='data', checks=CHECKS):

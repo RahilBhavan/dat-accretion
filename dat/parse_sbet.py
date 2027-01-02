@@ -10,7 +10,7 @@ row (inferred staking/LST accrual), unlike BitMine, whose "acquired" already inc
 import os, re, sys, datetime as dt
 from decimal import Decimal
 from dat.parse_mstr import blocks, iso, fmt, num as cell, ACTION_FIELDS, STATED_FIELDS, DATE
-from dat.parse_bmnr import paragraphs, check_near, one, num, merge_write, exhibits, ser, SourceRetired, AP, SITE_MAX_AGE
+from dat.parse_bmnr import paragraphs, check_near, one, num, merge_write, exhibits, AP
 
 CIK = 1981535
 START = '2026-06-01'
@@ -338,13 +338,13 @@ def main(data_dir='data'):
     print(f'documents parsed {len(docs)}; SBET actions.csv {len(acts)} rows, stated.csv {len(stated)} rows (filed dates only)')
     print('\n'.join(notes))
     parsed = [{'week_end': s['week_end'], 'coins': Decimal(s['coins'])} for s in stated]
-    return check(parsed, acts, [r for _, _, r in docs])
+    report(parsed, acts, [r for _, _, r in docs])
+    return 0
 
 
-def check(parsed, acts, docs=(), site=None):
+def report(parsed, acts, docs=()):
     """Print each filed date's ETH change as stated purchases plus the inferred carry (they sum to it by construction), and
-    the parts check; compare stated ETH at the site's snapshot date, whose age is measured against SharpLink's own last
-    filed date (it files holdings rarely). -> exit code."""
+    the parts that sum to each stated total."""
     first = parsed[0]
     print(f"{first['week_end']} anchor stated={first['coins']}")
     for prev, r in zip(parsed, parsed[1:]):
@@ -354,27 +354,6 @@ def check(parsed, acts, docs=(), site=None):
         print(f"{w} stated={r['coins']} dstated={r['coins'] - prev['coins']} purchases={bought} inferred_carry={carry}")
     for d, ps in sorted({(d, ps) for r in docs for d, ps in r['parts'].items()}):
         print(f'{d} parts native+LsETH+weETH = {sum(ps)} = stated total (parse raises otherwise)')
-    try:
-        site, snap = site or ser('SBET')
-    except SourceRetired as e:
-        print(f'strategicethreserve.xyz RETIRED, no independent ETH check: {e}; stated SharpLink ETH is '
-              f'not independently checked (stated holdings in the 8-Ks remain the source)')
-        return 0
-    last = parsed[-1]['week_end']
-    by = {r['week_end']: r['coins'] for r in parsed}
-    at = max((w for w in by if w <= snap), default=None)
-    if at is None:
-        print(f'site snapshotDate {snap} is before the first stated date {first["week_end"]}: FAIL')
-        return 1
-    pct = float(by[at] / site - 1) * 100
-    age = (dt.date.fromisoformat(last) - dt.date.fromisoformat(snap)).days
-    idle = (dt.date.today() - dt.date.fromisoformat(last)).days
-    ok, fresh = abs(pct) <= 0.1, age <= SITE_MAX_AGE
-    print(f'strategicethreserve.xyz SBET {site} (snapshotDate {snap}) vs stated {by[at]} (filed date {at}): {pct:+.4f}% '
-          f'{"OK" if ok else "FAIL"} (tolerance 0.1%); snapshot {age} days before SBET\'s last filed date {last} '
-          f'{"OK" if fresh else "FAIL"} (max {SITE_MAX_AGE}; measured against SharpLink\'s own last filing, which is '
-          f'{idle} days before today)')
-    return 0 if ok and fresh else 1
 
 
 if __name__ == '__main__':

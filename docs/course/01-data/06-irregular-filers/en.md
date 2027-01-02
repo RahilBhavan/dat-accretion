@@ -45,7 +45,7 @@ flowchart LR
 | 2026-06-30 | 886,881 | +156 | 0 | +156 |
 | 2026-08-03 | 888,938 | +2,057 | 0 | +2,057 |
 
-Rolled ETH equals stated ETH by construction, so the independent checks are the parts sum and strategicethreserve.xyz.
+Rolled ETH equals stated ETH by construction, so the independent check is that the parts sum to the stated total.
 
 **R, D, F** (decisions L5, L6). Cash is stated only on the 6/30 balance sheet: $56,195K. Other dates roll it by filed cash flows, labeled; operating costs and staking revenue are not itemized, so they land in the residual. D = 0 and F = 0: the 10-Q shows only payables, and no preferred is issued. With no preferred there is no q and no rotation line. The map draws SharpLink at q = 1, where m = q is m = 1.
 
@@ -149,11 +149,7 @@ CAPITAL_ITEMS = {'1.01', '2.02', '2.03', '3.02', '3.03', '7.01', '8.01'}
 
 An 8-K lists the item numbers it reports under. Only these are read; others, such as 5.02 (officers) or 5.07 (shareholder votes), print a skip line and stop nothing (decision L9). 2.02 is included because SharpLink's quarterly results releases state holdings and cash.
 
-The site check compares stated ETH with strategicethreserve.xyz at its `snapshotDate`, with the six-week limit measured against SharpLink's own last filed date, not today (decision L10). Otherwise it would fail every run while SharpLink is silent. From PR #10's live `check.py` run:
-
-```
-PASS SharpLink ETH vs strategicethreserve.xyz: strategicethreserve.xyz SBET 888938 (snapshotDate 2026-08-03) vs stated 888938 (filed date 2026-08-03): +0.0000% OK (tolerance 0.1%); snapshot 0 days before SBET's last filed date 2026-08-03 OK (max 42; measured against SharpLink's own last filing, which is 54 days before today)
-```
+An outside tracker, strategicethreserve.xyz, was compared too until it closed (decision B18).
 
 ## Use It
 

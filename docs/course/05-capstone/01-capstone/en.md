@@ -114,7 +114,7 @@ Files, in the order the pipeline runs:
 | `dat/parse_xxxx.py` | `parse`, `build`, `check`, `main(data_dir)` writing with `merge_write` | `dat/parse_sbet.py` |
 | `dat/balances.py` | anchors, `build_xxxx`, and its rows in `main()`'s two `write` calls | `build_sbet` |
 | `dat/engine.py` | a branch in `states()` and the firm in `main()`'s loop | the SBET branch |
-| `check.py` | an ETH or BTC holdings check and a residual report | `sbet_eth`, `sbet_residuals` |
+| `check.py` | an ETH or BTC holdings check and a residual report | `bmnr_filed_eth`, `sbet_residuals` |
 | `dat/build_site.py`, `site/app.js`, `dat/memo.py` | the firm in `FIRMS`, `FIRM`, `COLOR` and the memo counts | SBET entries |
 | `dat/refresh.py` | the parser in `INPUTS` and `PARSERS`; `(firm, CIK, anchor period)` in `ANCHORS` | SBET |
 | `tests/test_parse_xxxx.py`, `tests/test_refresh.py` | parser tests; the new step order | `test_parse_sbet.py`, `test_steps_order` |

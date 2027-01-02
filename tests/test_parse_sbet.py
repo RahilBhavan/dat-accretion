@@ -1,6 +1,6 @@
 import pytest
 from decimal import Decimal
-from dat.parse_sbet import parse, build, check, equity, check_summaries, parse_filing
+from dat.parse_sbet import parse, build, equity, check_summaries, parse_filing
 
 # Snippets reproduce SharpLink's filings verbatim: 8-K 0001493152-26-031202 (filed 2026-06-30, Item 8.01 and
 # ex99-1), 8-K 0001493152-26-029804 (filed 2026-06-23), ex99-1 of 0001493152-26-036741 (filed 2026-08-10).
@@ -137,25 +137,6 @@ def test_action_after_last_holdings_date_is_pending_not_a_row():
     assert [n for n in notes if n.startswith('PENDING')] == [
         'PENDING: repurchase of 2132773 shares dated 2026-08-26 is after the last stated holdings date 2026-08-03; '
         'no row until SharpLink files a later holdings date (L11)']
-
-
-def test_site_check_staleness_is_against_own_last_filing():
-    parsed = [{'week_end': w, 'coins': Decimal(c)} for w, c in (('2026-06-30', 886_881), ('2026-08-03', 888_938))]
-    assert check(parsed, [], site=(Decimal(888_938), '2026-08-03')) == 0  # passes however long SharpLink stays silent
-    assert check(parsed, [], site=(Decimal(900_000), '2026-08-03')) == 1  # 1.2% off
-    # the same holdings filed 43 days after the site's snapshot: over the 42-day limit
-    assert check([dict(parsed[1], week_end='2026-08-03'), dict(parsed[1], week_end='2026-09-15')], [],
-                 site=(Decimal(888_938), '2026-08-03')) == 1
-
-
-def test_check_labels_a_retired_site_and_passes(monkeypatch, capsys):
-    import dat.parse_sbet as m
-    from dat.parse_bmnr import ser
-    page = '<p>The Strategic ETH Reserve is winding down soon.</p>'  # page as fetched 2026-10-25
-    monkeypatch.setattr(m, 'ser', lambda t: ser(t, page))
-    parsed = [{'week_end': '2026-08-03', 'coins': Decimal(888_938)}]
-    assert check(parsed, []) == 0
-    assert 'RETIRED' in capsys.readouterr().out.strip().splitlines()[-1]
 
 
 Q2_EQ = {'issue': [('2026-06-23', Decimal(10_013_351), Decimal(73_331_000))],

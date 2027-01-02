@@ -136,7 +136,6 @@ The filings do not establish their relative order. Total backing and closing sha
 | [SEC fails-to-deliver files](https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data) | closing prices of MSTR, STRC, STRK, STRF, STRD, BMNR, BMNP, SBET |
 | IEX | the last trade on that exchange, for recent days until the SEC price is posted. Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the IEX Historical Data Terms of Use. (https://www.iex.io/legal/hist-data-terms) |
 | Uniswap pools on Ethereum | BTC and ETH, ten-minute averages ending at 00:00 UTC |
-| strategicethreserve.xyz | was the independent check of BitMine and SharpLink ETH holdings; winding down |
 | BitMine 10-Q (5/31) and 10-K (8/31), ETH units | period-end check of the weekly releases' ETH |
 
 Each week uses the common stock's latest free price within seven days of its end (nine for the week ending December 20, 2026, because no free price exists from December 12 to 22), and the coin price for that date. The preferred keeps its own date. With no preferred price within seven days, the week shows a break-even and no close. In a test against the official closes of June to November 2026, this moved STRC's weekly price by 0.42% on average and BMNP's by 0.78%, over 27 and 20 priced weeks. No week changed side. Every row of `data/actions.csv`
@@ -150,11 +149,7 @@ count as failures.
 1. Rebuilt netSatsPerShare within 0.5% of the live API: the latest Strategy state, revalued at the API's BTC price
    and the live MSTR price.
 2. Rebuilt amplification within 0.5% of the API.
-3. BitMine rolled ETH within 0.1% of strategicethreserve.xyz at that site's snapshot week. A snapshot more than 6 weeks
-   old is labeled STALE and passes. SharpLink stated ETH within 0.1% at the site's snapshot date, with the snapshot no
-   more than 6 weeks before SharpLink's own last filed holdings date (not the calendar, since SharpLink files rarely).
-   While the site is retired, both rows print SKIP and are left out of the pass count. BitMine's weekly ETH is also compared
-   with the units its 10-Q and 10-K state at period end, within 0.1%. Same company, separate filings.
+3. BitMine's weekly ETH within 0.1% of the ETH its 10-Q (5/31) and 10-K (8/31) state.
 4. The residual test above, for Strategy weeks with a reserve check from 2026-08-02. SharpLink residuals are printed per filed
    date, not tested.
 5. Every filing link in `data/actions.csv` returns HTTP 200 from EDGAR.
