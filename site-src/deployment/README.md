@@ -11,7 +11,7 @@ The two static pages share the existing DAT shell. Load `site/deployment.html` t
 
 ## Historical component
 
-`data/btc_month_end.csv` holds month-end prices read from Uniswap pools on Ethereum: each is a ten-minute average ending at 00:00 UTC after the last day. No price vendor is involved. BTC is WBTC and the dollar is USDC. v2 pools cover May 2020 to November 2021 and the deeper v3 pools the rest. Over the 61 months that have both, the median gap is 0.14% and the largest 0.49%. The pools did not exist before May 2020, so the 2014 to 2019 cycles are not covered. Until January 2, 2027 the study used a Kaggle file taken from Investing.com, without clearance for paid use.
+`data/btc_month_end.csv` holds month-end prices read from Uniswap pools on Ethereum: each is an average over about ten minutes, ending at the last block by 00:00 UTC after the last day. No price vendor is involved. BTC is WBTC and the dollar is USDC. v2 pools cover May 2020 to November 2021 and the deeper v3 pools the rest. Over the 61 months that have both, the median gap is 0.14% and the largest 0.49%. These pools opened in May 2020, so the 2014 to 2019 cycles are not covered. Until January 2, 2027 the study used a Kaggle file taken from Investing.com, without clearance for paid use.
 
 ```sh
 python site-src/deployment/history.py            # rebuild the returns offline

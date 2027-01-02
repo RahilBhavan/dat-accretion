@@ -1,6 +1,6 @@
 """Month-end BTC from Ethereum pools -> data/btc_month_end.csv, and its monthly returns -> site/deployment-history.js. stdlib only.
 
-Each price is a ten-minute average ending at 00:00 UTC after the month's last day, read from the chain. Uniswap v2 pools cover May
+Each price is an average over about ten minutes, ending at the last block by 00:00 UTC after the month's last day, read from the chain. Uniswap v2 pools cover May
 2020 to November 2021. From December 2021 the deeper v3 pools of dat/onchain.py take over. Over the 61 months that have both, the
 median gap is 0.14% and the largest 0.49%. BTC is WBTC and the dollar is USDC.
 

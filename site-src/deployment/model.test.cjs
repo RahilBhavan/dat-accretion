@@ -148,3 +148,22 @@ test('an exact threshold triggers acceleration and a failed raise retains fundin
   near(fail.deployable, 99)
   assert.equal(fail.failed, 3)
 })
+test('the note quotes what the model gives, and its links open the months it names', () => {
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../site/cost-of-waiting.html'), 'utf8')
+  const text = page.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
+  const label = (i) => new Date(Date.UTC(2020, 4 + i, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const starts = [...page.matchAll(/start=(\d+)/g)].map((m) => +m[1])
+  assert.deepEqual(starts, [18, 44])
+  for (const i of starts) {
+    assert(text.includes(`${label(i)} to ${label(i + 24)}`))
+    for (const r of T.compare(c, T.historical(R, i, c.spot)).filter((r) => [0, 1, 3].includes(r.id))) assert(text.includes('$' + r.nav.toFixed(2)))
+  }
+  let both = 0, neither = 0
+  for (let i = 12; i + 24 <= R.length; i++) {
+    const [none, now, , slow] = T.compare({ ...c, gate: 1 }, T.historical(R, i, c.spot))
+    if (!now.issued) continue
+    both += now.nav > none.nav && slow.nav > none.nav
+    neither += now.nav < none.nav && slow.nav < none.nav
+  }
+  assert(text.includes(`both won in ${both} and both lost in ${neither}`))
+})
