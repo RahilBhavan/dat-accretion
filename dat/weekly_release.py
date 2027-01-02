@@ -7,7 +7,7 @@ from dat.balances import read
 
 # Every table the public site serves. The check record covers all of them.
 PUBLIC_TABLES = (
-    'actions', 'attribution', 'balances', 'behind', 'bmnr_supply_share', 'prices',
+    'actions', 'attribution', 'balances', 'behind', 'btc_month_end', 'bmnr_supply_share', 'prices',
     'staking', 'stated', 'sec_closes', 'iex_closes', 'weekly', 'capital/daily', 'capital/deals',
     'capital/f13_holders', 'capital/f13_totals', 'capital/ownership', 'capital/reasons',
     'capital/resale', 'capital/terms',

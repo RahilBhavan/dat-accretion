@@ -7,7 +7,7 @@ const flat = { px: Array(25).fill(c.spot), high: c.spot }
 const near = (a, b, tolerance = 1e-6) => assert(Math.abs(a - b) < tolerance, a + ' != ' + b)
 
 test('lookback includes the prior year only, windows include 24 forward returns', () => {
-  assert.equal(R.length, 120)
+  assert.equal(R.length, 79)
   const returns = Array(37).fill(0)
   returns[0] = -0.75
   returns[12] = -0.5
@@ -28,7 +28,7 @@ test('seed fixes log volatility and terminal growth', () => {
   near(Math.sqrt((x.reduce((s, r) => s + r * r, 0) / 24) * 12), 0.55)
 })
 test('cash, coin flows and NAV reconcile each month for every replay', () => {
-  for (let start = 12; start <= 96; start++) {
+  for (let start = 12; start <= R.length - 24; start++) {
     for (const r of T.compare(c, T.historical(R, start, c.spot))) {
       assert.equal(r.ledger.length, 25)
       let cash = c.cash + r.net,
@@ -104,20 +104,20 @@ test('preferred retirement precedes common repurchases and reduces subsequent ch
 test('skipped issues and exhausted liquidity are excluded and signaled', () => {
   const cfg = { ...c, gate: 1, issue: 98 }
   assert.deepEqual(T.run(cfg, flat, 3).ledger, T.run(c, flat, 0).ledger)
-  assert.equal(T.rolling(cfg, R)[3].skipped, 85)
+  assert.equal(T.rolling(cfg, R)[3].skipped, 44)
   const stressed = { ...c, issue: 10, coupon: 50, cash: 100, assets: 1, senior: 0 }
   const r = T.run(stressed, { ...flat, px: [c.spot, ...Array(24).fill(1)] }, 1)
   assert.equal(r.failed, 1)
   assert(r.shortfall > 40)
-  assert.equal(T.rolling(stressed, Array(120).fill(0))[3].failed, 85)
+  assert.equal(T.rolling(stressed, Array(79).fill(0))[3].failed, 44)
   assert(T.run({ ...c, cash: 100 }, flat, 1).sold > 0)
   assert.throws(() => T.run({ ...c, cash: 0 }, flat, 1))
   assert.throws(() => T.run({ ...c, step: 2 }, flat, 1))
 })
 test('research table and financing counterfactuals', () => {
   for (const [gate, n, higher, base] of [
-    [0, 85, [27, 25, 26, 21], [63, 63, 62, 59, 63]],
-    [1, 39, [10, 9, 10, 10], [29, 24, 23, 20, 29]],
+    [0, 44, [13, 15, 14, 11], [26, 26, 26, 25, 27]],
+    [1, 15, [3, 4, 4, 4], [6, 6, 6, 5, 7]],
   ]) {
     const rows = T.rolling({ ...c, gate }, R)
     assert(rows.every((r) => r.n === n && r.failed === 0))
@@ -134,7 +134,7 @@ test('research table and financing counterfactuals', () => {
     if (!gate)
       assert.deepEqual(
         rows.slice(2).map((r) => r.median.toFixed(2)),
-        ['-9.22', '-16.91', '-11.86', '-16.57'],
+        ['-2.22', '-2.75', '-2.64', '-3.15'],
       )
   }
 })
