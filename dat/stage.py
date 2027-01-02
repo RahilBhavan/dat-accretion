@@ -40,7 +40,7 @@ def forward(root):
         title = html.escape(html.unescape(found[1]).strip() if found else 'DAT Research')
         page.write_text(FORWARD.format(title=title, target=address(rel),
                                        script=json.dumps(address(rel)) + ' + location.search + location.hash'))
-    rest = f"{json.dumps(SITE + 'weekly/')} + location.pathname.replace(/^\\/dat-accretion\\//, '') + location.search + location.hash"
+    rest = f"{json.dumps(SITE + 'weekly/')} + location.pathname.replace(/^\\/dat-accretion\\/?/, '') + location.search + location.hash"
     (root / '404.html').write_text(FORWARD.format(title='DAT Research', target=SITE + 'weekly/', script=rest))
 
 

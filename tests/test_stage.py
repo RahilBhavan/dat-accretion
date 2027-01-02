@@ -1,4 +1,3 @@
-import re
 from dat.stage import forward
 
 
@@ -22,4 +21,5 @@ def test_every_page_forwards_to_its_copy_and_data_stays(tmp_path):
         assert 'old words' not in text
     assert '<title>A &amp; B</title>' in (tmp_path / 'index.html').read_text()
     assert (tmp_path / 'data/weekly.csv').read_text() == 'a,b\n'
-    assert re.search(r'location\.pathname\.replace\(/\^\\/dat-accretion\\//', (tmp_path / '404.html').read_text())
+    # /dat-accretion without a slash, or any unknown path below it
+    assert r"location.pathname.replace(/^\/dat-accretion\/?/, '')" in (tmp_path / '404.html').read_text()
