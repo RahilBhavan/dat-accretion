@@ -91,17 +91,6 @@ def test_first_observation_is_not_backfilled(tmp_path):
     assert late['first_visible'].startswith('2026-12-29') and late['status']=='unverified'
 
 
-def test_staging_preserves_filing_words():
-    import re
-    from dat.stage import accessible
-    for p in Path('site/filings').glob('*.html'):
-        before = p.read_text()
-        after = accessible(before, 'filings/'+p.name)
-        assert re.sub('<[^>]*>', '', before) == re.sub('<[^>]*>', '', after)
-        assert '<div class="tbl">' not in after
-        assert accessible(after, 'filings/'+p.name) == after
-
-
 def test_daily_calendar_reports_missing_instrument():
     from dat.daily import coverage
     from datetime import date

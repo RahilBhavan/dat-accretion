@@ -1,56 +1,47 @@
-"""Prepare the generated Pages directory without rewriting the archived source pages."""
+"""Prepare the GitHub Pages folder. dat.rahilbhavan.com is the one site; here each page forwards to its copy there.
+
+The data files stay, because the refresh workflow compares them with the commit it just published.
+"""
+import html
 import json
 from pathlib import Path
 import re
 import sys
 from dat.receipt import verify
 
-ROOT = 'https://rahilbhavan.github.io/dat-accretion/'
+ROOT = 'https://rahilbhavan.github.io/dat-accretion/'  # the data files
+SITE = 'https://dat.rahilbhavan.com/'                  # the pages
+# GitHub Pages cannot send a redirect, so each page does it: first by script, which keeps the query and the #section, then by
+# meta refresh for readers and crawlers without scripts.
+FORWARD = '''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{title}</title>
+<link rel="canonical" href="{target}">
+<meta property="og:title" content="{title}"><meta property="og:url" content="{target}">
+<script>location.replace({script})</script>
+<meta http-equiv="refresh" content="1; url={target}">
+</head><body><p>This page moved to <a href="{target}">{target}</a>.</p></body></html>
+'''
 
 
-def accessible(text, rel):
-    if rel.startswith('filings/'):
-        text = text.replace('<div class="tbl">', '<div class="tbl" tabindex="0" role="region" aria-label="Filing table">')
-        text = text.replace('<aside class="sn" data-gen', '<aside class="sn" role="note" data-gen')
-        text = re.sub(r'<th( [^>]*)?>\s*</th>', r'<td\1></td>', text)
-    tables = iter(range(1, 10000))
-    return re.sub('aria-label="(Table, scrolls sideways|Filing table)"',
-                  lambda m: f'aria-label="{m[1].split(",")[0]} {next(tables)}"', text)
+def address(rel):
+    if rel == 'market.html':
+        return SITE
+    return SITE + 'weekly/' + re.sub(r'(^|/)index\.html$', r'\1', rel)
 
 
-def prepare(root, private=False):
+def forward(root):
+    """Replace every page under `root`, and catch any other address with 404.html."""
     root = Path(root)
-    for page in root.rglob('*.html'):
-        rel = page.relative_to(root).as_posix()
-        text = accessible(page.read_text(), rel)
-        if rel in ('trader.html', 'market.html') and 'id="dashboard-data"' not in text:
-            sources = ('playbook.json', 'weekly-seven.json', 'trader-prices.json')
-            if rel == 'market.html':
-                sources += ('fundamentals.json',)
-            data = {key: json.loads((root / key).read_bytes()) for key in sources}
-            payload = json.dumps(data, allow_nan=False, separators=(',', ':')).replace('<', r'\u003c')
-            block = f'<script type="application/json" id="dashboard-data">{payload}</script>'
-            text = text.replace('</head>', block + '</head>', 1)
-        # Install the same shell on generated reports, deep links and archived filings.
-        prefix = "../" * rel.count("/")
-        text = re.sub(r'<script src="(?:\.\./)*theme\.js"[^>]*></script>', '', text)
-        metadata = [
-            f'<link rel="stylesheet" href="{prefix}dat-shell.css">',
-            f'<script src="{prefix}dat-shell.js" data-pages defer></script>',
-        ] if 'data-pages defer' not in text else []
-        if 'rel="canonical"' not in text:
-            canonical = ROOT + rel
-            if rel == 'market.html':
-                canonical = 'https://dat.rahilbhavan.com/'
-            original = re.search(r'<a href="(https://www.sec.gov/Archives/[^"]+)"[^>]*>On sec.gov</a>', text)
-            if rel.startswith('filings/') and original:
-                canonical = original[1]
-            metadata.append(f'<link rel="canonical" href="{canonical}">')
-        if (private or rel.startswith('filings/')) and 'name="robots"' not in text:
-            metadata.append('<meta name="robots" content="noindex">')
-        if metadata:
-            text = text.replace('</head>', '\n'.join(metadata) + '\n</head>', 1)
-        page.write_text(text)
+    pages = {page.relative_to(root).as_posix(): page for page in root.rglob('*.html')}
+    pages.setdefault('student.html', root / 'student.html')
+    for rel, page in pages.items():
+        found = re.search(r'<title>(.*?)</title>', page.read_text(), re.S) if page.exists() else None
+        title = html.escape(html.unescape(found[1]).strip() if found else 'DAT Research')
+        page.write_text(FORWARD.format(title=title, target=address(rel),
+                                       script=json.dumps(address(rel)) + ' + location.search + location.hash'))
+    rest = f"{json.dumps(SITE + 'weekly/')} + location.pathname.replace(/^\\/dat-accretion\\//, '') + location.search + location.hash"
+    (root / '404.html').write_text(FORWARD.format(title='DAT Research', target=SITE + 'weekly/', script=rest))
 
 
 if __name__ == '__main__':
@@ -62,4 +53,4 @@ if __name__ == '__main__':
     for key in ('weeks', 'headline', 'counts', 'shared_dates', 'totals'):
         if payload[key] != rebuilt[key]:
             raise ValueError(f'Staged {key} differ from verified input data')
-    prepare(target, '--private' in sys.argv)
+    forward(target)

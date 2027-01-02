@@ -7,7 +7,7 @@ question list in [`reader-test.md`](reader-test.md), which describes earlier fir
 
 - Recruit three to five people: at least one who reads filings, one journalist or researcher, and one who is comfortable with
   numbers but not finance. Nobody who has seen the page.
-- Use the live page, https://rahilbhavan.github.io/dat-accretion/, on the reader's own device. At least one on a phone.
+- Use the live page, https://dat.rahilbhavan.com/weekly/, on the reader's own device. At least one on a phone.
 - Copy [`reader-test-sheet.csv`](reader-test-sheet.csv) to `private/` (gitignored). Use IDs such as R1. Keep names and contact
   details out of the repo.
 - Just before each session, fill in the answer key below from the page. The figures change every week.

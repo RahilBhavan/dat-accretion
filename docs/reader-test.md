@@ -68,7 +68,7 @@ claimed. Below is a reusable protocol for a future human test.
 For the page as redesigned on 2026-12-25, use [`reader-test-kit.md`](reader-test-kit.md) instead.
 
 Include an analyst, a journalist or researcher, and a numerate reader without a finance background.
-Use the deployed page at https://rahilbhavan.github.io/dat-accretion/ and record the commit, data date,
+Use the deployed page at https://dat.rahilbhavan.com/weekly/ and record the commit, data date,
 viewport and test date. Each participant works alone; do not explain the metric before the test.
 
 1. Show only the first screen for 60 seconds. No scrolling or coaching.

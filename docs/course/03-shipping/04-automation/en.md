@@ -26,7 +26,7 @@ Automation brings its own failure modes. A job that merges bad data is worse tha
 |---|---|---|
 | `snapshot.yml` | daily 21:30 UTC | saves the KPI row to the `data` branch, then runs `check.py` and commits `check.json` |
 | `refresh.yml` | weekdays 14:00 UTC | reruns the pipeline; when a filing changed the rows, opens a `refresh/<date>-<run>` PR and merges it when everything passes |
-| `pages.yml` | push to `main`, a finished `snapshot` run, or by hand | builds the site with the latest `check.json` and deploys it only when its status is `pass` (PR #17) |
+| `pages.yml` | push to `main`, a finished `snapshot` run, or by hand | builds the site with the latest `check.json` and deploys it only when its status is `pass` (PR #17). Since 2027-01-02 it deploys the data files, and each page forwards to dat.rahilbhavan.com |
 | `ci.yml` | pull request, push to `main`, or by hand | `python -m pytest -q tests`; its job `tests` is the required check on `main` |
 
 The `data` branch is append-only. The bot never force-pushes it, because a lost KPI row cannot be fetched again.

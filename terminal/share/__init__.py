@@ -109,7 +109,7 @@ def render(*, legacy_v1=False, student=False, weekly=None):
         if weekly is not None:
             template = template.replace('<button id="help">', '<button id="weekly">Weekly data</button><button id="help">')
         template = template.replace("@NOTICE@", (
-            '<p><a href="https://rahilbhavan.github.io/dat-accretion/" rel="noreferrer">Explore weekly SEC filings</a>'
+            '<p><a href="https://dat.rahilbhavan.com/weekly/" rel="noreferrer">Explore weekly SEC filings</a>'
             ' · <a href="https://github.com/RahilBhavan/dat-accretion/tree/main/docs/course" rel="noreferrer">Course notes</a></p>'
             '<p role="note">DAT Research is a student educational project. '
             'Scenarios are hypothetical and do not provide investment advice.</p>'

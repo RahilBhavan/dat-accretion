@@ -8,6 +8,6 @@ Generate the same inputs as the Pages workflow. Run `node --test site-src/market
 
 ## Release
 
-Stage the checked Pages build in weekly/ and place a copy of the approved private static dashboard in a sibling root/ directory. Run `python site-src/market/dashboard.py /absolute/path/to/root` to apply the shell, dependencies and URL rules. Keep the private dashboard outside this repository. Set DAT_SITE to the parent of both directories, DAT_PLAYWRIGHT to the installed Playwright module and CHROMIUM to the browser. Run `node site-src/market/ui.cjs` to exercise both origins locally.
+dat.rahilbhavan.com serves this page at its root. A private release step copies the checked data into that site, tests it in a browser and publishes it.
 
 Deploy the isolated root directory without assigning production domains. Check its file manifest against the staged copy and verify the calculator routes. Promote only after the public Pages build contains the current market page and its data. Rerun the browser check with LIVE=1. For rollback, restore the preceding Vercel deployment.

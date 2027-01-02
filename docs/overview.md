@@ -7,7 +7,7 @@ with, what it produces, and how the code turns SEC filings into the page.
 crypto stands behind each share. This project measures every such action since 2026-06-01 with
 Strategy's own net coins per share definition, applied to all three firms, and shows the price at which
 each program stops adding. Every figure links to the SEC filing it came from. Read the
-[page](https://rahilbhavan.github.io/dat-accretion/) first, then come back here for how it works.
+[page](https://dat.rahilbhavan.com/weekly/) first, then come back here for how it works.
 
 The other documents go deeper:
 
@@ -84,7 +84,7 @@ line for both rotations.
 
 ## What it produces
 
-1. **A public page** (https://rahilbhavan.github.io/dat-accretion/), organised around one firm and week, which
+1. **A public page** (https://dat.rahilbhavan.com/weekly/), organised around one firm and week, which
    the address bar keeps so a view can be shared (M45). It has four sections:
    - Week: what the firm filed, in a sentence built from actions.csv; each filed row with its price, its effect
      in basis points and its filing link; the coin price and the unexplained part; the preferred close against

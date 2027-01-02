@@ -22,7 +22,7 @@ This page lists every file in `docs/` and what each one tells you. Start with th
 | [`release-evidence.md`](release-evidence.md) | how a release is checked before Pages publishes it |
 | [`research-protocol.md`](research-protocol.md) | a proposed test on 2027 filings, written before any observations |
 | [`updates-and-history.md`](updates-and-history.md) | repricing between filings, and how Strategy's history since 2020 is built |
-| [`hero.png`](hero.png) | the README figure, rendered from the research note |
+| [`hero.png`](hero.png) | the README figure, a screenshot of the live weekly page |
 | [`design-improvement-prompt.md`](design-improvement-prompt.md) | the brief given to an agent for the graph and information design pass |
 | [`course/`](course/README.md) | a 24-lesson course that teaches the project from scratch, with quizzes |
 | [`learning/per-share-worksheet.md`](learning/per-share-worksheet.md) | a blank worksheet: recompute one real share issuance per share from its 8-K, then check it against the repo |

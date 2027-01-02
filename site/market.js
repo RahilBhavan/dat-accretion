@@ -3,7 +3,7 @@
   'use strict'
   const $=id=>document.getElementById(id)
   const esc=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))
-  const archive=location.hostname==='dat.rahilbhavan.com'||location.hostname.endsWith('.vercel.app')?'https://rahilbhavan.github.io/dat-accretion/':''
+  const archive=location.hostname==='dat.rahilbhavan.com'||location.hostname.endsWith('.vercel.app')?'https://dat.rahilbhavan.com/weekly/':''
   const finite=Number.isFinite
   const n=(x,d=2)=>finite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—'
   const usd=x=>finite(x)?(x<0?'−':'')+'$'+n(Math.abs(x),Math.abs(x)<1?4:2):'—'

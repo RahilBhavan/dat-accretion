@@ -1,8 +1,8 @@
 # dat-accretion
 
 Measures every capital action by Strategy (BTC), BitMine (ETH) and SharpLink (ETH) since 2026-06-01 on one ruler,
-net coins per share, and shows the price where each program stops adding. Output: a GitHub Pages
-site, a one-page memo, and the CSVs plus engine behind them.
+net coins per share, and shows the price where each program stops adding. Output: the weekly
+pages of https://dat.rahilbhavan.com/, a one-page memo, and the CSVs plus engine behind them.
 
 The original spec (it included outreach, so it stayed out of this public repo) is no longer on disk (checked
 2026-10-14). Steps 0 to 6 are built; the source of truth is now `.claude/rules/*` and `docs/decisions.md`.
@@ -11,9 +11,11 @@ The original spec (it included outreach, so it stayed out of this public repo) i
 
 | Part | Source | Published at |
 |---|---|---|
-| Filing ledger, engine, memo, weekly pages | this repository | https://rahilbhavan.github.io/dat-accretion/ (rebuilt by `pages.yml`) |
+| Filing ledger, engine, memo, weekly pages | this repository | https://dat.rahilbhavan.com/weekly/ |
 | DAT Research: screener, company desk, and a copy of the weekly pages | a private repository, which takes its data from `main` here | https://dat.rahilbhavan.com/ |
-| Research note | the personal website repository | https://treasury.rahilbhavan.com/ |
+
+One site since 2027-01-02: `dat/stage.py` turns every GitHub Pages page into a forward to dat.rahilbhavan.com. GitHub Pages keeps the
+data files, which the refresh workflow checks.
 
 Fix a weekly figure or parser here first. DAT Research then picks it up, and its own design is kept.
 `terminal/student.py` and `terminal/share/` are the public student lab. The rest of the research terminal is private.

@@ -314,3 +314,10 @@ at the first available close within the window. Two investor sales use the trans
 | P2 | BTC is priced through WBTC/WETH and WETH/USDC. | On 20 sampled days the median gap to CoinGecko's close was 0.055%, against 0.149% for the WBTC/USDC pool, whose fee is six times higher. | The single WBTC/USDC pool. |
 | P3 | The page says that BTC is WBTC, SOL is Wormhole SOL and the dollar is USDC. | If one loses its peg, the price is wrong. | Presenting them as exchange prices. |
 | P4 | Superseded by P5. The weekly engine still uses CoinGecko's daily closes (R9). | Changing them would move every published weekly figure. That needs its own decision. | Switching both at once. |
+
+## One site, 2027-01-02
+
+| # | decision | why | alternative |
+|---|---|---|---|
+| S1 | dat.rahilbhavan.com is the only site. Every GitHub Pages page forwards to its copy there (`dat/stage.py`), and treasury.rahilbhavan.com forwards too. | Three addresses showed the same work, and one of them kept prices the other two had withdrawn. | Keeping three sites in step. |
+| S2 | GitHub Pages keeps the data files. | `refresh.yml` compares them with the commit it just published. | Checking the live site from the workflow, which cannot publish there. |
